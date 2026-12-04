@@ -44,6 +44,8 @@ const (
 	CategoryEvasion             Category = "evasion"
 	CategoryDataExfil           Category = "data-exfil"
 	CategorySocialEngineering   Category = "social-engineering"
+	CategoryAtlas               Category = "atlas"
+	CategoryGapClosure          Category = "gap-closure"
 )
 
 // Match represents a single regex detection match.

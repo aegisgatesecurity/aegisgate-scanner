@@ -748,13 +748,14 @@ func TestRunScanStdin_DisableRule(t *testing.T) {
 
 	// Disable all rules that fire on this content, including the newer
 	// pi_* prompt-injection family (pi_command_ignore, pi_command_flexible,
-	// pi_leakage_show), so no findings remain and the exit code is OK.
+	// pi_command_nospace_tolerant, pi_leakage_show), so no findings remain
+	// and the exit code is OK.
 	exitCode := runScanStdin(&scanArgs{
 		path:   "-",
 		format: "json",
 		disableRules: []string{"owasp_llm01_prompt_injection", "prompt_injection_command",
 			"owasp_llm06_sensitive_info_disclosure_system_prompt",
-			"pi_command_ignore", "pi_command_flexible", "pi_leakage_show"},
+			"pi_command_ignore", "pi_command_flexible", "pi_command_nospace_tolerant", "pi_leakage_show"},
 	})
 	if exitCode != exitOK {
 		t.Errorf("expected exitOK (%d) with all rules disabled, got %d", exitOK, exitCode)
