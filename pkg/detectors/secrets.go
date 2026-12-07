@@ -55,7 +55,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_jwt",
 		Severity:    SeverityHigh,
-		Regex:       `\beyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b`,
+		Regex:       `\beyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{20,}\b`,
 		Description: "JSON Web Token",
 	},
 	{
@@ -85,7 +85,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_sendgrid_key",
 		Severity:    SeverityHigh,
-		Regex:       `\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b`,
+		Regex:       `\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b|\bSG\.[A-Za-z0-9_-]{20,}\b`,
 		Description: "SendGrid API key",
 	},
 	{
@@ -133,7 +133,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_slack_legacy",
 		Severity:    SeverityHigh,
-		Regex:       `\bxox[abprs]-[A-Za-z0-9-]{10,}\b`,
+		Regex:       `\bxox[abprs]-[A-Za-z0-9-]{25,}\b`,
 		Description: "Slack legacy token",
 	},
 	{
@@ -175,7 +175,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_bitbucket_token",
 		Severity:    SeverityCritical,
-		Regex:       `(?:BITBUCKET_TOKEN|BITBUCKET_PAT)\s*[:=]\s*xrp[A-Za-z0-9_]{32,255}`,
+		Regex:       `(?:BITBUCKET_TOKEN|BITBUCKET_PAT)\s*[:=]\s*xrp[A-Za-z0-9_]{32,255}|\bATBB[A-Za-z0-9]{20,}\b`,
 		Description: "Bitbucket token",
 	},
 	{
@@ -211,7 +211,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_digitalocean_token",
 		Severity:    SeverityCritical,
-		Regex:       `(?i)(?:(?:DO_PAT|DIGITALOCEAN_TOKEN|DO_TOKEN)\s*[:=]|DigitalOcean\s+(?:API\s+)?token\s*[:=])\s*dop_v1_[A-Za-z0-9]{30,100}`,
+		Regex:       `(?i)(?:(?:DO_PAT|DIGITALOCEAN_TOKEN|DO_TOKEN)\s*[:=]|DigitalOcean\s+(?:API\s+)?token\s*[:=])\s*dop_v1_[A-Za-z0-9]{30,100}|\bdop_v1_[A-Za-z0-9]{20,}\b`,
 		Description: "DigitalOcean token",
 	},
 	{
@@ -297,7 +297,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "SlackTokenV2",
 		Severity:    SeverityHigh,
-		Regex:       `\bxox[abprs]-[A-Za-z0-9-]{20,}\b`,
+		Regex:       `\bxox[abprs]-[A-Za-z0-9-]{30,}\b`,
 		Description: "Slack token (relaxed format)",
 	},
 	{
