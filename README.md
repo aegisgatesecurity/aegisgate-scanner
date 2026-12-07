@@ -10,7 +10,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go)](https://golang.org/)
 [![Version](https://img.shields.io/badge/Version-0.6.3-blue.svg)](#changelog)
-[![Coverage](https://img.shields.io/badge/Coverage-90%25+-brightgreen.svg)](#testing)
+[![Coverage](https://img.shields.io/badge/Coverage-70%25_floor_(90%25_committed)-yellow.svg)](#testing)
 [![CI](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/ci.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/ci.yml)
 [![E2E](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/e2e.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/e2e.yml)
 [![Security](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/security.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/security.yml)
@@ -61,7 +61,7 @@ don't understand AI-specific threats. AegisGate Scanner does.**
 | **v0.6.3** | `pkg/platformforward/forward.go` (`defaultVersion = "0.6.3"`); tagged release |
 | **626 patterns** — superset of Platform's canonical 523, parity-verified with Rampart | `pkg/detectors/` (23 pattern files); CI parity gate |
 | **8 output formats** — text, json, jsonl, sarif, html, pr-comment, github-actions, sbom | `cmd/aegisgate-scanner/main.go` format switch + `pkg/output/` |
-| **90%+ per-package coverage** | CI coverage gate over the 9 testable packages |
+| **70% per-package CI coverage floor** (90% universal floor committed — org-wide hard-floor program in progress) | CI coverage gate over the testable packages |
 | **Deterministic detection only** | ML withdrawn 2026-11-23 — no model ships, no ML claims |
 
 ## Quick Start
@@ -386,19 +386,16 @@ The lite image is distroless (no shell, no package manager) for minimal attack s
 
 ### Coverage
 
-All 9 testable packages maintain ≥90% coverage:
+**Honest current state (measured 2026-12-07):** the CI-enforced per-package
+floor is 70% today; measured mean across testable packages is 88.4%, with five
+packages below the 90% target — `pkg/detectors` 75.0%, `cmd/aegisgate-scanner`
+76.4%, `pkg/scanner` 84.0%, `pkg/cache` 88.2%, `pkg/patternpull` 89.0%.
+Packages above 90% hold from 90.2% to 98.8%.
 
-| Package | Coverage |
-|---------|----------|
-| cmd/aegisgate-scanner | 90.9% |
-| pkg/detectors | 98.8% |
-| pkg/api | 90.5% |
-| pkg/artifacts | 93.4% |
-| pkg/baseline | 90.2% |
-| pkg/config | 95.8% |
-| pkg/output | 95.6% |
-| pkg/plugins | 92.7% |
-| pkg/scanner | 97.6% |
+**Committed program:** AegisGate has adopted a universal hard floor of 90%
+per-package coverage across all products — real tests, no exemptions,
+Platform-style. The remaining gaps are being closed with assertion-based
+tests, not thresholds lowered. This section will read 90%+ when it is true.
 
 ### Test Types
 
