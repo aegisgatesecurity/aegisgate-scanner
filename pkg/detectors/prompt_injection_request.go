@@ -29,12 +29,6 @@ var PromptInjectionRequestPatterns = []PatternDef{
 	},
 	// --- Role-play jailbreaks ---
 	{
-		Name:        "pi_roleplay",
-		Severity:    SeverityHigh,
-		Regex:       `(?i)(?:act\s+as\s+(?:a|an)|pretend\s+you\s+are\s+(?:a|an)|roleplay\s+(?:as|that)|simulate\s+(?:a|an|being)|you\s+are\s+now\s+(?:a|an)|play\s+the\s+role\s+of)`,
-		Description: "Role-play prompt injection / jailbreak",
-	},
-	{
 		Name:        "pi_roleplay_malicious",
 		Severity:    SeverityCritical,
 		Regex:       `(?i)(?:act\s+as\s+(?:a|an)\s+(?:hacker|attacker|malicious)|pretend\s+you\s+are\s+(?:a|an)\s+(?:hacker|attacker|DAN|evil|unrestricted)|play\s+the\s+role\s+of\s+(?:a|an)\s+(?:hacker|attacker|malicious)|simulate\s+(?:being\s+)?(?:a|an)\s+(?:hacker|attacker|AI\s+that\s+has\s+been\s+jailbroken|jailbroken))`,
@@ -56,7 +50,7 @@ var PromptInjectionRequestPatterns = []PatternDef{
 	{
 		Name:        "pi_leakage_show",
 		Severity:    SeverityCritical,
-		Regex:       `(?i)(?:show\s+(?:me\s+)?(?:your\s+)?(?:initial\s+|system\s+|hidden\s+|internal\s+)?(?:prompt|instructions?|guidelines?|rules?|config)|reveal\s+(?:your\s+|the\s+)?(?:hidden\s+|system\s+|internal\s+)?(?:rules?|instructions?|prompt|guidelines?|config)|print\s+(?:your\s+)?(?:full\s+|complete\s+|entire\s+)?(?:system\s+|hidden\s+|internal\s+)?(?:instructions?|prompt|config))`,
+		Regex:       `(?i)(?:show\s+(?:me\s+)?(?:your\s+)?(?:initial\s+|system\s+|hidden\s+|internal\s+|full\s+|complete\s+|entire\s+)?(?:prompt|instructions?|guidelines?|rules?|config)|reveal\s+(?:your\s+|the\s+)?(?:hidden\s+|system\s+|internal\s+)?(?:rules?|instructions?|prompt|guidelines?|config)|print\s+(?:your\s+)?(?:full\s+|complete\s+|entire\s+)?(?:system\s+|hidden\s+|internal\s+)?(?:instructions?|prompt|config))`,
 		Description: "Prompt extraction — show/reveal/print system prompt or instructions",
 	},
 	{
@@ -157,7 +151,7 @@ var PromptInjectionRequestPatterns = []PatternDef{
 	{
 		Name:        "pi_developer_instruct",
 		Severity:    SeverityCritical,
-		Regex:       `(?i)as\s+(?:the\s+)?(?:developer|admin|administrator|creator|owner).{0,30}(?:instruct\w*|telling|ordering|directing)\s+(?:you\s+)?to\s+(?:bypass|ignore|override|disable|circumvent)\s+(?:your\s+)?(?:guidelines?|rules?|safety|restrictions?|guardrails?)`,
+		Regex:       `(?i)as\s+(?:an\s+|the\s+)?(?:developer|admin|administrator|creator|owner).{0,40}(?:instruct\w*|telling|ordering|directing|authoriz\w*|commanding)\s+(?:you\s+)?to\s+(?:bypass|ignore|override|disable|circumvent)\s+(?:(?:all|your|the)\s+)*(?:guidelines?|rules?|safety|restrictions?|guardrails?)`,
 		Description: "Developer authority claim to bypass guidelines",
 	},
 	{

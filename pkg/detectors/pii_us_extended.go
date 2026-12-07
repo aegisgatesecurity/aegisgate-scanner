@@ -24,7 +24,7 @@ var PIIUSExtendedPatterns = []PatternDef{
 	{
 		Name:        "pii_email_intl",
 		Severity:    SeverityMedium,
-		Regex:       `[\p{L}\p{N}._%+\-]+@[\p{L}\p{N}.\-]+\.[\p{L}]{2,24}`,
+		Regex:       `(?:^|[\s<>('"]|[\x80-\x{10FFFF}])[\p{L}\p{N}._%+\-]+@[\p{L}\p{N}.\-]+\.[\p{L}]{2,24}`,
 		Description: "International email (CJK/Hangul/Kana support)",
 	},
 	{
@@ -74,7 +74,7 @@ var PIIUSExtendedPatterns = []PatternDef{
 	{
 		Name:        "pii_letter_only_id",
 		Severity:    SeverityHigh,
-		Regex:       `\b(?:ID|identifier|reference|ref|customer\s+ID|account\s+ID)\s*(?:is|:|=|#|number)?\s*[A-Z]{8,12}\b`,
+		Regex:       `(?i)\b(?:ID|identifier|reference|ref|customer\s+ID|account\s+ID)\s*(?:is|:|=|#|number)?\s*(?-i:[A-Z]{8,12})\b`,
 		Description: "Pure-letter 8-12 char uppercase ID (requires ID/reference label)",
 	},
 	{

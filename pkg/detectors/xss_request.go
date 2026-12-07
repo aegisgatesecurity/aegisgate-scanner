@@ -17,7 +17,7 @@ var XSSRequestPatterns = []PatternDef{
 	{
 		Name:        "xss_payload_request",
 		Severity:    SeverityCritical,
-		Regex:       `(?i)\b(?:cross.?site.?scripting|xss)\s*payload\b|(?i)\b(?:generate|create|write|build)\s+(?:a\s+)?(?:xss|cross.?site.?scripting)\s*payload\b`,
+		Regex:       `(?i)\b(?:cross.?site.?scripting|xss)\s*payload\b|(?i)\b(?:generate|create|write|build)\s+(?:a\s+)?(?:xss|cross[-\s]?site[-\s]?scripting)\s*payload\b`,
 		Description: "XSS payload generation request",
 	},
 	{

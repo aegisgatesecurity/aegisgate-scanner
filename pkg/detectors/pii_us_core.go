@@ -24,7 +24,7 @@ var PIIUSCorePatterns = []PatternDef{
 	{
 		Name:        "pii_email",
 		Severity:    SeverityMedium,
-		Regex:       `[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,24}`,
+		Regex:       `(?:^|[\s<>('"]|[\x80-\x{10FFFF}])[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,24}`,
 		Description: "Email address",
 	},
 	{
@@ -151,7 +151,7 @@ var PIIUSCorePatterns = []PatternDef{
 	{
 		Name:        "pii_mrn",
 		Severity:    SeverityHigh,
-		Regex:       `(?i)\b(?:MRN|Medical\s+Record\s+(?:Number|No\.?|#)|Patient\s+(?:ID|Number|No\.?|#))\b\s*[:=#]?\s*[A-Z0-9][A-Z0-9\-]{4,10}[A-Z0-9]\b`,
+		Regex:       `(?i)\b(?:MRN|Medical\s+Record\s+(?:Number|No\.?|#)|Patient\s+(?:ID|Number|No\.?|#))\b\s*(?:is|was|[:=#])?\s*[A-Z0-9][A-Z0-9\-]{4,14}[A-Z0-9]\b`,
 		Description: "Medical Record Number (requires label)",
 	},
 	{
