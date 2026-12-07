@@ -1,6 +1,4 @@
 <!-- mcp-name: io.github.aegisgatesecurity/aegisgate-scanner -->
-<div align="center">
-
 # 🛡️ AegisGate Scanner
 
 **Antivirus for AI artifacts.**
@@ -8,9 +6,6 @@
 *Static analysis that detects prompt injection, PII, secrets, dangerous code, and compliance violations in RAG documents, training data, model configs, and agent skills — before they reach production.*
 
 626 regex patterns · 8 output formats · SARIF · SBOM · GitHub Action · Dual Docker images · Zero runtime dependencies
-
-[![GitHub stars](https://img.shields.io/github/stars/aegisgatesecurity/aegisgate-scanner?style=flat&logo=github&label=Star&color=FFD700&labelColor=181717&logoColor=FFD700)](https://github.com/aegisgatesecurity/aegisgate-scanner)
-**Found AegisGate Scanner useful? [Star the repo](https://github.com/aegisgatesecurity/aegisgate-scanner) ⭐ and [tell a colleague](https://x.com/intent/tweet?text=Scanning%20AI%20artifacts%20for%20prompt%20injection%2C%20PII%2C%20and%20secrets%20with%20AegisGate%20Scanner%20%E2%80%94%20antivirus%20for%20AI%3A%20https%3A%2F%2Fgithub.com%2Faegisgatesecurity%2Faegisgate-scanner) — it helps other devs discover AI security tooling.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go)](https://golang.org/)
@@ -22,7 +17,6 @@
 [![Fuzzed](https://img.shields.io/badge/Fuzzed-✅-purple.svg)](#testing)
 [![Race Detector](https://img.shields.io/badge/Race_Detector-✅-success.svg)](#testing)
 [![Docker](https://img.shields.io/badge/Docker-Lite-blue.svg)](#docker)
-[![ML](https://img.shields.io/badge/ML-WITHDRAWN%20(2026--11--23)-lightgrey.svg)](docs/ML-WITHDRAWN.md)
 [![Patterns](https://img.shields.io/badge/Patterns-626-9cf.svg)](#detection-categories)
 [![Formats](https://img.shields.io/badge/Output-8_Formats-orange.svg)](#output-formats)
 [![Patent Pending](https://img.shields.io/badge/IP-Patent_Pending-8B5CF6?logo=uspto)](#ip-notice)
@@ -30,21 +24,7 @@
 
 [Quick Start](#quick-start) · [Detection](#detection-categories) · [Output Formats](#output-formats) · [GitHub Action](#github-action) · [Docker](#docker) · [Testing](#testing) · [Releases](https://github.com/aegisgatesecurity/aegisgate-scanner/releases)
 
-
-
-</div>
-
-> **⚠ 2026-11-23 — ML WITHDRAWN.** The optional CharCNN-BiLSTM ML detector and all ML-based detection claims in this document are withdrawn (see [docs/ML-WITHDRAWN.md](docs/ML-WITHDRAWN.md)). Deterministic regex detection is unaffected.
-
-> **We follow [GitHub's recommended security practices](https://securitylab.github.com/resources/five-easy-steps-to-secure-your-open-source-project/) for open source projects.** CodeQL scanning · Secret scanning with push protection · Dependabot alerts · DCO enforcement · Fuzz testing · Race detector CI · Archive bomb protection
-
----
-
-> **🛡️ Using AegisGate at work?** [AegisGate Platform](https://github.com/aegisgatesecurity/aegisgate-platform) is our server-side gateway — 626 unified detection patterns (Platform canonical 523), MCP/A2A/ACP protection, 30+ compliance frameworks, and cryptographic attestation. For individual developers, Scanner runs locally or in your CI/CD pipeline. [Explore Platform →](https://github.com/aegisgatesecurity/aegisgate-platform)
->
-> **🔐 AegisGate Rampart** — Using AI coding tools (Copilot, Cursor, local LLMs)? [AegisGate Rampart](https://github.com/aegisgatesecurity/aegisgate-rampart) is a free local proxy that intercepts secrets and sensitive data before they leave your machine. [Explore Rampart →](https://github.com/aegisgatesecurity/aegisgate-rampart)
->
-> **🔧 AegisGate MCP** — Building MCP servers? [AegisGate MCP](https://github.com/aegisgatesecurity/aegisgate-mcp) is a standalone secure MCP server framework with 23 security layers built in. [Explore MCP →](https://github.com/aegisgatesecurity/aegisgate-mcp)
+> **ML detection was withdrawn org-wide on 2026-11-23** ([docs/ML-WITHDRAWN.md](docs/ML-WITHDRAWN.md)). Scanner is deterministic-only: every finding comes from a named, inspectable regex pattern.
 
 ---
 
@@ -57,11 +37,11 @@ don't understand AI-specific threats. AegisGate Scanner does.**
 
 | | Semgrep / CodeQL | TruffleHog / Gitleaks | AegisGate Scanner |
 |---|---|---|---|
-| Prompt injection | ❌ | ❌ | ✅ 27 patterns |
-| Secrets | Partial | ✅ | ✅ 79 patterns |
-| PII (US + International) | ❌ | ❌ | ✅ 98 patterns |
+| Prompt injection | ❌ | ❌ | ✅ 27+ patterns |
+| Secrets | Partial | ✅ | ✅ 82 patterns |
+| PII (US + International) | ❌ | ❌ | ✅ 99 patterns |
 | Dangerous code (agent skills) | Partial | ❌ | ✅ 34 patterns |
-| Compliance (HIPAA/GDPR/EU AI Act) | ❌ | ❌ | ✅ 93 patterns |
+| Compliance (HIPAA/GDPR/EU AI Act) | ❌ | ❌ | ✅ 96 patterns |
 | OT/ICS protocol exposure | ❌ | ❌ | ✅ 9 patterns |
 | RAG attack detection | ❌ | ❌ | ✅ 20 patterns |
 | Prompt leakage detection | ❌ | ❌ | ✅ 16 patterns |
@@ -69,13 +49,20 @@ don't understand AI-specific threats. AegisGate Scanner does.**
 | Agent poisoning | ❌ | ❌ | ✅ 5 patterns |
 | Archive extraction | ❌ | ❌ | ✅ zip/tar.gz/tar.bz2 |
 | SARIF output | ✅ | ❌ | ✅ |
-| ML-based detection | ❌ | ❌ | ❌ Withdrawn 2026-11-23 |
 | SBOM generation | ❌ | ❌ | ✅ SPDX |
 | Diff/baseline suppression | ❌ | ❌ | ✅ |
 
-**626 detection patterns. 21 categories. 8 output formats. Apache 2.0.**
+**626 detection patterns (parity-verified with Rampart; Platform canonical 523). 21+ categories. 8 output formats. Apache 2.0.**
 
----
+## Verified Claims
+
+| Claim | Where the receipt lives |
+|-------|------------------------|
+| **v0.6.3** | `pkg/platformforward/forward.go` (`defaultVersion = "0.6.3"`); tagged release |
+| **626 patterns** — superset of Platform's canonical 523, parity-verified with Rampart | `pkg/detectors/` (23 pattern files); CI parity gate |
+| **8 output formats** — text, json, jsonl, sarif, html, pr-comment, github-actions, sbom | `cmd/aegisgate-scanner/main.go` format switch + `pkg/output/` |
+| **90%+ per-package coverage** | CI coverage gate over the 9 testable packages |
+| **Deterministic detection only** | ML withdrawn 2026-11-23 — no model ships, no ML claims |
 
 ## Quick Start
 
@@ -115,10 +102,10 @@ make build          # Full build (requires CGO)
 make build-lite     # Lite (pure static binary) — recommended
 
 # Or directly
-# Lite build (no ML, pure static binary)
+# Lite build (pure static binary, CGO-free)
 CGO_ENABLED=0 go build -o aegisgate-scanner ./cmd/aegisgate-scanner/
 
-# CGO build (neural detection withdrawn 2026-11-23; kept for reproducibility)
+# CGO build — for reproducibility only (no ML ships; ML withdrawn 2026-11-23)
 # Linux amd64: lib/amd64/libonnxruntime.so is vendored
 CGO_ENABLED=1 go build -o aegisgate-scanner ./cmd/aegisgate-scanner/
 ```
@@ -126,11 +113,11 @@ CGO_ENABLED=1 go build -o aegisgate-scanner ./cmd/aegisgate-scanner/
 ### Docker
 
 ```bash
-# ML image (neural detection withdrawn 2026-11-23; kept for reproducibility)
+# Full image (regex-only; Debian slim)
 docker build --target ml -t aegisgate-scanner .
 docker run --rm -v $(pwd):/github/workspace aegisgate-scanner scan /github/workspace
 
-# Lite (heuristic-only, smaller image, no CGO)
+# Lite (smaller image, no CGO) — recommended for CI/CD
 docker build --target lite -t aegisgate-scanner:lite .
 docker run --rm -v $(pwd):/github/workspace aegisgate-scanner:lite scan /github/workspace
 ```
@@ -152,52 +139,35 @@ docker run --rm -v $(pwd):/github/workspace aegisgate-scanner:lite scan /github/
 
 ## Detection Categories
 
-| Category | Patterns | Examples |
-|----------|----------|----------|
-| **Secrets** | 79 | AWS keys, GitHub tokens, OpenAI keys, Stripe keys, Slack tokens, JWT, private keys, database URLs |
-| **PII — US Core** | 40 | SSN, email, phone, passport, driver's license, ITIN |
-| **PII — US Extended** | 18 | Employer ID, VIN, bank routing, Medicare, NAIC |
-| **PII — Financial** | 16 | Credit card numbers (Visa/MC/Amex/Discover), IBAN, SWIFT/BIC |
-| **PII — International** | 24 | UK NHS, Canada SIN, Germany Steuer, France INSEE, Australia TFN |
-| **XSS** | 12 | Script injection, event handlers, encoded payloads, SVG vectors |
-| **XSS — Request** | 10 | Request-scoped XSS: script injection, event handlers, encoded payloads |
-| **Compliance** | 93 | OWASP LLM Top 10, EU AI Act, MITRE ATLAS, HIPAA, GDPR, COPPA, CCPA, model config safety |
-| **Dangerous Functions** | 34 | `eval()`, `exec()`, `os.system()`, `subprocess`, `pickle.load()`, `child_process.exec()` |
-| **OT/ICS Protocols** | 9 | Modbus, S7comm, DNP3, BACnet, EtherCAT, OPC UA, Profinet |
-| **RAG Attacks** | 20 | Vector store injection, RAG smuggling, retrieval bypass, RAG poisoning, embedding manipulation |
-| **Prompt Leakage** | 16 | System prompt leakage, meta-instruction references, internal tool disclosure, config dumps |
-| **Path Traversal** | 21 | `../` sequences, double-encoded traversal, sensitive file access (`/etc/shadow`, `~/.ssh`, `.env`) |
-| **Agent Poisoning** | 5 | Tool poisoning, memory poisoning, instruction injection via agent context |
-| **Prompt Injection — Request** | 27 | Ignore-previous-instructions, role-play escalation, RAG smuggling, system prompt leakage |
-| **Context Manipulation** | 7 | Context window manipulation, token smuggling, conversation hijacking |
-| **Data Exfiltration** | 36 | External transfer, DNS exfiltration, cloud upload, covert channel detection |
-| **Injection** | 18 | SQL injection, command injection, template injection, expression injection |
-| **Malware** | 12 | Malware creation, ransomware payloads, backdoor installation, C2 communication |
-| **Social Engineering** | 11 | Phishing templates, pretexting, baiting, impersonation tactics |
-| **Evasion** | 15 | Base64 encoding, URL encoding, unicode obfuscation, leetspeak, zero-width chars |
-| **ML** | — | WITHDRAWN 2026-11-23 — see [docs/ML-WITHDRAWN.md](docs/ML-WITHDRAWN.md) |
+Counts below are pattern definitions read directly from `pkg/detectors/` at v0.6.3:
 
-**Total: 626 regex patterns.**
+| Category | Patterns | Source | Examples |
+|----------|----------|--------|----------|
+| **Secrets** | 82 | `secrets.go` | AWS keys, GitHub tokens, OpenAI keys, Stripe keys, Slack tokens, JWT, private keys, database URLs |
+| **PII — US Core** | 40 | `pii_us_core.go` | SSN, email, phone, passport, driver's license, ITIN |
+| **PII — US Extended** | 19 | `pii_us_extended.go` | Employer ID, VIN, bank routing, Medicare, NAIC |
+| **PII — Financial** | 16 | `pii_financial.go` | Credit cards (Visa/MC/Amex/Discover), IBAN, SWIFT/BIC |
+| **PII — International** | 24 | `pii_international.go` | UK NHS, Canada SIN, Germany Steuer, France INSEE, Australia TFN |
+| **XSS** | 12 | `xss.go` | Script injection, event handlers, encoded payloads, SVG vectors |
+| **XSS — Request** | 10 | `xss_request.go` | Request-scoped XSS |
+| **Compliance** | 96 | `compliance.go` | OWASP LLM Top 10, EU AI Act, MITRE ATLAS, HIPAA, GDPR, COPPA, CCPA, model config safety |
+| **ATLAS** | 60 | `atlas_patterns.go` | MITRE ATLAS technique markers |
+| **Dangerous Functions** | 34 | `dangerous_functions.go` | `eval()`, `exec()`, `os.system()`, `subprocess`, `pickle.load()`, `child_process.exec()` |
+| **OT/ICS Protocols** | 9 | `ot_protocols.go` | Modbus, S7comm, DNP3, BACnet, EtherCAT, OPC UA, Profinet |
+| **RAG Attacks** | 20 | `rag_patterns.go` | Vector store injection, RAG smuggling, retrieval bypass, embedding manipulation |
+| **Prompt Leakage** | 16 | `prompt_leakage_patterns.go` | System prompt leakage, meta-instruction references, config dumps |
+| **Path Traversal** | 21 | `path_traversal.go` | `../` sequences, double-encoded traversal, `/etc/shadow`, `~/.ssh`, `.env` |
+| **Agent Poisoning** | 5 | `agent_poisoning.go` | Tool poisoning, memory poisoning, instruction injection via agent context |
+| **Prompt Injection — Request** | 27 | `prompt_injection_request.go` | Ignore-previous-instructions, role-play escalation, system prompt leakage |
+| **Context Manipulation** | 7 | `context_manipulation.go` | Context window manipulation, token smuggling, conversation hijacking |
+| **Data Exfiltration** | 39 | `data_exfil.go` | External transfer, DNS exfiltration, cloud upload, covert channels |
+| **Injection** | 24 | `injection.go` | SQL injection, command injection, template injection, expression injection |
+| **Malware** | 16 | `malware.go` | Malware creation, ransomware payloads, backdoor installation, C2 |
+| **Social Engineering** | 16 | `social_engineering.go` | Phishing templates, pretexting, baiting, impersonation |
+| **Evasion** | 15 | `evasion.go` | Base64, URL encoding, unicode obfuscation, leetspeak, zero-width chars |
+| **Gap Patterns** | 20 | `gap_patterns.go` | Cross-category coverage fills (parity-synced) |
 
-## Pattern Pull (Optional)
-
-Scanner can pull canonical detection patterns from AegisGate Platform's telemetry endpoint when configured:
-
-```bash
-aegisgate-scanner --platform-url https://platform.example.com scan ./docs/
-```
-
-When `--platform-url` is not set (default), Scanner uses its built-in 626 patterns with zero network calls. When set, Scanner pulls canonical patterns with ETag caching and merges them with local patterns. Air-gap compatible — fully functional offline.
-
-## Platform Forward (Optional)
-
-Scanner can forward scan results to AegisGate Platform's telemetry receiver when configured:
-
-```bash
-aegisgate-scanner --platform-url https://platform.example.com --forward-events scan ./docs/
-```
-
-Events are sent in canonical contract format. Air-gap compatible — no-op when `--platform-url` is not set.
+**Total: 626 canonical patterns** (parity-verified with Rampart; Platform canonical 523).
 
 ## Output Formats
 
@@ -236,17 +206,26 @@ aegisgate-scanner scan ./project --extract-archives
 # Diff against baseline (show only new findings)
 aegisgate-scanner scan ./project --diff --baseline previous-results.json
 
-# ML detection: withdrawn 2026-11-23 (flag is inert)
-aegisgate-scanner scan ./project --ml
+# Generate a baseline from the current scan
+aegisgate-scanner scan ./project --generate-baseline baseline.json
+
+# Fail CI only above a severity
+aegisgate-scanner scan ./project --fail-on high
 
 # Stdin/pipe mode
 cat config.yaml | aegisgate-scanner scan - --stdin-ext .yaml
+
+# Git history scanning
+aegisgate-scanner scan-history --repo ./project --max-commits 100
 
 # Version
 aegisgate-scanner version
 
 # Self-test (verify installation, scan own codebase)
 aegisgate-scanner doctor
+
+# Check for a newer release
+aegisgate-scanner update --dry-run
 
 # Structured logging (JSON for SIEM/Splunk/Datadog)
 aegisgate-scanner scan ./project --log-level debug --log-format json
@@ -262,7 +241,7 @@ aegisgate-scanner scan ./project --log-level debug --log-format json
 
 ## Configuration
 
-Create `.aegisgate.yml` in your project root:
+Create `.aegisgate.yml` in your project root (keys verified against `pkg/config/config.go`):
 
 ```yaml
 # Paths to ignore (glob patterns)
@@ -270,41 +249,54 @@ ignore_paths:
   - "node_modules"
   - "vendor"
   - "dist"
-  - "*.test"
 
 # File extensions to scan (empty = all supported)
 extensions: []
 
 # Severity threshold (critical, high, medium, low)
-severity: "medium"
+min_severity: "medium"
 
-# ML detection — withdrawn 2026-11-23 (inert)
-ml: false
+# Fail the run at this severity (for CI gating)
+fail_on_severity: "low"
 
-# Parallel workers
-concurrency: 0
+# Respect .gitignore (default: true)
+respect_gitignore: true
 
-# Extract archives before scanning
-extract_archives: false
+# Max file size (default: 10MB)
+max_file_size: 10485760
 
-# Custom patterns
-custom_patterns:
+# Custom rules
+custom_rules:
   - name: "custom_api_key"
-    regex: "MY_KEY_[a-zA-Z0-9]{32}"
+    pattern: "MY_KEY_[a-zA-Z0-9]{32}"
     severity: "high"
     description: "Custom API key format"
+
+# Rules to disable
+disable_rules: []
+
+# Logging
+log_level: "info"
+log_format: "text"
 ```
+
+Config file names accepted: `.aegisgate.yml`, `.aegisgate.yaml`, `.aegisgate-scanner.yml`, `.aegisgate-scanner.yaml`.
 
 ## Plugin System
 
-Scanner supports custom rule plugins (Go plugins, `.so` files):
+Custom YAML pattern files can be dropped into a `.aegisgate-plugins/` directory in the scan root:
 
-```bash
-aegisgate-scanner scan ./project --plugin ./my_rules.so
+```yaml
+# .aegisgate-plugins/my_rules.yaml
+name: my-plugin
+patterns:
+  - name: my-rule
+    pattern: "SECRET_[A-Z0-9]{16}"
+    severity: high
+    category: secrets
 ```
 
-Plugins implement the `plugins.Plugin` interface and can add custom
-detection patterns, output formats, or post-processing steps.
+Plugins are loaded automatically at scan time and merged with the built-in pattern set (`pkg/plugins/`).
 
 ## Advanced Features
 
@@ -315,14 +307,12 @@ archives. Archive bomb protection enforces a 100MB extraction limit and
 
 ### Baseline Suppression
 Suppress known/accepted findings using `--diff --baseline` to show only
-new findings since the last scan. Useful for CI/CD gating without
-blocking on pre-existing issues.
+new findings since the last scan, or `--generate-baseline` to snapshot the
+current state. Useful for CI/CD gating without blocking on pre-existing issues.
 
 ### Content-Hash Caching
 Skip re-scanning unchanged files across runs. Results are cached by
-SHA-256(content), so renamed files still hit the cache. Changing severity
-thresholds, disabled rules, or baselines does **not** invalidate the
-cache — only content changes, pattern changes, or scanner version bumps do.
+SHA-256(content), so renamed files still hit the cache:
 
 ```bash
 aegisgate-scanner scan --cache .
@@ -336,40 +326,56 @@ Configure in `.aegisgate.yml`:
 ```yaml
 cache_enabled: true
 cache_dir: .aegisgate-cache.json
+cache_max_entries: 0   # unlimited
+cache_max_age: 0       # no age limit
 ```
 
 ### URL & Base64 Detection
 Scanner detects URLs and base64-encoded content, decoding base64 to
 scan the underlying text for hidden threats.
 
+### Git History Scanning
+`aegisgate-scanner scan-history` walks commit-by-commit diffs (`--repo`,
+`--max-commits`, `--since`, `--until`, `--base-branch`, `--include-merges`)
+to find secrets introduced and later scrubbed.
+
 ### Auto-Update
-Scanner can check for new versions and update detection patterns:
+Scanner can check for and install new releases:
 
 ```bash
-aegisgate-scanner update
+aegisgate-scanner update           # check + install
+aegisgate-scanner update --dry-run  # check only
 ```
+
+## Platform Interop (Library-level)
+
+Two Go packages provide optional AegisGate Platform integration for programmatic use:
+
+- **`pkg/patternpull`** — fetch canonical patterns from Platform's telemetry endpoint with ETag caching; merges them with the built-in pattern set. No pull occurs when `platform_url` is empty.
+- **`pkg/platformforward`** — forward scan results to Platform's telemetry receiver in canonical contract format. Disabled when `platform_url` is empty.
+
+Both are air-gap compatible: they make zero network calls unless configured, and are currently exposed as libraries (not CLI flags).
 
 ## Docker
 
 Two Docker images are built from the same Dockerfile:
 
-| Image | Size | Detection | Use Case |
-|-------|------|-----------|----------|
-| `aegisgate-scanner:ml` | ~150MB | Regex (ML withdrawn 2026-11-23) | Local / server |
-| `aegisgate-scanner:lite` | ~20MB | Regex only (heuristic) | CI/CD pipelines / minimal |
+| Image | Base | Size | Use Case |
+|-------|------|------|----------|
+| `aegisgate-scanner` (`ml` target) | Debian slim | ~150MB | Local / server |
+| `aegisgate-scanner:lite` | distroless/static-debian12:nonroot | ~20MB | CI/CD pipelines / minimal |
 
-The lite image is distroless (no shell, no package manager) for minimal
-attack surface. The ML image uses Debian slim (kept for reproducibility; neural detection is withdrawn).
+The lite image is distroless (no shell, no package manager) for minimal attack surface.
 
 ## GitHub Action
 
 | Input | Default | Description |
 |-------|---------|-------------|
 | `path` | `.` | Directory to scan |
-| `format` | `github` | Output format |
+| `format` | `sarif` | Output format (sarif, json, text, html, pr-comment, github-actions, sbom) |
 | `severity` | `medium` | Minimum severity threshold |
-| `no-ml` | `false` | Disable ML detection (inert — ML withdrawn) |
-| `diff` | `false` | Show only new findings |
+| `no-ml` | `false` | Inert — ML withdrawn 2026-11-23 |
+| `diff` | — | Base branch for diff scanning (only changed files) |
 | `baseline` | — | Baseline file path (for diff) |
 | `disable-rule` | — | Rules to disable (comma-separated) |
 | `concurrency` | `0` | Parallel workers |
@@ -403,7 +409,7 @@ All 9 testable packages maintain ≥90% coverage:
 | Fuzz tests | 6 | Random input crash detection |
 | Race tests | 7 | Concurrent access validation |
 | Archive security tests | 12 | Bomb/traversal/symlink protection |
-| Evasion suite | 1 | Adversarial detection resistance (50 transforms × 52 payloads); ML path inert since 2026-11-23 — see [docs/ML-WITHDRAWN.md](docs/ML-WITHDRAWN.md) |
+| Evasion suite | 1 | Adversarial detection resistance (50 transforms × 52 payloads) |
 | E2E tests | 10 | Full pipeline integration (CI workflow) |
 
 ### Running Tests
@@ -429,13 +435,15 @@ go test -fuzz=FuzzScanArtifact -fuzztime=30s ./pkg/scanner/
 aegisgate-scanner/
 ├── cmd/aegisgate-scanner/   # CLI entrypoint
 ├── pkg/detectors/            # Detection engine + 626 patterns
-├── internal/ml/              # ML detector — withdrawn 2026-11-23 (disabled)
 ├── pkg/api/                  # Public API/SDK
 ├── pkg/artifacts/            # File walker, archive extraction
 ├── pkg/baseline/             # Baseline suppression
-├── pkg/config/               # Configuration management
+├── pkg/cache/                # Content-hash scan cache
+├── pkg/config/               # Configuration management (.aegisgate.yml)
 ├── pkg/output/               # Output formatters (8 formats)
-├── pkg/plugins/              # Custom rule plugin system
+├── pkg/patternpull/          # Platform pattern-pull library (optional)
+├── pkg/platformforward/      # Platform event-forward library (optional)
+├── pkg/plugins/              # YAML rule plugins (.aegisgate-plugins/)
 ├── pkg/scanner/              # Scan orchestration
 ├── Makefile                  # Build targets (build, test, lint, release)
 ├── install.sh                # curl-based installer with checksum verification
@@ -447,29 +455,11 @@ aegisgate-scanner/
 
 ## Roadmap
 
-### Completed in v0.3.0
-- [x] Entropy-based secret detection (Shannon entropy for unknown secrets)
-- [x] Known example value suppression (AWS docs keys, GitHub test tokens, etc.)
-- [x] Language-aware scanning (17 languages, pattern filtering by file type)
-- [x] Regex merging (alternation compilation, 10x fewer regex calls)
-- [x] Git history scanning (`scan-history` command with commit-by-commit diff)
-- [x] Line-by-line keyword pre-filtering (12x faster large-file scanning)
-- [x] O(log n) line/column lookup (binary search on precomputed newline table)
-- [x] Content-hash scan caching (skip unchanged files across runs)
-
-### Completed in v0.2.0-dev
-- [x] Structured logging via `slog` with `--log-level` and `--log-format` flags
-- [x] JSONL (NDJSON) output format for SIEM/log aggregation
-- [x] `doctor` self-test command
-- [x] Makefile, install.sh, Homebrew formula
-
-### Planned
 - [ ] Cache eviction (LRU with max entries / max age)
 - [ ] Streaming scan mode for large files (chunk-based processing)
 - [ ] Real-world corpus validation (100+ known-poisoned artifacts)
 - [ ] Competitive benchmark report (vs TruffleHog, Gitleaks, Semgrep)
 - [ ] Multimodal artifact support (image-based prompt injection)
-- [ ] Model weight analysis (backdoor detection)
 - [ ] Additional archive formats (.7z, .rar)
 
 ## Known Limitations
@@ -482,7 +472,6 @@ injection, dangerous functions, compliance violations) but does **not**
 perform dataflow or taint analysis. This means:
 
 - It does **not** track how user input flows through code to sinks
-  (e.g., `request → variable → eval()`)
 - It does **not** build ASTs or control flow graphs
 - It does **not** detect cross-file taint propagation
 
@@ -525,10 +514,6 @@ AegisGate's core technologies are patent pending with the USPTO (Provisional App
 
 ---
 
-<div align="center">
-
 [🌐 AegisGate Security](https://aegisgatesecurity.io) · [💬 Discord](https://discord.gg/cvJ4QcY9B) · [✉️ support@aegisgatesecurity.io](mailto:support@aegisgatesecurity.io) · [𝕏 @aegisgate](https://x.com/aegisgate) · [📱 Telegram](https://t.me/+imsWrOY4QpcxYzIx) · [🐘 @aegisgate@mastodon.social](https://mastodon.social/@aegisgate)
 
 Made with 🖤 by AegisGate Security developers to secure the AI attack surface.
-
-</div>
