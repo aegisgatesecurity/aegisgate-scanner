@@ -178,15 +178,10 @@ func Load(path string, expectedHeader CacheHeader) (*Cache, error) {
 		c.entries = make(map[string]CacheEntry)
 	}
 
-	// Apply age-based eviction on load.
-	if c.MaxAge > 0 {
-		c.evictExpired()
-	}
-
-	// Apply size-based eviction on load.
-	if c.MaxEntries > 0 && len(c.entries) > c.MaxEntries {
-		c.evictOldest(len(c.entries) - c.MaxEntries)
-	}
+	// Note: no eviction happens here. MaxEntries/MaxAge are caller-set
+	// fields and are still zero at this point (the Cache is constructed
+	// inside Load), so eviction on load would be dead code. Call
+	// EvictNow after setting MaxEntries/MaxAge if eviction is needed.
 
 	return c, nil
 }

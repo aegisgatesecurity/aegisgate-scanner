@@ -353,22 +353,6 @@ func runScan(args []string, globalLogLevel, globalLogFormat string) int {
 	}
 	defer sc.Close()
 
-	// Load ML model if enabled.
-	if cfg.EnableML && cfg.ModelPath != "" {
-		if err := sc.LoadModel(cfg.ModelPath); err != nil {
-			// ML failure is non-fatal — fall back to regex-only.
-			slog.Warn("ML model load failed, continuing with regex-only", "error", err)
-		}
-	} else if cfg.EnableML {
-		// Try default model path.
-		defaultPath := findDefaultModelPath()
-		if defaultPath != "" {
-			if err := sc.LoadModel(defaultPath); err != nil {
-				slog.Warn("ML model load failed, continuing with regex-only", "error", err)
-			}
-		}
-	}
-
 	// Set up progress indicator for large scans (stderr, non-TTY safe).
 	// Only show progress in text log mode — JSON log format would corrupt
 	// structured log lines with carriage-return progress updates.
@@ -861,18 +845,6 @@ func runDoctor(args []string) int {
 	}
 	defer sc.Close()
 
-	// Load ML model if enabled.
-	if cfg.EnableML {
-		defaultPath := findDefaultModelPath()
-		if defaultPath != "" {
-			if err := sc.LoadModel(defaultPath); err != nil {
-				fmt.Printf("  ⚠️  ML model load failed: %v (continuing regex-only)\n", err)
-			} else {
-				fmt.Printf("  ✅ ML model loaded\n")
-			}
-		}
-	}
-
 	result := sc.ScanArtifacts(walkResult.Artifacts, scanOpts)
 
 	fmt.Printf("  files scanned:     %d\n", result.Stats.FilesScanned)
@@ -1346,20 +1318,6 @@ func runScanStdin(opts *scanArgs) int {
 	}
 	defer sc.Close()
 
-	// Load ML model if enabled.
-	if cfg.EnableML {
-		defaultPath := findDefaultModelPath()
-		if cfg.ModelPath != "" {
-			if err := sc.LoadModel(cfg.ModelPath); err != nil {
-				slog.Warn("ML model load failed, continuing with regex-only", "error", err)
-			}
-		} else if defaultPath != "" {
-			if err := sc.LoadModel(defaultPath); err != nil {
-				slog.Warn("ML model load failed, continuing with regex-only", "error", err)
-			}
-		}
-	}
-
 	// Scan the single artifact.
 	result := sc.ScanArtifacts([]artifacts.Artifact{art}, scanOpts)
 
@@ -1434,31 +1392,6 @@ func makeProgressFunc(w io.Writer, total int) scanner.ProgressFunc {
 			fmt.Fprintln(w) // newline after completion
 		}
 	}
-}
-
-// findDefaultModelPath searches for the bundled ONNX model file.
-func findDefaultModelPath() string {
-	candidates := []string{
-		"models/threat_cnn_bilstm.onnx",
-		"./models/threat_cnn_bilstm.onnx",
-		"/app/models/threat_cnn_bilstm.onnx", // Docker
-	}
-
-	for _, p := range candidates {
-		if _, err := os.Stat(p); err == nil {
-			return p
-		}
-	}
-
-	// Check relative to executable.
-	if exe, err := os.Executable(); err == nil {
-		p := filepath.Join(filepath.Dir(exe), "models", "threat_cnn_bilstm.onnx")
-		if _, err := os.Stat(p); err == nil {
-			return p
-		}
-	}
-
-	return ""
 }
 
 // isCGOEnabled is implemented via build tags in cgo_cgo.go and cgo_nocgo.go.

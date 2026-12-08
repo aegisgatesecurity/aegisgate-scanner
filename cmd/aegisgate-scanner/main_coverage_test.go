@@ -679,26 +679,6 @@ func TestRunInit_NestedDir(t *testing.T) {
 		t.Fatal("config file not created in nested dir")
 	}
 }
-
-func TestFindDefaultModelPath_ModelsDir(t *testing.T) {
-	dir := t.TempDir()
-	modelDir := filepath.Join(dir, "models")
-	os.MkdirAll(modelDir, 0755)
-	modelPath := filepath.Join(modelDir, "threat_cnn_bilstm.onnx")
-	os.WriteFile(modelPath, []byte("fake model"), 0600)
-
-	old, _ := os.Getwd()
-	defer os.Chdir(old)
-	os.Chdir(dir)
-
-	path := findDefaultModelPath()
-	if path == "" {
-		// Might not find it if the function checks specific paths
-		// That's OK — just verify it doesn't crash
-	}
-	_ = path
-}
-
 func TestRunScan_DirectCall_NoArgs(t *testing.T) {
 	dir := t.TempDir()
 	makeTestFile(t, dir, "safe.md", "Safe content\n")
@@ -723,25 +703,6 @@ func TestRunScan_DirectCall_ConfigError(t *testing.T) {
 		t.Errorf("invalid config should exit %d, got %d", exitError, code)
 	}
 }
-
-func TestRunScan_DirectCall_ModelPath(t *testing.T) {
-	dir := t.TempDir()
-	makeTestFile(t, dir, "leak.md", "My SSN is 123-45-6789\n")
-	// Create a fake model file to exercise the LoadModel path
-	fakeModel := filepath.Join(dir, "fake.onnx")
-	os.WriteFile(fakeModel, []byte("fake"), 0600)
-
-	configContent := fmt.Sprintf("enable_ml: true\nmodel_path: %s\n", fakeModel)
-	os.WriteFile(filepath.Join(dir, ".aegisgate.yml"), []byte(configContent), 0600)
-
-	// ML will fail to load the fake model, but should fall back to regex
-	code := runScan([]string{dir, "--format", "json"}, "", "")
-	// Should still detect findings via regex
-	if code != exitFindings {
-		t.Errorf("expected exit %d (regex fallback), got %d", exitFindings, code)
-	}
-}
-
 func TestRunScan_DirectCall_InvalidCustomRule(t *testing.T) {
 	dir := t.TempDir()
 	makeTestFile(t, dir, "data.md", "some content\n")

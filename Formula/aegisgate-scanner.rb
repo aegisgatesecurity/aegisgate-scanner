@@ -9,9 +9,9 @@
 # Or directly:
 #   brew install aegisgatesecurity/tap/aegisgate-scanner
 #
-# The formula installs the heuristic-only (lite) binary, which is a pure
-# static binary with no runtime dependencies. For ML-enabled builds,
-# use the Docker image or build from source with CGO_ENABLED=1.
+# The formula installs the pure-Go static binary, which has no runtime
+# dependencies. (The ML variant was excised 2026-12-07; see
+# docs/ML-WITHDRAWN.md.)
 # ============================================================================
 
 class AegisgateScanner < Formula

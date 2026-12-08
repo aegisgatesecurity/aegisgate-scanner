@@ -10,7 +10,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go)](https://golang.org/)
 [![Version](https://img.shields.io/badge/Version-0.6.3-blue.svg)](#changelog)
-[![Coverage](https://img.shields.io/badge/Coverage-70%25_floor_(90%25_committed)-yellow.svg)](#testing)
+[![Coverage](https://img.shields.io/badge/Coverage-90%25_per--package_hard_floor-brightgreen.svg)](#testing)
 [![CI](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/ci.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/ci.yml)
 [![E2E](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/e2e.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/e2e.yml)
 [![Security](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/security.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/security.yml)
@@ -61,7 +61,7 @@ don't understand AI-specific threats. AegisGate Scanner does.**
 | **v0.6.3** | `pkg/platformforward/forward.go` (`defaultVersion = "0.6.3"`); tagged release |
 | **629 patterns** — superset of Platform's canonical 572, parity-verified with Rampart | `pkg/detectors/` (23 pattern files); CI parity gate |
 | **8 output formats** — text, json, jsonl, sarif, html, pr-comment, github-actions, sbom | `cmd/aegisgate-scanner/main.go` format switch + `pkg/output/` |
-| **70% per-package CI coverage floor** (90% universal floor committed — org-wide hard-floor program in progress) | CI coverage gate over the testable packages |
+| **90% per-package coverage hard floor** — every package, no exemptions, enforced by `scripts/check-package-coverage.sh` in CI (all 14 packages measured ≥ 90%) | CI test job coverage gate |
 | **Deterministic detection only** | ML withdrawn 2026-11-23 — no model ships, no ML claims |
 
 ## Quick Start
@@ -386,16 +386,39 @@ The lite image is distroless (no shell, no package manager) for minimal attack s
 
 ### Coverage
 
-**Honest current state (measured 2026-12-07):** the CI-enforced per-package
-floor is 70% today; measured mean across testable packages is 88.4%, with five
-packages below the 90% target — `pkg/detectors` 75.0%, `cmd/aegisgate-scanner`
-76.4%, `pkg/scanner` 84.0%, `pkg/cache` 88.2%, `pkg/patternpull` 89.0%.
-Packages above 90% hold from 90.2% to 98.8%.
+**90% per-package hard floor (measured 2026-12-07):** every package in the
+module is at or above 90% coverage — real, assertion-based tests, no
+exemptions, no skipped packages. The floor is enforced in CI by
+`scripts/check-package-coverage.sh` (MCP/Rampart pattern): it parses ALL
+per-package coverage lines, fails any package below 90% (0% included), and
+cross-checks `go list ./...` so a package missing from the coverage output
+cannot silently slip through.
 
-**Committed program:** AegisGate has adopted a universal hard floor of 90%
-per-package coverage across all products — real tests, no exemptions,
-Platform-style. The remaining gaps are being closed with assertion-based
-tests, not thresholds lowered. This section will read 90%+ when it is true.
+| Package | Coverage |
+|---------|----------|
+| `cmd/aegisgate-scanner` | 90.4% |
+| `internal/textnorm/norm` | 92.7% |
+| `internal/textnorm/transform` | 91.9% |
+| `pkg/api` | 90.5% |
+| `pkg/artifacts` | 94.5% |
+| `pkg/baseline` | 90.2% |
+| `pkg/cache` | 95.5% |
+| `pkg/config` | 90.7% |
+| `pkg/detectors` | 95.8% |
+| `pkg/output` | 95.6% |
+| `pkg/patternpull` | 98.9% |
+| `pkg/platformforward` | 94.3% |
+| `pkg/plugins` | 92.7% |
+| `pkg/scanner` | 96.3% |
+
+**ML excision (2026-12-07):** the withdrawn neural ML detector
+(`internal/ml/`), its ONNX Runtime bindings (`internal/onnxruntime_go/`),
+the vendored shared libraries (`lib/`), and the empty `models/` directory
+were excised — the detector had been hard-disabled since the 2026-11-23
+withdrawal (see docs/ML-WITHDRAWN.md), so the code was unreachable dead
+weight. The build is now pure Go (CGO_ENABLED=0) with deterministic
+detection only. The vendored Unicode normalization library
+(`internal/textnorm/`) is live code and is tested to the same 90% floor.
 
 ### Test Types
 

@@ -8,8 +8,9 @@ go 1.27.4
 //
 // All other third-party code is vendored into internal/ — see NOTICE for details.
 // Runs air-gapped without network connectivity.
-// CGO_ENABLED=1: full neural detection (ONNX Runtime vendored in lib/).
-// CGO_ENABLED=0: heuristic-only fallback (no ONNX, pure Go).
+// Pure Go build (CGO_ENABLED=0): the withdrawn neural ML detector was
+// excised 2026-12-07 (internal/ml, internal/onnxruntime_go, lib/, models/).
+// See docs/ML-WITHDRAWN.md.
 
 replace github.com/aegisgatesecurity/aegisgate-platform => ../consolidated/aegisgate-platform
 

@@ -1,11 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # AegisGate Scanner — Multi-stage Production Build (CLI Static Analysis Tool)
 # =========================================================================
-# Build (ML-enabled, default):
+# Build:
 #   docker build -t aegisgate-scanner:latest .
-#
-# Build (heuristic-only / lite):
-#   docker build --target lite -t aegisgate-scanner:lite .
 #
 # Run:
 #   docker run --rm -v "$PWD:/github/workspace" aegisgate-scanner:latest scan /github/workspace
@@ -15,62 +12,36 @@
 # packages — for prompt injection, PII exposure, hardcoded secrets, and
 # compliance violations, using deterministic detection.
 #
-# ML WITHDRAWN 2026-11-23: the neural threat detector was withdrawn (the
-# model was trained on a corrupted corpus). This image runs deterministic
-# detection only. See docs/ML-WITHDRAWN.md.
+# ML EXCISED 2026-12-07: the withdrawn neural threat detector (internal/ml,
+# internal/onnxruntime_go, vendored ONNX Runtime, models/) was removed.
+# The build is pure Go (CGO_ENABLED=0). See docs/ML-WITHDRAWN.md.
 #
-# ML-enabled build (default target "ml"): CGO_ENABLED=1 with vendored
-# ONNX Runtime shared library kept so the (hard-disabled) code path still
-# links. Uses debian:bookworm-slim because
-# onnxruntime prebuilt Linux shared libraries require glibc; Alpine's musl
-# libc cannot load them.
-#
-# Heuristic-only build (target "lite"): CGO_ENABLED=0, pure static binary
-# on gcr.io/distroless/static-debian12:nonroot. No ONNX Runtime, smaller
-# image, suitable for environments where CGO/cross-compilation is
-# undesirable.
+# The runtime stage is debian:bookworm-slim rather than distroless because
+# the GitHub Action entrypoint (/entrypoint.sh) requires a POSIX shell.
 #
 # Hardening:
-#   - Production stage runs as non-root.
-#   - ML image purges libgnutls30 (Trivy gotcha #179 — eliminates 6
-#     CRITICAL/HIGH alerts caused by gnutls transitive dependency).
-#   - ML image keeps bash/dash (ONNX Runtime invokes /bin/sh internally)
-#     but removes wget to reduce attack surface.
+#   - Runs as non-root (dedicated scanner user).
 #   - No EXPOSE ports — this is a CLI tool, not a server.
 #   - No HEALTHCHECK — CLI invocation is ephemeral.
 # =========================================================================
 
 # ---------------------------------------------------------------------------
-# Builder stage: Go 1.27.2 on Debian bookworm.
+# Builder stage: pure Go, CGO disabled, static binary.
 # ---------------------------------------------------------------------------
 FROM golang:1.27.4-bookworm AS builder
-
-# Install C compiler + libc headers for CGO-based ONNX Runtime bindings.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        gcc libc6-dev && \
-    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build
 
 # Copy go.mod first for layer caching of module download.
 COPY go.mod ./
 
-# Copy the rest of the source tree (includes vendored lib/ and models/).
+# Copy the rest of the source tree.
 COPY . .
 
 # Build arguments (overridable via --build-arg).
-ARG CGO_ENABLED=1
 ARG VERSION=0.6.2
-ARG TARGETARCH
 
-# CGO / ONNX Runtime environment.
-# The vendored shared library lives at lib/${TARGETARCH}/libonnxruntime.so
-# in the repo root, so we point the build-time linker there.
-ENV CGO_ENABLED=${CGO_ENABLED}
-ENV CGO_CFLAGS="-I/build/internal/onnxruntime_go"
-ENV CGO_LDFLAGS="-L/build/lib/${TARGETARCH} -lonnxruntime -ldl"
-ENV ONNXRUNTIME_SHARED_LIBRARY_PATH=/build/lib/${TARGETARCH}/libonnxruntime.so
-ENV LD_LIBRARY_PATH=/build/lib/${TARGETARCH}
+ENV CGO_ENABLED=0
 
 # Build the scanner binary.
 RUN go build \
@@ -78,44 +49,22 @@ RUN go build \
     -o /aegisgate-scanner ./cmd/aegisgate-scanner/
 
 # ===========================================================================
-# Target: ml — ML-enabled scanner (CGO, ONNX Runtime, debian:bookworm-slim)
+# Target: scanner — pure-Go binary on debian:bookworm-slim (shell for the
+# GitHub Action entrypoint), non-root.
 # ===========================================================================
-FROM debian:bookworm-slim AS ml
+FROM debian:bookworm-slim AS scanner
 
-ARG TARGETARCH
-
-# Install runtime deps, then purge libgnutls30 to eliminate Trivy alerts
-# (gotcha #179). We keep bash/dash because ONNX Runtime calls /bin/sh
-# internally. We remove wget after all downloads/cleanups to harden the
-# image attack surface.
 RUN apt-get update && \
-    apt-get upgrade -y ca-certificates tzdata && \
-    apt-get install -y --no-install-recommends ca-certificates libstdc++6 && \
+    apt-get install -y --no-install-recommends ca-certificates && \
     useradd -m -s /usr/sbin/nologin scanner && \
-    mkdir -p /app/models /app/lib /github/workspace && \
-    chown -R scanner:scanner /app /github/workspace && \
-    rm -rf /var/lib/apt/lists/* && \
-    rm -rf /usr/lib/*/libgnutls.so.30* && \
-    rm -f /var/lib/dpkg/info/libgnutls30.* && \
-    sed -i '/libgnutls30/d' /var/lib/dpkg/status && \
-    rm -f /usr/bin/wget
+    mkdir -p /github/workspace && \
+    chown -R scanner:scanner /github/workspace && \
+    rm -rf /var/lib/apt/lists/*
 
-# Copy the scanner binary.
-COPY --from=builder /aegisgate-scanner /app/aegisgate-scanner
-
-# Copy the GitHub Action entrypoint script.
+# Copy the scanner binary and the GitHub Action entrypoint script.
+COPY --from=builder /aegisgate-scanner /usr/local/bin/aegisgate-scanner
 COPY entrypoint.sh /entrypoint.sh
-
-# Copy the vendored ONNX Runtime shared library for the target arch.
-COPY --from=builder /build/lib/${TARGETARCH}/libonnxruntime.so /app/lib/libonnxruntime.so
-COPY --from=builder /build/lib/${TARGETARCH}/libonnxruntime.so.1 /app/lib/libonnxruntime.so.1
-
-# Neural ML detection WITHDRAWN 2026-11-23 (see docs/ML-WITHDRAWN.md).
-# No model is shipped; the scanner runs deterministic detection only.
-
-# Runtime env: tell the scanner where to find ONNX Runtime.
-ENV ONNXRUNTIME_SHARED_LIBRARY_PATH=/app/lib/libonnxruntime.so
-ENV LD_LIBRARY_PATH=/app/lib
+RUN chmod 0755 /entrypoint.sh /usr/local/bin/aegisgate-scanner
 
 # WORKDIR for GitHub Action usage — host repo is mounted here.
 WORKDIR /github/workspace
@@ -127,39 +76,3 @@ USER scanner
 # No HEALTHCHECK — CLI invocation is ephemeral.
 
 ENTRYPOINT ["/entrypoint.sh"]
-
-# ---------------------------------------------------------------------------
-# Builder stage (lite): CGO_ENABLED=0 for pure static binary.
-# ---------------------------------------------------------------------------
-FROM golang:1.27.4-bookworm AS builder-lite
-
-WORKDIR /build
-
-COPY go.mod ./
-COPY . .
-
-ARG VERSION=0.6.2
-
-ENV CGO_ENABLED=0
-
-RUN go build \
-    -ldflags="-s -w -X main.Version=${VERSION}" \
-    -o /aegisgate-scanner ./cmd/aegisgate-scanner/
-
-# ===========================================================================
-# Target: lite — Heuristic-only scanner (CGO_ENABLED=0, distroless)
-# ===========================================================================
-FROM gcr.io/distroless/static-debian12:nonroot AS lite
-
-# Copy the static binary from the lite builder (CGO=0).
-COPY --from=builder-lite /aegisgate-scanner /app/aegisgate-scanner
-
-# WORKDIR for GitHub Action usage — host repo is mounted here.
-WORKDIR /github/workspace
-
-# distroless static-debian12:nonroot already runs as non-root (UID 65532).
-
-# No EXPOSE — CLI tool, not a server.
-# No HEALTHCHECK — CLI invocation is ephemeral.
-
-ENTRYPOINT ["/app/aegisgate-scanner"]
