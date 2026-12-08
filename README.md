@@ -1,4 +1,6 @@
 <!-- mcp-name: io.github.aegisgatesecurity/aegisgate-scanner -->
+<div align="center">
+
 # 🛡️ AegisGate Scanner
 
 **Antivirus for AI artifacts.**
@@ -6,6 +8,9 @@
 *Static analysis that detects prompt injection, PII, secrets, dangerous code, and compliance violations in RAG documents, training data, model configs, and agent skills — before they reach production.*
 
 630 regex patterns · 8 output formats · SARIF · SBOM · GitHub Action · Dual Docker images · Zero runtime dependencies
+
+[![GitHub stars](https://img.shields.io/github/stars/aegisgatesecurity/aegisgate-scanner?style=flat&logo=github&label=Star&color=FFD700&labelColor=181717&logoColor=FFD700)](https://github.com/aegisgatesecurity/aegisgate-scanner)
+**Found AegisGate useful? [Star the repo](https://github.com/aegisgatesecurity/aegisgate-scanner) ⭐ — it helps other teams discover AI security tooling.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go)](https://golang.org/)
@@ -21,12 +26,30 @@
 [![Formats](https://img.shields.io/badge/Output-8_Formats-orange.svg)](#output-formats)
 [![Patent Pending](https://img.shields.io/badge/IP-Patent_Pending-8B5CF6?logo=uspto)](#ip-notice)
 [![Published Research](https://img.shields.io/badge/Research-SSRN_Published-003399?logo=elsevier)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7652138)
+[![Security Policy](https://img.shields.io/badge/security-RFC%209116-blue.svg)](./SECURITY.md)
+[![AegisGate Security on AI Lounge](https://lounge.ai/api/badge/jcolvin1056)](https://lounge.ai/@jcolvin1056)
 
 [Quick Start](#quick-start) · [Detection](#detection-categories) · [Output Formats](#output-formats) · [GitHub Action](#github-action) · [Docker](#docker) · [Testing](#testing) · [Releases](https://github.com/aegisgatesecurity/aegisgate-scanner/releases)
+
+</div>
+
+> **We follow [GitHub's recommended security practices](https://securitylab.github.com/resources/five-easy-steps-to-secure-your-open-source-project/) for open source projects.** CodeQL scanning · Secret scanning with push protection · Dependabot alerts & security updates · Protected branches · RFC 9116 security policy · [Report a vulnerability →](./SECURITY.md)
 
 > **ML detection was withdrawn org-wide on 2026-11-23** ([docs/ML-WITHDRAWN.md](docs/ML-WITHDRAWN.md)). Scanner is deterministic-only: every finding comes from a named, inspectable regex pattern.
 
 ---
+
+> **🧩 Using AI without enterprise protections?** [AegisGate Lens](https://github.com/aegisgatesecurity/aegisgate-lens) is our free browser extension that brings detection patterns to everyday AI conversations — for the 95% of users who don't have a security gateway. [Install Lens →](https://github.com/aegisgatesecurity/aegisgate-lens)
+
+> **⚡ Building AI apps with Copilot, Cursor, or Claude Code?** [AegisGate Rampart](https://github.com/aegisgatesecurity/aegisgate-rampart) is our free local proxy that intercepts AI API calls in real-time — for developers who need protection before production. [Download Rampart →](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.11.0)
+
+---
+
+## What is AegisGate Scanner?
+
+AegisGate Scanner is a **static analysis tool for AI artifacts**. It scans RAG documents, training datasets, model configs, and agent skills for prompt injection, secrets, PII, dangerous code, and compliance violations — before they reach production.
+
+Think of it as antivirus for AI artifacts: one binary, 630 deterministic regex patterns, 8 output formats (including SARIF and SBOM), built for CI/CD with zero runtime dependencies.
 
 ## Why AegisGate Scanner?
 
@@ -473,15 +496,6 @@ aegisgate-scanner/
 └── .github/workflows/        # CI, E2E, Release, Security workflows
 ```
 
-## Roadmap
-
-- [ ] Cache eviction (LRU with max entries / max age)
-- [ ] Streaming scan mode for large files (chunk-based processing)
-- [ ] Real-world corpus validation (100+ known-poisoned artifacts)
-- [ ] Competitive benchmark report (vs TruffleHog, Gitleaks, Semgrep)
-- [ ] Multimodal artifact support (image-based prompt injection)
-- [ ] Additional archive formats (.7z, .rar)
-
 ## Known Limitations
 
 ### No Dataflow / Taint Tracking
@@ -514,26 +528,20 @@ competitive — they solve different problems for different artifact types.
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-## License
+## Open-Source License
 
-Apache-2.0. See [LICENSE](LICENSE).
+AegisGate Scanner is **open-source software** released under the Apache 2.0 license. All features are free to use, self-host, and modify. Enterprise support, compliance module mappings, and custom integrations are available by contacting sales@aegisgatesecurity.io.
 
-## Contributing
+| Edition | License | Features |
+|---------|---------|----------|
+| **Community** | Apache 2.0 | CLI, 630 regex patterns (Platform canonical 573), 8 output formats, GitHub Action, dual Docker images |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Security
-
-See [SECURITY.md](SECURITY.md) for vulnerability reporting.
-
----
-
-## IP Notice
+### IP Notice
 
 AegisGate's core technologies are patent pending with the USPTO (Provisional App. Nos. 64/153,573–64/153,577, filed September 12, 2026; 64/174,824, filed October 12, 2026; and 64/180,722, filed October 20, 2026; and 64/184,057, filed October 26, 2026). Source code is © 2025-2026 AegisGate Security, LLC. Licensed under Apache 2.0.
 
----
+## Roadmap-Adjacent Notes
 
-[🌐 AegisGate Security](https://aegisgatesecurity.io) · [💬 Discord](https://discord.gg/cvJ4QcY9B) · [✉️ support@aegisgatesecurity.io](mailto:support@aegisgatesecurity.io) · [𝕏 @aegisgate](https://x.com/aegisgate) · [📱 Telegram](https://t.me/+imsWrOY4QpcxYzIx) · [🐘 @aegisgate@mastodon.social](https://mastodon.social/@aegisgate)
-
-Made with 🖤 by AegisGate Security developers to secure the AI attack surface.
+- **Pattern growth is corpus-first:** new patterns land only with benign-corpus adjudication and full Platform/Scanner/Rampart parity.
+- **Detection stays deterministic.** ML was withdrawn org-wide 2026-11-23 — no model ships, no ML claims remain.
+- **On the roadmap:** cache eviction (LRU), streaming scan mode for large files, real-world corpus validation, competitive benchmark report, multimodal artifact support, additional archive formats (.7z, .rar).
