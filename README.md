@@ -5,7 +5,7 @@
 
 *Static analysis that detects prompt injection, PII, secrets, dangerous code, and compliance violations in RAG documents, training data, model configs, and agent skills — before they reach production.*
 
-629 regex patterns · 8 output formats · SARIF · SBOM · GitHub Action · Dual Docker images · Zero runtime dependencies
+630 regex patterns · 8 output formats · SARIF · SBOM · GitHub Action · Dual Docker images · Zero runtime dependencies
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go)](https://golang.org/)
@@ -17,7 +17,7 @@
 [![Fuzzed](https://img.shields.io/badge/Fuzzed-✅-purple.svg)](#testing)
 [![Race Detector](https://img.shields.io/badge/Race_Detector-✅-success.svg)](#testing)
 [![Docker](https://img.shields.io/badge/Docker-Lite-blue.svg)](#docker)
-[![Patterns](https://img.shields.io/badge/Patterns-629-9cf.svg)](#detection-categories)
+[![Patterns](https://img.shields.io/badge/Patterns-630-9cf.svg)](#detection-categories)
 [![Formats](https://img.shields.io/badge/Output-8_Formats-orange.svg)](#output-formats)
 [![Patent Pending](https://img.shields.io/badge/IP-Patent_Pending-8B5CF6?logo=uspto)](#ip-notice)
 [![Published Research](https://img.shields.io/badge/Research-SSRN_Published-003399?logo=elsevier)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7652138)
@@ -52,14 +52,14 @@ don't understand AI-specific threats. AegisGate Scanner does.**
 | SBOM generation | ❌ | ❌ | ✅ SPDX |
 | Diff/baseline suppression | ❌ | ❌ | ✅ |
 
-**629 detection patterns (parity-verified with Rampart; Platform canonical 572). 21+ categories. 8 output formats. Apache 2.0.**
+**630 detection patterns (parity-verified with Rampart; Platform canonical 573). 21+ categories. 8 output formats. Apache 2.0.**
 
 ## Verified Claims
 
 | Claim | Where the receipt lives |
 |-------|------------------------|
 | **v0.6.3** | `pkg/platformforward/forward.go` (`defaultVersion = "0.6.3"`); tagged release |
-| **629 patterns** — superset of Platform's canonical 572, parity-verified with Rampart | `pkg/detectors/` (23 pattern files); CI parity gate |
+| **630 patterns** — superset of Platform's canonical 573, parity-verified with Rampart | `pkg/detectors/` (23 pattern files); CI parity gate |
 | **8 output formats** — text, json, jsonl, sarif, html, pr-comment, github-actions, sbom | `cmd/aegisgate-scanner/main.go` format switch + `pkg/output/` |
 | **90% per-package coverage hard floor** — every package, no exemptions, enforced by `scripts/check-package-coverage.sh` in CI (all 14 packages measured ≥ 90%) | CI test job coverage gate |
 | **Deterministic detection only** | ML withdrawn 2026-11-23 — no model ships, no ML claims |
@@ -167,7 +167,7 @@ Counts below are pattern definitions read directly from `pkg/detectors/` at v0.6
 | **Evasion** | 15 | `evasion.go` | Base64, URL encoding, unicode obfuscation, leetspeak, zero-width chars |
 | **Gap Patterns** | 20 | `gap_patterns.go` | Cross-category coverage fills (parity-synced) |
 
-**Total: 629 canonical patterns** (parity-verified with Rampart; Platform canonical 572).
+**Total: 630 canonical patterns** (parity-verified with Rampart; Platform canonical 573).
 
 ## Output Formats
 
@@ -454,7 +454,7 @@ go test -fuzz=FuzzScanArtifact -fuzztime=30s ./pkg/scanner/
 ```
 aegisgate-scanner/
 ├── cmd/aegisgate-scanner/   # CLI entrypoint
-├── pkg/detectors/            # Detection engine + 629 patterns
+├── pkg/detectors/            # Detection engine + 630 patterns
 ├── pkg/api/                  # Public API/SDK
 ├── pkg/artifacts/            # File walker, archive extraction
 ├── pkg/baseline/             # Baseline suppression
