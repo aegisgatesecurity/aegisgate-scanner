@@ -34,7 +34,7 @@ if [ ! -f "$TEST_OUT" ]; then
 fi
 
 # Any test failure is fatal, regardless of coverage.
-if grep -q '^FAIL' "$TEST_OUT"; then
+if grep -aq '^FAIL' "$TEST_OUT"; then
     echo "FAIL: test failures present in $TEST_OUT" >&2
     exit 1
 fi
@@ -44,8 +44,14 @@ fi
 #   ok  \tgithub.com/.../pkg\t1.2s\tcoverage: 87.3% of statements
 #   \tgithub.com/.../pkg\t\tcoverage: 0.0% of statements [no tests to run]
 # We print "pkg pct" pairs (pct without the % sign).
-COVERAGE_LIST=$(grep 'coverage: [0-9.]*% of statements' "$TEST_OUT" \
+# grep -a: test output can carry invalid-UTF-8 bytes printed by tests;
+# without it grep declares the file binary and silently drops matches.
+# The awk is STATELESS per line (pkg/pct reset): under `go test -v` the
+# bare "coverage: X% of statements" lines must not pair with the previous
+# package's name.
+COVERAGE_LIST=$(grep -a 'coverage: [0-9.]*% of statements' "$TEST_OUT" \
     | awk '{
+        pkg = ""
         pct = ""
         for (i = 1; i <= NF; i++) {
             if ($i == "coverage:") { pct = $(i+1) }
