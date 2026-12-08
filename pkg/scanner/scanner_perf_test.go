@@ -5,9 +5,7 @@
 //
 // Go benchmark suite for the scanner package covering:
 //   - Regex scanning at various file sizes (1KB, 100KB, 1MB)
-//   - ML segment scanning (heuristic or ONNX depending on CGO)
 //   - Full pipeline (regex + ML) on mixed content
-//   - splitSegments helper on large text
 //   - truncate helper with various lengths
 //   - byteOffsetToLineCol on a 10KB file
 //
@@ -149,101 +147,20 @@ func BenchmarkScanRegex_LargeFile(b *testing.B) {
 // ML scanning benchmark
 // ---------------------------------------------------------------------
 
-// BenchmarkScanML_Segments benchmarks the ML threat detector on ~10KB
-// of text split into segments. When CGO is disabled the detector runs
-// in heuristic-only mode; when CGO is enabled it uses ONNX inference.
-func BenchmarkScanML_Segments(b *testing.B) {
-	content := generateContent(10*1024, 5) // ~10KB
-	art := makeArtifact("ml_test.txt", content)
-
-	s, err := New(ScanOptions{EnableML: true})
-	if err != nil {
-		b.Fatalf("New() error: %v", err)
-	}
-	defer s.Close()
-
-	if s.mlDetector == nil {
-		b.Skip("ML not available")
-	}
-
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		s.scanML(art, buildRegexFindingLines(nil))
-	}
-}
-
-// ---------------------------------------------------------------------
-// Full pipeline benchmark
-// ---------------------------------------------------------------------
-
-// BenchmarkScan_FullPipeline benchmarks the complete scan (regex + ML)
+// BenchmarkScan_FullPipeline benchmarks the complete scan (regex + entropy)
 // on ~50KB of mixed content with both benign and finding lines.
 func BenchmarkScan_FullPipeline(b *testing.B) {
 	content := generateContent(50*1024, 10) // ~50KB mixed content
 	art := makeArtifact("full.txt", content)
 
-	s, err := New(ScanOptions{EnableML: true})
+	s, err := New(ScanOptions{})
 	if err != nil {
 		b.Fatalf("New() error: %v", err)
 	}
 	defer s.Close()
 
-	if s.mlDetector == nil {
-		b.Skip("ML not available")
-	}
-
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		s.ScanArtifact(art, ScanOptions{EnableML: true})
-	}
-}
-
-// ---------------------------------------------------------------------
-// Helper function benchmarks
-// ---------------------------------------------------------------------
-
-// BenchmarkSplitSegments benchmarks the splitSegments helper on ~100KB
-// of text with a 512-byte segment limit.
-func BenchmarkSplitSegments(b *testing.B) {
-	content := generateContent(100*1024, 0) // ~100KB, no findings needed
-
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		splitSegments(content, 512)
-	}
-}
-
-// BenchmarkTruncate benchmarks the truncate helper with various
-// maximum lengths against a 1000-character input string.
-func BenchmarkTruncate(b *testing.B) {
-	longString := strings.Repeat("A", 1000)
-	lengths := []int{10, 50, 100, 200, 500, 1000}
-
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		for _, maxLen := range lengths {
-			truncate(longString, maxLen)
-		}
-	}
-}
-
-// BenchmarkByteOffsetToLineCol benchmarks the byteOffsetToLineCol
-// helper on a ~10KB file with offsets at the beginning, quarter,
-// middle, three-quarter, and end positions.
-func BenchmarkByteOffsetToLineCol(b *testing.B) {
-	content := generateContent(10*1024, 0) // ~10KB
-	offsets := []int{
-		0,
-		len(content) / 4,
-		len(content) / 2,
-		len(content) * 3 / 4,
-		len(content) - 1,
-	}
-
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		for _, offset := range offsets {
-			byteOffsetToLineCol(content, offset)
-		}
+		s.ScanArtifact(art, ScanOptions{})
 	}
 }

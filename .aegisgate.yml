@@ -15,7 +15,6 @@ ignore_paths:
   - "vendor"
   - "dist"
   - "build"
-  - "internal/onnxruntime_go"
   - "internal/textnorm"
   - "models"
   - "lib"
@@ -40,10 +39,10 @@ respect_gitignore: true
 # Minimum severity to report (critical, high, medium, low)
 min_severity: low
 
-# Enable ML threat detection (requires CGO build with ONNX Runtime)
-# WITHDRAWN 2026-11-23: ML detection is withdrawn and hard-disabled; this
-# setting is ignored (EnableML is ignored; the loader refuses all models).
-# Kept for config compatibility. See docs/ML-WITHDRAWN.md
+# Enable ML threat detection
+# EXCISED 2026-12-07: ML detection is withdrawn (2026-11-23) and its dead
+# code path has been excised; this setting is accepted for compatibility
+# but ignored. See docs/ML-WITHDRAWN.md
 # Set to false for lite/regex-only builds
 enable_ml: true
 

@@ -1,3 +1,10 @@
+## [Unreleased] — 90% Per-Package Coverage Hard Floor + ML Excision
+
+- **90% per-package coverage hard floor** — every package ≥ 90% (14/14), real assertion-based tests, no exemptions. Gate converted from the 70% mean-based check to `scripts/check-package-coverage.sh` (MCP/Rampart pattern): parses ALL per-package coverage lines, fails any package < 90% (0% included), cross-checks `go list ./...` for missing packages. Synthetic-fail verified.
+- **ML excision** — withdrawn-dead `internal/ml/`, `internal/onnxruntime_go/`, vendored `lib/`, empty `models/` removed (mirrors aegisgate-mcp PR #85); scanner ML gatekeeper/scan paths and cmd model-loading were unreachable since the 2026-11-23 hard-disable. Build is now pure Go (CGO_ENABLED=0); CGO CI/release/Docker targets removed.
+- **textnorm kept and tested** — vendored Unicode normalization (`internal/textnorm/norm` 92.7%, `transform` 91.9%) now carries real conformance tests (dead trie lookups removed, x/text upstream style).
+- Coverage: `pkg/detectors` 75.0→95.8, `cmd/aegisgate-scanner` 76.4→90.4, `pkg/scanner` 84.0→96.3, `pkg/cache` 88.2→95.5, `pkg/patternpull` 89.0→98.9; README badge/section updated to the true 90% floor.
+
 ## [0.6.3] - 2026-11-27 — Pattern-Name Recovery, Test-Drift Fix
 
 - **Pattern-name recovery** — `detectWithMerged` fallback now reports the true pattern name instead of the merged-pattern alias, so detections map back to the canonical pattern table.

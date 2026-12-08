@@ -1,7 +1,7 @@
 # AegisGate Scanner — End-to-End Integration Tests
 # ============================================================================
 # Builds the binary and runs it against test fixtures to verify the complete
-# scan pipeline works end-to-end. Tests run with --no-ml to avoid the ML
+# scan pipeline works end-to-end. The --no-ml flag is an accepted-but-ignored
 # model dependency in CI.
 # ============================================================================
 

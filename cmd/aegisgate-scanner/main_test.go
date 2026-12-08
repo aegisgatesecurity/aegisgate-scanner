@@ -568,13 +568,6 @@ func TestIsCGOEnabled(t *testing.T) {
 	_ = result
 }
 
-func TestFindDefaultModelPath(t *testing.T) {
-	// The function returns a string — it may be empty if no model is found.
-	// We just verify it doesn't panic and returns a string type.
-	result := findDefaultModelPath()
-	_ = result
-}
-
 func TestFormatJSON(t *testing.T) {
 	// formatJSON is used for debug output — test with a simple struct.
 	type testStruct struct {

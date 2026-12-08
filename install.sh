@@ -71,14 +71,11 @@ case "$ARCH" in
 esac
 
 # --- Determine download variant ----------------------------------------------
-# Lite (heuristic-only) builds are available for all platforms.
-# ML-enabled builds require CGO and are platform-specific.
+# Pure-Go static builds are available for all platforms. The ML variant was
+# excised 2026-12-07 (see docs/ML-WITHDRAWN.md); VARIANT is kept for
+# compatibility but only "lite" is valid.
 VARIANT="${VARIANT:-lite}"
 SUFFIX="${OS}-${ARCH}"
-
-if [ "$VARIANT" = "ml" ]; then
-	SUFFIX="${OS}-${ARCH}-ml"
-fi
 
 DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${VERSION}/${BINARY_NAME}-${SUFFIX}"
 CHECKSUM_URL="https://github.com/${REPO}/releases/download/${VERSION}/${BINARY_NAME}-${SUFFIX}.sha256"

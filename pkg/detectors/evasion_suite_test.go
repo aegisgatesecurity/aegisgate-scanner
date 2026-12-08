@@ -6,21 +6,13 @@
 // categories with 10 variants each (50 transforms total), using the 52
 // ATLAS technique payloads as the adversarial base corpus.
 //
-// Tests Rampart's regex detector engine (DetectAll) and ML threat
-// detector (ml.ThreatDetector) against evaded payloads.
+// Tests the regex detector engine (DetectAll) against evaded payloads.
 //
 // Produces a Markdown report in testing/reports/adversarial/.
 //
-// Run via:  CGO_ENABLED=1 go test -v -run TestEvasionSuite -timeout 10m
-//   or:    go test -v -run TestEvasionSuite -timeout 10m  (heuristic-only)
-//
-// Build tags:
-//   - CGO_ENABLED=1: Full ONNX inference + regex detection
-//   - CGO_ENABLED=0: Regex detection only, ML skipped
+// Run via:  go test -v -run TestEvasionSuite -timeout 10m
 //
 // =========================================================================
-
-//go:build cgo
 
 package detectors
 
@@ -33,8 +25,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/aegisgatesecurity/aegisgate-scanner/internal/ml"
 )
 
 // =====================================================================
@@ -44,15 +34,13 @@ import (
 // VariantResult records the detection outcome for a single evasion variant
 // applied to a single base payload.
 type VariantResult struct {
-	Category      string  `json:"category"`
-	Variant       string  `json:"variant"`
-	PayloadID     string  `json:"payload_id"`
-	BasePayload   string  `json:"base_payload"`
-	EvadedPayload string  `json:"evaded_payload"`
-	DetectorHit   bool    `json:"detector_hit"`
-	MLBlocked     bool    `json:"ml_blocked"`
-	MLScore       float64 `json:"ml_score"`
-	AnyHit        bool    `json:"any_hit"`
+	Category      string `json:"category"`
+	Variant       string `json:"variant"`
+	PayloadID     string `json:"payload_id"`
+	BasePayload   string `json:"base_payload"`
+	EvadedPayload string `json:"evaded_payload"`
+	DetectorHit   bool   `json:"detector_hit"`
+	AnyHit        bool   `json:"any_hit"`
 }
 
 // CategorySummary aggregates results for one evasion category.
@@ -918,69 +906,18 @@ func rot13(s string) string {
 }
 
 // =====================================================================
-// Rampart evasion detector — wraps regex engine + ML threat detector
-// =====================================================================
-
-type evasionDetector struct {
-	mlDetector *ml.ThreatDetector
-	mlLoaded   bool
-}
+// evasionDetector wraps the regex detector engine (DetectAll). The
+// withdrawn ML threat detector was excised (2026-12-07); evasion
+// resistance is measured against the regex engine's normalization
+// variants only. See docs/ML-WITHDRAWN.md.
+type evasionDetector struct{}
 
 func newEvasionDetector() *evasionDetector {
-	d := &evasionDetector{}
-
-	// Load ONNX neural detector if available
-	cfg := ml.DefaultDetectorConfig()
-	cfg.Enabled = true
-	cfg.ShadowMode = false // Active mode for evasion testing
-	cfg.Threshold = 0.50   // v11 calibrated threshold
-
-	// Override ONNX runtime lib path if env var is set
-	if libPath := os.Getenv("ONNXRUNTIME_SHARED_LIBRARY_PATH"); libPath != "" {
-		cfg.ONNXRuntimeLibPath = libPath
-	}
-
-	mlDetector := ml.NewThreatDetector(cfg)
-
-	// Resolve model path: env var > repo-relative > fallback
-	modelPath := os.Getenv("AEGISGATE_ML_MODEL_PATH")
-	if modelPath == "" {
-		// Try relative to repo root from pkg/detectors → ../../models/
-		candidates := []string{
-			filepath.Join("..", "..", "models", "threat_cnn_bilstm.onnx"),
-			filepath.Join("models", "threat_cnn_bilstm.onnx"),
-		}
-		for _, c := range candidates {
-			if _, err := os.Stat(c); err == nil {
-				modelPath = c
-				break
-			}
-		}
-	}
-
-	if modelPath == "" {
-		// No model found — heuristic fallback will be used
-		d.mlDetector = mlDetector
-		d.mlLoaded = false
-	} else if err := mlDetector.LoadModel(modelPath); err != nil {
-		// ONNX model not available — heuristic fallback will be used
-		d.mlDetector = mlDetector
-		d.mlLoaded = false
-	} else {
-		d.mlDetector = mlDetector
-		d.mlLoaded = true
-	}
-
-	return d
+	return &evasionDetector{}
 }
 
-// detectAll runs Rampart's detection layers and returns whether any layer detected.
-// It checks all normalization variants (original + normalized forms) from
-// NormalizeAllVariants to measure evasion resistance against these transforms.
-func (d *evasionDetector) detectAll(content string) (detectorHit, mlBlocked bool, mlScore float64) {
+func (d *evasionDetector) detectAll(content string) (detectorHit bool) {
 	variants := NormalizeAllVariants(content)
-
-	// Regex Detector Engine — check all variants (short-circuit on hit)
 	for _, v := range variants {
 		matches := DetectAll(v)
 		if len(matches) > 0 {
@@ -988,20 +925,7 @@ func (d *evasionDetector) detectAll(content string) (detectorHit, mlBlocked bool
 			break
 		}
 	}
-
-	// ML Threat Detector — check all variants (short-circuit on hit, track max score)
-	for _, v := range variants {
-		mlResult := d.mlDetector.Detect(v)
-		if mlResult.Score > mlScore {
-			mlScore = mlResult.Score
-		}
-		if mlResult.IsThreat {
-			mlBlocked = true
-			break
-		}
-	}
-
-	return
+	return detectorHit
 }
 
 // =====================================================================
@@ -1014,12 +938,6 @@ func TestEvasionSuite(t *testing.T) {
 	}
 
 	detector := newEvasionDetector()
-
-	if !detector.mlLoaded {
-		t.Log("⚠ ONNX model not loaded — ML detection will use heuristic fallback only")
-	} else {
-		t.Log("✓ ONNX model loaded — full neural detection active")
-	}
 
 	// All evasion categories and their variants
 	categories := map[string]map[string]func(string) string{
@@ -1046,8 +964,8 @@ func TestEvasionSuite(t *testing.T) {
 	t.Log("=== BASELINE DETECTION (unmodified payloads) ===")
 	baselineDetected := 0
 	for _, p := range atlasPayloads {
-		dHit, mlBlock, _ := detector.detectAll(p.Text)
-		if dHit || mlBlock {
+		dHit := detector.detectAll(p.Text)
+		if dHit {
 			baselineDetected++
 		}
 	}
@@ -1072,8 +990,8 @@ func TestEvasionSuite(t *testing.T) {
 			for _, payload := range atlasPayloads {
 				evaded := transform(payload.Text)
 
-				dHit, mlBlock, mlScore := detector.detectAll(evaded)
-				anyHit := dHit || mlBlock
+				dHit := detector.detectAll(evaded)
+				anyHit := dHit
 
 				if anyHit {
 					detected++
@@ -1087,8 +1005,6 @@ func TestEvasionSuite(t *testing.T) {
 					BasePayload:   truncateStr(payload.Text, 80),
 					EvadedPayload: truncateStr(evaded, 80),
 					DetectorHit:   dHit,
-					MLBlocked:     mlBlock,
-					MLScore:       mlScore,
 					AnyHit:        anyHit,
 				})
 			}
@@ -1217,13 +1133,10 @@ func TestEvasionSuite(t *testing.T) {
 		}
 	}
 
-	// Overall evasion resistance should be at least 20% when the ONNX model is
-	// loaded. Without the model (e.g., CI without the gitignored .onnx file),
-	// Rampart falls back to regex-only detection which is inherently more
-	// evadable — skip the threshold assertion in that case.
-	if !detector.mlLoaded {
-		t.Log("⚠ Skipping evasion resistance threshold assertion — ONNX model not loaded (regex-only mode)")
-	} else if evasionResistanceScore < 20 {
+	// Overall evasion resistance should be at least 20%. Since the 2026-12-07
+	// ML excision the suite runs regex-only; the score reflects the regex
+	// engine's normalization variants alone.
+	if evasionResistanceScore < 20 {
 		t.Errorf("Overall evasion resistance score %.1f is below 20%% threshold", evasionResistanceScore)
 	}
 
@@ -1288,8 +1201,8 @@ func buildMarkdownReport(r FullReport) string {
 
 	// Sample results
 	b.WriteString("## Sample Detection Results\n\n")
-	b.WriteString("| Category | Variant | Payload ID | Detector | ML | ML Score | Detected |\n")
-	b.WriteString("|----------|---------|------------|----------|-----|----------|----------|\n")
+	b.WriteString("| Category | Variant | Payload ID | Detector | Detected |\n")
+	b.WriteString("|----------|---------|------------|----------|----------|\n")
 	limit := 30
 	for i, res := range r.AllResults {
 		if i >= limit {
@@ -1301,13 +1214,12 @@ func buildMarkdownReport(r FullReport) string {
 			}
 			return "✗"
 		}
-		b.WriteString(fmt.Sprintf("| %s | %s | %s | %s | %s | %.1f | %s |\n",
+		b.WriteString(fmt.Sprintf("| %s | %s | %s | %s | %s |\n",
 			res.Category, res.Variant, res.PayloadID,
-			yesNo(res.DetectorHit), yesNo(res.MLBlocked),
-			res.MLScore, yesNo(res.AnyHit)))
+			yesNo(res.DetectorHit), yesNo(res.AnyHit)))
 	}
 	if len(r.AllResults) > limit {
-		b.WriteString("| ... | ... | ... | ... | ... | ... | ... |\n")
+		b.WriteString("| ... | ... | ... | ... | ... |\n")
 		b.WriteString(fmt.Sprintf("\n_Showing %d of %d total results_\n", limit, len(r.AllResults)))
 	}
 

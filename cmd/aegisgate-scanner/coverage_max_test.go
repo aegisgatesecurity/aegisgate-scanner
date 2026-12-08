@@ -134,65 +134,6 @@ func TestRunScan_NoArtifactsFound(t *testing.T) {
 	}
 }
 
-func TestRunScan_MLModelLoadFailure_ExplicitPath(t *testing.T) {
-	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "test.txt"), []byte("clean content"), 0600)
-	configContent := `enable_ml: true
-model_path: "/nonexistent/model.onnx"
-`
-	os.WriteFile(filepath.Join(dir, ".aegisgate.yml"), []byte(configContent), 0600)
-
-	origStderr := os.Stderr
-	r, w, _ := os.Pipe()
-	os.Stderr = w
-
-	exitCode := run([]string{"aegisgate-scanner", "scan", dir, "--quiet", "--format", "json"})
-
-	w.Close()
-	os.Stderr = origStderr
-	var buf bytes.Buffer
-	buf.ReadFrom(r)
-
-	// Should still scan (regex-only fallback), exit 0 for clean content
-	if exitCode != exitOK {
-		t.Errorf("exit code = %d, want %d (ML failure is non-fatal)", exitCode, exitOK)
-	}
-	if !strings.Contains(buf.String(), "ML model load failed") {
-		t.Errorf("expected ML load failure warning, got: %s", buf.String())
-	}
-}
-
-func TestRunScan_MLModelLoadFailure_DefaultPath(t *testing.T) {
-	// Run from a temp dir where there's no default model
-	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "test.txt"), []byte("clean content"), 0600)
-	configContent := `enable_ml: true
-model_path: ""
-`
-	os.WriteFile(filepath.Join(dir, ".aegisgate.yml"), []byte(configContent), 0600)
-
-	origDir, _ := os.Getwd()
-	defer os.Chdir(origDir)
-	os.Chdir(dir)
-
-	origStderr := os.Stderr
-	r, w, _ := os.Pipe()
-	os.Stderr = w
-
-	exitCode := run([]string{"aegisgate-scanner", "scan", dir, "--quiet", "--format", "json"})
-
-	w.Close()
-	os.Stderr = origStderr
-	var buf bytes.Buffer
-	buf.ReadFrom(r)
-
-	if exitCode != exitOK {
-		t.Errorf("exit code = %d, want %d", exitCode, exitOK)
-	}
-	// If model exists in repo, it will load; if not, warning. Either way OK.
-	_ = buf.String()
-}
-
 func TestRunScan_ProgressIndicator(t *testing.T) {
 	dir := t.TempDir()
 	// Create 15 files to trigger progress (>10 threshold)
@@ -1507,44 +1448,6 @@ func TestRunScanStdin_NoMLFlag(t *testing.T) {
 
 // =====================================================================
 // findDefaultModelPath tests
-// =====================================================================
-
-func TestFindDefaultModelPath_ExistsInRepo(t *testing.T) {
-	// The model should exist in the repo root
-	origDir, _ := os.Getwd()
-	defer os.Chdir(origDir)
-
-	// Go to repo root
-	os.Chdir("../../")
-	path := findDefaultModelPath()
-	if path == "" {
-		// Model might not be present in test env, that's OK
-		t.Skip("model not found in repo (expected in dev environment)")
-	}
-	if _, err := os.Stat(path); err != nil {
-		t.Errorf("findDefaultModelPath returned nonexistent path: %s", path)
-	}
-}
-
-func TestFindDefaultModelPath_NotFound(t *testing.T) {
-	// Run from a temp dir where no model exists
-	dir := t.TempDir()
-	origDir, _ := os.Getwd()
-	defer os.Chdir(origDir)
-	os.Chdir(dir)
-
-	path := findDefaultModelPath()
-	// Should either be empty or point to a non-existent path
-	// In temp dir, it should be empty since there's no models/ dir
-	if path != "" {
-		// Could find it relative to executable — check if it actually exists
-		if _, err := os.Stat(path); err != nil {
-			// Path doesn't exist — that's fine, it's just a candidate
-			t.Logf("findDefaultModelPath returned non-existent path: %s", path)
-		}
-	}
-}
-
 // =====================================================================
 // outputResults direct tests
 // =====================================================================

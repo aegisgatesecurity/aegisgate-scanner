@@ -22,4 +22,4 @@
 - [ ] DCO signoff (`git commit -s`)
 - [ ] No secrets / API keys committed
 - [ ] No internal paths or documentation references
-- [ ] Protected paths unchanged (internal/ml/, lib/, models/, internal/onnxruntime_go/)
+- [ ] Protected paths unchanged (this PR documents any changes)

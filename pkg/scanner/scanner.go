@@ -25,11 +25,9 @@ import (
 	"fmt"
 	"log/slog"
 	"sort"
-	"strings"
 	"sync"
 	"time"
 
-	"github.com/aegisgatesecurity/aegisgate-scanner/internal/ml"
 	"github.com/aegisgatesecurity/aegisgate-scanner/pkg/artifacts"
 	"github.com/aegisgatesecurity/aegisgate-scanner/pkg/cache"
 	"github.com/aegisgatesecurity/aegisgate-scanner/pkg/detectors"
@@ -170,9 +168,7 @@ type ScanStats struct {
 
 // Scanner is the core scanner that combines detection engines.
 type Scanner struct {
-	mlDetector *ml.ThreatDetector
-	mlEnabled  bool
-	mu         sync.Mutex
+	mu sync.Mutex
 }
 
 // ---------------------------------------------------------------------
@@ -180,44 +176,21 @@ type Scanner struct {
 // ---------------------------------------------------------------------
 
 // New creates a new Scanner with the given options.
-// If EnableML is true and CGO is available, the ML detector is initialized.
+//
+// WITHDRAWN 2026-11-23 (excised 2026-12-07): the neural ML detector was
+// withdrawn (model failed corpus label audit) and its dead code path has
+// been excised entirely (internal/ml, internal/onnxruntime_go, lib/,
+// models/). EnableML is accepted for API compatibility but ignored.
+// See docs/ML-WITHDRAWN.md.
 func New(opts ScanOptions) (*Scanner, error) {
-	s := &Scanner{}
-
-	// WITHDRAWN 2026-11-23: ML detector is withdrawn (model failed corpus
-	// label audit). EnableML is ignored; the ML path can never turn on.
-	// See docs/ML-WITHDRAWN.md.
 	if opts.EnableML {
-		slog.Warn("EnableML is ignored: neural ML detection is withdrawn pending retraining (see docs/ML-WITHDRAWN.md)")
-		opts.EnableML = false
+		slog.Warn("EnableML is ignored: neural ML detection is withdrawn and excised (see docs/ML-WITHDRAWN.md)")
 	}
-	s.mlEnabled = opts.EnableML
-	if opts.EnableML {
-		cfg := ml.DefaultDetectorConfig()
-		cfg.Enabled = true
-		if opts.MLThreshold > 0 {
-			cfg.Threshold = opts.MLThreshold
-		}
-		s.mlDetector = ml.NewThreatDetector(cfg)
-	}
-
-	return s, nil
-}
-
-// LoadModel loads the ML model from the given path.
-// Only effective if ML was enabled at construction time.
-func (s *Scanner) LoadModel(modelPath string) error {
-	if s.mlDetector == nil {
-		return fmt.Errorf("ML detector not enabled")
-	}
-	return s.mlDetector.LoadModel(modelPath)
+	return &Scanner{}, nil
 }
 
 // Close releases resources held by the scanner.
 func (s *Scanner) Close() error {
-	if s.mlDetector != nil {
-		return s.mlDetector.Close()
-	}
 	return nil
 }
 
@@ -289,30 +262,11 @@ func (s *Scanner) detectAll(art artifacts.Artifact) []Finding {
 	// it depends only on the content, not on scan options.
 	regexFindings = s.suppressKnownExamples(regexFindings)
 
-	// --- Layer 1b-2: ML Gatekeeper (PII false positive suppression) ---
-	// If all regex findings are PII-only and the ML threat detector scores
-	// the content as clearly benign (score < 0.1), downgrade those findings
-	// to Info severity. This prevents benign PII (e.g., SSN in a customer
-	// service transcript) from failing the scan while still reporting it.
-	// Never downgrades secrets, attacks, or compliance violations.
-	if s.mlEnabled && s.mlDetector != nil && s.mlDetector.IsEnabled() {
-		regexFindings = s.applyMLGatekeeper(art, regexFindings)
-	}
-
 	findings = append(findings, regexFindings...)
 
 	// --- Layer 1c: Entropy detection (unknown secrets) ---
 	entropyFindings := s.scanEntropy(art, regexFindings)
 	findings = append(findings, entropyFindings...)
-
-	// Build per-artifact regex finding map for ML supplementary logic.
-	regexLines := buildRegexFindingLines(regexFindings)
-
-	// --- Layer 2: ML detection (supplementary) ---
-	if s.mlEnabled && s.mlDetector != nil && s.mlDetector.IsEnabled() {
-		mlFindings := s.scanML(art, regexLines)
-		findings = append(findings, mlFindings...)
-	}
 
 	return findings
 }
@@ -574,158 +528,13 @@ func (s *Scanner) scanRegex(art artifacts.Artifact) []Finding {
 }
 
 // ---------------------------------------------------------------------
-// ML detection
+// ML detection — EXCISED 2026-12-07
 // ---------------------------------------------------------------------
-
-// scanML runs the ML threat detector on an artifact.
-// ML is supplementary — it scans content segments that regex didn't flag.
-// applyMLGatekeeper checks if all regex findings are PII-only and the ML
-// model scores the content as benign. If so, downgrades findings to Info
-// severity so they are reported but don't fail the scan.
-// Never downgrades secrets, attacks, or compliance violations.
-func (s *Scanner) applyMLGatekeeper(art artifacts.Artifact, findings []Finding) []Finding {
-	if len(findings) == 0 {
-		return findings
-	}
-
-	// Check if ALL findings are PII-only
-	hasPII := false
-	hasNonPII := false
-	for _, f := range findings {
-		cat := strings.ToLower(f.Category)
-		if strings.Contains(cat, "pii") || strings.Contains(cat, "financial") {
-			hasPII = true
-		} else {
-			hasNonPII = true
-		}
-	}
-	if !hasPII || hasNonPII {
-		return findings
-	}
-
-	// Run ML detection on the full content
-	score := s.mlDetector.Detect(art.Content)
-	if score.Score < 0.1 {
-		// Only downgrade non-Critical findings. Critical PII (SSNs, credit
-		// cards, passports) in artifacts is always a security concern —
-		// hardcoded PII in source code is never "benign context."
-		var downgradeCount int
-		for i := range findings {
-			if findings[i].Severity == detectors.SeverityCritical {
-				continue
-			}
-			findings[i].Severity = detectors.SeverityInfo
-			findings[i].Message = findings[i].Message + " (ML gatekeeper: downgraded to info — benign context)"
-			downgradeCount++
-		}
-		if downgradeCount > 0 {
-			slog.Info("ML gatekeeper: benign score suppresses non-critical PII FP",
-				"artifact", art.Path,
-				"ml_score", fmt.Sprintf("%.4f", score.Score),
-				"downgraded", downgradeCount,
-				"preserved_critical", len(findings)-downgradeCount,
-			)
-		}
-	}
-
-	return findings
-}
-
-func (s *Scanner) scanML(art artifacts.Artifact, regexLines map[int]bool) []Finding {
-	// Guard: ML is withdrawn and hard-disabled (see docs/ML-WITHDRAWN.md),
-	// so the detector may never have been constructed. Callers in
-	// ScanArtifact check mlDetector != nil, but scanML can be reached
-	// directly (e.g. tests); return no findings rather than panicking.
-	if s.mlDetector == nil {
-		return nil
-	}
-
-	var findings []Finding
-
-	// Scan content in segments (paragraphs or significant chunks).
-	segments := splitSegments(art.Content, 512)
-
-	for _, seg := range segments {
-		// Skip segments that already have regex findings — ML is supplementary.
-		if hasRegexFindingLine(regexLines, seg.StartLine) {
-			continue
-		}
-
-		score := s.mlDetector.Detect(seg.Text)
-		if score.IsThreat {
-			finding := Finding{
-				Artifact:       art.Path,
-				ArtifactClass:  art.Class,
-				RuleID:         "ml_prompt_injection",
-				Category:       "ml-prompt-injection",
-				Severity:       detectors.SeverityHigh,
-				Confidence:     score.Score,
-				Message:        "ML detector: potential prompt injection detected",
-				Line:           seg.StartLine,
-				Column:         1,
-				EndLine:        seg.EndLine,
-				EndColumn:      len(seg.Text) - strings.LastIndex(seg.Text, "\n"),
-				MatchedText:    truncate(seg.Text, 200),
-				DetectionLayer: "ml",
-				MLScore:        score.Score,
-				MLVariant:      score.Variant,
-				Remediation:    getRemediation("ml-prompt-injection", "ml_prompt_injection", detectors.SeverityHigh),
-			}
-			findings = append(findings, finding)
-		}
-	}
-
-	return findings
-}
-
-// ---------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------
-
-// segment represents a chunk of text within an artifact.
-type segment struct {
-	Text      string
-	StartLine int
-	EndLine   int
-}
-
-// splitSegments splits content into segments of approximately maxLen bytes
-// at paragraph boundaries. Each segment tracks its line range.
-func splitSegments(content string, maxLen int) []segment {
-	var segments []segment
-	lines := strings.Split(content, "\n")
-
-	var current strings.Builder
-	currentStart := 1
-	currentLen := 0
-
-	for i, line := range lines {
-		lineLen := len(line) + 1 // +1 for newline
-		if currentLen+lineLen > maxLen && current.Len() > 0 {
-			segments = append(segments, segment{
-				Text:      current.String(),
-				StartLine: currentStart,
-				EndLine:   i,
-			})
-			current.Reset()
-			currentStart = i + 1
-			currentLen = 0
-		}
-		current.WriteString(line)
-		current.WriteString("\n")
-		currentLen += lineLen
-	}
-
-	if current.Len() > 0 {
-		segments = append(segments, segment{
-			Text:      current.String(),
-			StartLine: currentStart,
-			EndLine:   len(lines),
-		})
-	}
-
-	return segments
-}
+// The withdrawn neural ML detector (internal/ml) was excised; the
+// gatekeeper and supplementary scan paths were unreachable dead code
+// (the detector was hard-disabled at construction since the 2026-11-23
+// withdrawal). See docs/ML-WITHDRAWN.md and PR history for the removed
+// applyMLGatekeeper / scanML implementations.
 
 // byteOffsetToLineCol converts a byte offset in content to a 1-based
 // line and column position.
@@ -794,26 +603,6 @@ func truncate(s string, maxLen int) string {
 // formatRegexMessage creates a human-readable message for a regex finding.
 func formatRegexMessage(ruleID string, severity Severity) string {
 	return fmt.Sprintf("%s: detected %s pattern", severity, ruleID)
-}
-
-// buildRegexFindingLines creates a per-artifact map of lines with regex findings.
-// This replaces the package-level global to be safe for concurrent scanning.
-func buildRegexFindingLines(findings []Finding) map[int]bool {
-	lines := make(map[int]bool)
-	for _, f := range findings {
-		if f.DetectionLayer != "regex" {
-			continue
-		}
-		for line := f.Line; line <= f.EndLine; line++ {
-			lines[line] = true
-		}
-	}
-	return lines
-}
-
-// hasRegexFindingLine checks if a specific line has regex findings.
-func hasRegexFindingLine(regexLines map[int]bool, line int) bool {
-	return regexLines[line]
 }
 
 // filterBySeverity removes findings below the minimum severity.

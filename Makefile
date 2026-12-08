@@ -12,19 +12,16 @@ LDFLAGS  := -ldflags="-s -w -X main.Version=$(VERSION)"
 GO       := go
 GOFLAGS  := -count=1
 
-.PHONY: help build build-ml build-lite test test-race test-cover cover lint fmt vet clean install uninstall release-snapshot
+.PHONY: help build build-lite test test-race test-cover cover lint fmt vet clean install uninstall release-snapshot
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-build: build-lite ## Build the scanner (heuristic-only, no CGO)
+build: build-lite ## Build the scanner (pure Go, no CGO)
 
-build-lite: ## Build heuristic-only binary (no CGO, no ONNX Runtime)
+build-lite: ## Build pure-Go static binary (no CGO)
 	CGO_ENABLED=0 $(GO) build $(LDFLAGS) -o $(BINARY) $(CMD)
-
-build-ml: ## Build ML-enabled binary (requires CGO + ONNX Runtime)
-	CGO_ENABLED=1 $(GO) build $(LDFLAGS) -o $(BINARY) $(CMD)
 
 test: ## Run all tests
 	$(GO) test ./... $(GOFLAGS)
