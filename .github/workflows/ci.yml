@@ -158,7 +158,7 @@ jobs:
   # Race detector — concurrent access validation
   # ========================================
   race:
-    needs: [lint, test]
+    needs: [lint, test-lite]
     name: Race Detector
     runs-on: ubuntu-latest
     steps:
@@ -198,7 +198,7 @@ jobs:
   # Benchmark — performance regression detection
   # ========================================
   benchmark:
-    needs: [lint, test]
+    needs: [lint, test-lite]
     name: Benchmark Regression Check
     runs-on: ubuntu-latest
     steps:
@@ -243,10 +243,10 @@ jobs:
           echo "✅ No performance regression detected"
 
   # ========================================
-  # Build — verify binary compiles (both modes)
+  # Build — verify binary compiles (pure Go)
   # ========================================
   build:
-    needs: [lint, test]
+    needs: [lint, test-lite]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -293,7 +293,7 @@ jobs:
   # Docker build — verify image builds
   # ========================================
   docker:
-    needs: [lint, test]
+    needs: [lint, test-lite]
     name: Docker Build
     runs-on: ubuntu-latest
     steps:
