@@ -247,7 +247,7 @@ func TestWriteJSONFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	t.Run("happy path creates dirs and writes 0644", func(t *testing.T) {
+	t.Run("happy path creates dirs and writes 0600", func(t *testing.T) {
 		out := filepath.Join(t.TempDir(), "nested", "dir", "candidates.json")
 		if err := b.WriteJSONFile(out); err != nil {
 			t.Fatalf("WriteJSONFile: %v", err)
@@ -263,8 +263,8 @@ func TestWriteJSONFile(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if perm := fi.Mode().Perm(); perm != 0o644 {
-			t.Errorf("file mode = %o, want 0644", perm)
+		if perm := fi.Mode().Perm(); perm != 0o600 {
+			t.Errorf("file mode = %o, want 0600", perm)
 		}
 	})
 
