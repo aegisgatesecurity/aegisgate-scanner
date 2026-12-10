@@ -90,11 +90,11 @@ func (b *CandidateBundle) WriteJSONFile(path string) error {
 		return err
 	}
 	if dir := filepath.Dir(path); dir != "" && dir != "." {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
+		if err := os.MkdirAll(dir, 0o750); err != nil {
 			return fmt.Errorf("ioc: create candidate directory: %w", err)
 		}
 	}
-	if err := os.WriteFile(path, data, 0o644); err != nil {
+	if err := os.WriteFile(path, data, 0o600); err != nil {
 		return fmt.Errorf("ioc: write candidate file: %w", err)
 	}
 	return nil
