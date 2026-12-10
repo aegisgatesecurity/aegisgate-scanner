@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aegisgatesecurity.io/schemas/aegisgate-ioc-candidate-bundle.schema.json",
+  "title": "AegisGate IOC adjudication candidate bundle",
+  "description": "Candidate-only wire format for the founder-adjudication queue (queue task #2, 2026-12-10). UNSIGNED: this is NOT the platform's active bundle and never ships as one. Candidates are prepared by aegisgate-scanner internal/ioc and adjudicated by the founder. Cross-field invariants that JSON Schema cannot express (count == len(candidates), strictly ascending unique fingerprint order, bundleId == hex(sha256(join(sorted fingerprints, char(10)))), fingerprint == hex(sha256(iocType + NUL + value))) are enforced by ParseCandidateBundle, which is the authoritative gate.",
+  "type": "object",
+  "required": ["bundleId", "instanceId", "issuedAt", "count", "status", "candidates"],
+  "additionalProperties": false,
+  "properties": {
+    "bundleId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "hex(sha256(join(sorted candidate fingerprints, newline))). Deterministic for a candidate set."
+    },
+    "instanceId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Adjudication queue instance identifier."
+    },
+    "issuedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC3339 UTC issuance timestamp."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Must equal len(candidates); cross-field invariant enforced by the parser."
+    },
+    "status": {
+      "const": "pending_adjudication",
+      "description": "Always pending_adjudication. The founder owns adjudication; a bundle claiming any other status is rejected by the parser."
+    },
+    "candidates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/candidate" },
+      "description": "Deduplicated, sorted by fingerprint ascending. Order invariant enforced by the parser."
+    }
+  },
+  "$defs": {
+    "candidate": {
+      "type": "object",
+      "required": ["fingerprint", "iocType", "value", "sources", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "hex(sha256(iocType + NUL + value)); matches the platform ARTEX bundle generator scheme."
+        },
+        "iocType": {
+          "type": "string",
+          "description": "Platform vocabulary type (infrastructure_ip, ipv6, infrastructure_domain, subnet, file_hash, user_agent, url). Label-driven mapping; upstream mislabels are preserved for adjudication, not silently re-typed."
+        },
+        "severity": {
+          "enum": ["critical", "high", "medium", "low", "info"],
+          "description": "Optional; omitted when unspecified. Mirrors the platform pkg/ioc severity vocabulary."
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The IOC value as reported by the source (defang markers and case preserved)."
+        },
+        "sources": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true,
+          "description": "Distinct origin labels, sorted. Merged candidates union their sources."
+        },
+        "confidence": {
+          "type": "string",
+          "description": "Free-form upstream confidence text; not vocabulary-constrained."
+        },
+        "context": { "type": "string" },
+        "actor": { "type": "string" },
+        "framework": { "type": "string" },
+        "reported": { "type": "string" },
+        "status": {
+          "const": "pending_adjudication",
+          "description": "Always pending_adjudication; the parser rejects any other value."
+        }
+      }
+    }
+  }
+}
