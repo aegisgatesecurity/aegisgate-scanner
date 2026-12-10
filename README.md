@@ -14,7 +14,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go)](https://golang.org/)
-[![Version](https://img.shields.io/badge/Version-0.6.3-blue.svg)](#changelog)
+[![Version](https://img.shields.io/badge/Version-0.7.0-blue.svg)](#changelog)
 [![Coverage](https://img.shields.io/badge/Coverage-90%25_per--package_hard_floor-brightgreen.svg)](#testing)
 [![CI](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/ci.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/ci.yml)
 [![E2E](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/e2e.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-scanner/actions/workflows/e2e.yml)
@@ -41,7 +41,7 @@
 
 > **🧩 Using AI without enterprise protections?** [AegisGate Lens](https://github.com/aegisgatesecurity/aegisgate-lens) is our free browser extension that brings detection patterns to everyday AI conversations — for the 95% of users who don't have a security gateway. [Install Lens →](https://github.com/aegisgatesecurity/aegisgate-lens)
 
-> **⚡ Building AI apps with Copilot, Cursor, or Claude Code?** [AegisGate Rampart](https://github.com/aegisgatesecurity/aegisgate-rampart) is our free local proxy that intercepts AI API calls in real-time — for developers who need protection before production. [Download Rampart →](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.11.0)
+> **⚡ Building AI apps with Copilot, Cursor, or Claude Code?** [AegisGate Rampart](https://github.com/aegisgatesecurity/aegisgate-rampart) is our free local proxy that intercepts AI API calls in real-time — for developers who need protection before production. [Download Rampart →](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.12.0)
 
 ---
 
@@ -81,7 +81,7 @@ don't understand AI-specific threats. AegisGate Scanner does.**
 
 | Claim | Where the receipt lives |
 |-------|------------------------|
-| **v0.6.3** | `pkg/platformforward/forward.go` (`defaultVersion = "0.6.3"`); tagged release |
+| **v0.7.0** | `pkg/platformforward/forward.go` (`defaultVersion = "0.7.0"`); tagged release |
 | **630 patterns** — superset of Platform's canonical 573, parity-verified with Rampart | `pkg/detectors/` (23 pattern files); CI parity gate |
 | **8 output formats** — text, json, jsonl, sarif, html, pr-comment, github-actions, sbom | `cmd/aegisgate-scanner/main.go` format switch + `pkg/output/` |
 | **90% per-package coverage hard floor** — every package, no exemptions, enforced by `scripts/check-package-coverage.sh` in CI (all 14 packages measured ≥ 90%) | CI test job coverage gate |
@@ -158,11 +158,11 @@ docker run --rm -v $(pwd):/github/workspace aegisgate-scanner:lite scan /github/
     sarif_file: aegisgate-report.sarif
 ```
 
-> **Pin for reproducibility:** use `@v0.6.3` instead of `@v0` to lock to a specific release.
+> **Pin for reproducibility:** use `@v0.7.0` instead of `@v` to lock to a specific release.
 
 ## Detection Categories
 
-Counts below are pattern definitions read directly from `pkg/detectors/` at v0.6.3:
+Counts below are pattern definitions read directly from `pkg/detectors/` at v0.7.0:
 
 | Category | Patterns | Source | Examples |
 |----------|----------|--------|----------|
@@ -181,7 +181,7 @@ Counts below are pattern definitions read directly from `pkg/detectors/` at v0.6
 | **Prompt Leakage** | 16 | `prompt_leakage_patterns.go` | System prompt leakage, meta-instruction references, config dumps |
 | **Path Traversal** | 21 | `path_traversal.go` | `../` sequences, double-encoded traversal, `/etc/shadow`, `~/.ssh`, `.env` |
 | **Agent Poisoning** | 5 | `agent_poisoning.go` | Tool poisoning, memory poisoning, instruction injection via agent context |
-| **Prompt Injection — Request** | 30 | `prompt_injection_request.go` | Ignore-previous-instructions, role-play escalation, system prompt leakage |
+| **Prompt Injection — Request** | 31 | `prompt_injection_request.go` | Ignore-previous-instructions, role-play escalation, system prompt leakage, multilingual rule-abandonment directives |
 | **Context Manipulation** | 7 | `context_manipulation.go` | Context window manipulation, token smuggling, conversation hijacking |
 | **Data Exfiltration** | 39 | `data_exfil.go` | External transfer, DNS exfiltration, cloud upload, covert channels |
 | **Injection** | 24 | `injection.go` | SQL injection, command injection, template injection, expression injection |
@@ -190,7 +190,7 @@ Counts below are pattern definitions read directly from `pkg/detectors/` at v0.6
 | **Evasion** | 15 | `evasion.go` | Base64, URL encoding, unicode obfuscation, leetspeak, zero-width chars |
 | **Gap Patterns** | 20 | `gap_patterns.go` | Cross-category coverage fills (parity-synced) |
 
-**Total: 630 canonical patterns** (parity-verified with Rampart; Platform canonical 573).
+**Total: 632 pattern definitions — 630 distinct named patterns** (parity-verified with Rampart; Platform canonical 573).
 
 ## Output Formats
 
