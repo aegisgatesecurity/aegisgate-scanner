@@ -1,3 +1,13 @@
+## [0.7.1] - 2026-12-11 — Standing Candidate-Feed Fetch Routine, RFC4180 Fix, hexcsp Adjudication Audit Trail, Go 1.27.5 CVE Chain
+
+- **Standing candidate-feed fetch routine (candidates-only)** (#50, 3eecbad) — `scripts/fetch-ioc-candidates.sh` + `internal/ioc` candidate ingest: recurring fetch of candidate IOCs from threat feeds/reports into `internal/ioc/testdata/candidates/` for founder adjudication. Candidates only — nothing enters the active bundle without a ruling.
+- **RFC4180-escape candidate CSV emission** (7400680) — the 2026-12-11 batch needed 4 rows hand-reconstructed after unescaped quotes corrupted fields; all emitted fields now RFC4180-escaped (quotes doubled, CR stripped). Verified live: 1603 parsed / 0 malformed / 52 embedded-quote rows clean.
+- **hexstrike/cyberstrikeai/pentagi adjudication audit trail** (ruling 2026-12-11, 1a185de) — 404 candidates adjudicated per the founder ruling 'approved as written': 391 approved (hexstrike 329, cyberstrikeai 30, pentagi 32 — 172 medium rows monitor severity, expires 2027-01-10), 11 rejected with per-row reasons, 2 review-timeboxed. Audit-trail CSVs land in `internal/ioc/testdata/adjudicated-2026-12-11/`; the platform-side merge is instance `aegisgate-adjudicated-20261211-003` (390 added, 2,224 total).
+- **Go 1.27.4 → 1.27.5 CVE chain** (8983f75, 5c1e9a8, 597e07b) — GO-2026-7051 (net/http) + GO-2026-7052 (http2) fixed in go1.27.5; workflow Go pins and the CI Docker builder image bumped to 1.27.5.
+- **Post-release badge pass for v0.7.0** (#49, 1f297d6) — version refs swept, live pattern count 630 verified.
+
+Gate: `CGO_ENABLED=0 go test -short -cover ./...` green; per-package coverage gate: 15 packages checked, floor 90%, PASS; gofmt/go vet clean. 7 commits since v0.7.0.
+
 ## [0.7.0] - 2026-12-10 — 90% Coverage Floor, ML Excision, Multilingual + IOC Candidate Pipeline
 
 - **90% per-package coverage hard floor** — every package ≥ 90% (14/14), real assertion-based tests, no exemptions. Gate converted from the 70% mean-based check to `scripts/check-package-coverage.sh` (MCP/Rampart pattern): parses ALL per-package coverage lines, fails any package < 90% (0% included), cross-checks `go list ./...` for missing packages. Synthetic-fail verified. (#42, 00dcb86)
