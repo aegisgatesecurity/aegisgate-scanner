@@ -40,6 +40,14 @@ mkdir -p "${CACHE_DIR}"
 
 # Build the dedupe key set from all adjudicated CSVs in the repo + cache.
 declare -A SEEN=()
+# RFC4180-escape one CSV field: wrap in quotes, double embedded quotes.
+esc() {
+  local v="${1}"
+  v="${v//\"/\"\"}"
+  # also strip stray CR that breaks line framing
+  v="${v//$'\r'/}"
+  printf '"%s"' "$v"
+}
 dedupe_key() { # type,value lowercased — the identity of an indicator
   printf '%s,%s' "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" \
                   "$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')"
@@ -80,9 +88,9 @@ for entry in "${FEEDS[@]}"; do
     if [[ -n "${SEEN[${key}]:-}" ]]; then continue; fi
     SEEN["${key}"]=1
     new=$((new+1))
-    printf '%s,%s,%s,"%s (candidate from %s feed, fetched %s)",%s,%s,%s,%s,,%s\n' \
-      "$t" "$v" "$conf" "$ctx" "$name" "$TODAY" "${actor:-unknown}" \
-      "${name} feed (${url})" "${surl:-}" "${rep:-}" "${fw:-}" >> "${cand_file}.staging"
+    printf '%s,%s,%s,%s,%s,%s,%s,%s,,%s\n' \
+      "$(esc "$t")" "$(esc "$v")" "$(esc "$conf")" "$(esc "$ctx (candidate from $name feed, fetched $TODAY)")" "$(esc "${actor:-unknown}")" \
+      "$(esc "$name feed ($url)")" "$(esc "${surl:-}")" "$(esc "${rep:-}")" "$(esc "${fw:-}")" >> "${cand_file}.staging"
   done < "${out}"
   if [[ ${new} -eq 0 ]]; then
     rm -f "${cand_file}.staging"
