@@ -1,6 +1,6 @@
 module github.com/aegisgatesecurity/aegisgate-scanner
 
-go 1.27.4
+go 1.27.5
 
 // External dependencies:
 //   pkg/contracts — canonical event/pattern schema (type definitions only,
