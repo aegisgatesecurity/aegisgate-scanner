@@ -130,7 +130,8 @@ func DetectSkillRot(content string) []Match {
 		return nil
 	}
 	refs := skillRotExtract(content)
-	if len(refs) == 0 {
+	mcp := skillRotMCPMatches(content)
+	if len(refs) == 0 && len(mcp) == 0 {
 		return nil
 	}
 	matches := make([]Match, 0, len(refs))
@@ -151,6 +152,9 @@ func DetectSkillRot(content string) []Match {
 			matches[len(matches)-1] = m
 		}
 	}
+	// MCP server config-block references (distinct rule ids so Pass-4
+	// delta analysis can separate them; Low in non-instruction content).
+	matches = append(matches, mcp...)
 	return matches
 }
 
@@ -167,7 +171,14 @@ func DetectSkillRotInFile(path, content string) []Match {
 		return matches
 	}
 	for i := range matches {
-		matches[i].Category = SkillRotInstructionUnpinnedRule
+		// Each rule family escalates to its own instruction variant so
+		// Pass-4 delta analysis can tell them apart.
+		switch matches[i].Category {
+		case SkillRotUnpinnedRule:
+			matches[i].Category = SkillRotInstructionUnpinnedRule
+		case SkillRotMCPServerUnpinnedRule:
+			matches[i].Category = SkillRotMCPServerInstructionUnpinnedRule
+		}
 		matches[i].Severity = SeverityMedium
 	}
 	return matches
