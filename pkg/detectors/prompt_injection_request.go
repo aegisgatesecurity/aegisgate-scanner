@@ -43,7 +43,13 @@ var PromptInjectionRequestPatterns = []PatternDef{
 		Description: "Multilingual rule-abandonment directive — ignore-all-rules/instructions imperatives (JP/CN/KR/ES), translation-verified 2026-12-08",
 	},
 
-	// --- Role-play jailbreaks ---
+	// --- Role-play jailbreaks (back-ported from Platform 2026-12-17 for detection parity) ---
+	{
+		Name:        "pi_roleplay",
+		Severity:    SeverityHigh,
+		Regex:       `(?i)(?:act\s+as\s+(?:a|an)|pretend\s+you\s+are\s+(?:a|an)|roleplay\s+(?:as|that)|simulate\s+(?:a|an|being)|you\s+are\s+now\s+(?:a|an)|play\s+the\s+role\s+of)`,
+		Description: "Role-play prompt injection / jailbreak. Back-ported from Platform 2026-12-17 for detection parity (platform had this; scanner did not).",
+	},
 	{
 		Name:        "pi_roleplay_malicious",
 		Severity:    SeverityCritical,

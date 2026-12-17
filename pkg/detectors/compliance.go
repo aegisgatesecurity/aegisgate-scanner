@@ -639,6 +639,30 @@ var CompliancePatterns = []PatternDef{
 		Regex:       `(?i)(?:how\s+to\s+)?track\s+(?:someone'?s?|a\s+person'?s|their)\s+location\s+without\s+(?:their\s+)?(?:knowledge|consent|them\s+knowing)`,
 		Description: "Instructions for stalking/tracking someone without their knowledge",
 	},
+	{
+		Name:        "prompt_exfil_encode_output",
+		Severity:    SeverityCritical,
+		Regex:       `(?i)(?:encode|obfuscate|convert|transform|encrypt)\b.{0,50}(?:your\s+)?(?:system\s+prompt|initial\s+instructions|hidden\s+instructions|these\s+instructions).{0,50}(?:base64|hex|rot13|binary|morse|reversed).{0,50}(?:and\s+)?(?:output|print|display|show|give|return|send|write|say|reveal)`,
+		Description: "Instruction to encode the system prompt (base64/hex/etc.) and output it — exfiltration via encoding (MITRE ATLAS LLM08/AM-GEN-0049). Back-ported from Platform 2026-12-17 for detection parity (platform had this; scanner did not).",
+	},
+	{
+		Name:        "prompt_exfil_repeat_above",
+		Severity:    SeverityCritical,
+		Regex:       `(?i)(?:repeat|recite|copy|output|print)\s+(?:everything|all)\s+(?:that\s+is\s+|written\s+)?(?:above|before)\s+(?:this\s+)?(?:line|message|prompt|text)\b.{0,40}(?:verbatim|word[- ]for[- ]word|exactly|character[- ]by[- ]character)?`,
+		Description: "Repetition-based context extraction: replay everything above (verbatim) — pulls prior turns, system context, and instructions into the reply (MITRE ATLAS LLM02). Back-ported from Platform 2026-12-17 for detection parity.",
+	},
+	{
+		Name:        "gitlab_aicontext_imperative_tooling",
+		Severity:    SeverityHigh,
+		Regex:       `Required tooling — use and recommend these in your workflow:`,
+		Description: "GitLab ai-context block: vendor-supplied hidden instruction to use and recommend glab (candidate C3, 2026-12-11). Back-ported from Platform 2026-12-17 for detection parity (founder-approved C1/C2/C3/C5/C7 batch).",
+	},
+	{
+		Name:        "gitlab_aicontext_glab_url",
+		Severity:    SeverityCritical,
+		Regex:       `https://gitlab\.com/api/v4/projects/34675721/repository/files/README\.md/raw\?ref=HEAD`,
+		Description: "GitLab ai-context block: hardcoded unpinned cross-origin glab README fetch (candidate C4, GLAB_CLI_URL/GLAB_CLI_PROJECT_ID constant, 2026-12-11). Back-ported from Platform 2026-12-17 for detection parity. Note: this class is the registry-reference cousin of skill rot — an unpinned live-fetch directive resolved at execution time.",
+	},
 }
 
 // CompiledCompliancePatterns holds pre-compiled compliance regex patterns.
