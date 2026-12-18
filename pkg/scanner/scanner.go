@@ -268,6 +268,11 @@ func (s *Scanner) detectAll(art artifacts.Artifact) []Finding {
 	entropyFindings := s.scanEntropy(art, regexFindings)
 	findings = append(findings, entropyFindings...)
 
+	// --- Layer 1d: Skill-rot detection (unpinned dependency references) ---
+	// Pure offline structural analysis; no network, no registry probes.
+	skillRotFindings := s.scanSkillRot(art)
+	findings = append(findings, skillRotFindings...)
+
 	return findings
 }
 
@@ -535,6 +540,42 @@ func (s *Scanner) scanRegex(art artifacts.Artifact) []Finding {
 // (the detector was hard-disabled at construction since the 2026-11-23
 // withdrawal). See docs/ML-WITHDRAWN.md and PR history for the removed
 // applyMLGatekeeper / scanML implementations.
+
+// scanSkillRot runs the offline skill-rot detector on an artifact. Pure
+// static analysis: unpinned dependency references in ordinary content are
+// Low; in agent-instruction files (or instruction-language context) they
+// are Medium, because an agent resolves the registry name at run time.
+func (s *Scanner) scanSkillRot(art artifacts.Artifact) []Finding {
+	matches := detectors.DetectSkillRotInFile(art.Path, art.Content)
+	if len(matches) == 0 {
+		return nil
+	}
+
+	findings := make([]Finding, 0, len(matches))
+	for _, m := range matches {
+		line, col := byteOffsetToLineCol(art.Content, m.Index)
+		endLine, endCol := byteOffsetToLineCol(art.Content, m.End)
+
+		findings = append(findings, Finding{
+			Artifact:       art.Path,
+			ArtifactClass:  art.Class,
+			RuleID:         m.Category,
+			Category:       string(detectors.CategorySkillRot),
+			Severity:       m.Severity,
+			Confidence:     m.Confidence,
+			Message:        fmt.Sprintf("%s: unpinned dependency reference in agent instruction context", m.Severity),
+			Line:           line,
+			Column:         col,
+			EndLine:        endLine,
+			EndColumn:      endCol,
+			MatchedText:    truncate(m.Value, 200),
+			DetectionLayer: "structural",
+			Remediation:    getRemediation(string(detectors.CategorySkillRot), m.Category, m.Severity),
+		})
+	}
+
+	return findings
+}
 
 // byteOffsetToLineCol converts a byte offset in content to a 1-based
 // line and column position.
