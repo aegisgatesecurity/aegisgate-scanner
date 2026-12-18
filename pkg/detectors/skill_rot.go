@@ -89,6 +89,9 @@ var skillRotExcludedTokens = map[string]bool{
 	"update": true, "versions": true, "npm": true, "pip": true, "pip3": true,
 	"pnpm": true, "yarn": true, "uvx": true, "npx": true, "uv": true,
 	"node": true, "pipenv": true, "clone": true, "repo": true, "gh": true, "git": true,
+	// Prose-position words (dog-food census 2026-12-18, our own repos):
+	// "npm install needed", "pip install commands" — sentence tails, not packages.
+	"needed": true, "commands": true, "required": true, "available": true,
 }
 
 // skillRotValueFlags are flags that consume the following token (the token

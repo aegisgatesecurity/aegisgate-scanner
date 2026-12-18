@@ -117,7 +117,7 @@ aegisgate-scanner doctor
 ### From Source
 
 ```bash
-git clone https://github.com/aegisgatesecurity/aegisgate-scanner.git
+git clone --branch v0.7.1 https://github.com/aegisgatesecurity/aegisgate-scanner.git
 cd aegisgate-scanner
 
 # Using Makefile
