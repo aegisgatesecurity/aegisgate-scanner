@@ -64,13 +64,19 @@ func gatewayIsLiteLLMConfig(path, content string) bool {
 }
 
 // DetectGatewayConfig scans a LiteLLM deployment config for advisory-anchored
-// risk, and any file for explicit vulnerable version references.
+// risk, and any file for explicit vulnerable version references. Markdown is
+// documentation, not configuration: embedded YAML snippets in .md files are
+// discussion of configs, and the whole detector skips them (corpus
+// adjudication 2026-12-18: an onboarding doc with an mcp_servers example
+// fired the MCP rule).
 func DetectGatewayConfig(path, content string) []Match {
 	if content == "" {
 		return nil
 	}
+	if strings.HasSuffix(strings.ToLower(path), ".md") {
+		return nil
+	}
 	isYAMLConfig := gatewayIsLiteLLMConfig(path, content)
-	isMarkdown := strings.HasSuffix(strings.ToLower(path), ".md")
 	var out []Match
 
 	if isYAMLConfig {
@@ -129,30 +135,29 @@ func DetectGatewayConfig(path, content string) []Match {
 		}
 	}
 
-	// Rule 4: explicit vulnerable version references (any non-markdown file).
-	if !isMarkdown {
-		for _, m := range gatewayVersionRe.FindAllStringSubmatchIndex(content, -1) {
-			major, _ := strconv.Atoi(content[m[2]:m[3]])
-			minor, _ := strconv.Atoi(content[m[4]:m[5]])
-			patch, _ := strconv.Atoi(content[m[6]:m[7]])
-			if gatewayVersionFixed(major, minor, patch) {
-				continue
-			}
-			sev := SeverityLow
-			// A config carrying provider/master key references alongside a
-			// vulnerable version is the higher-value target (key theft chain).
-			if regexp.MustCompile(`(?i)(api_key|master_key|api-key)`).MatchString(content) {
-				sev = SeverityMedium
-			}
-			out = append(out, Match{
-				Category:   GatewayVersionRule,
-				Severity:   sev,
-				Confidence: 0.95,
-				Value:      truncateMatchValue("litellm " + content[m[2]:m[7]] + " (below fixed releases)"),
-				Index:      m[0],
-				End:        m[7],
-			})
+	// Rule 4: explicit vulnerable version references (markdown is already
+	// excluded at the top of the function).
+	for _, m := range gatewayVersionRe.FindAllStringSubmatchIndex(content, -1) {
+		major, _ := strconv.Atoi(content[m[2]:m[3]])
+		minor, _ := strconv.Atoi(content[m[4]:m[5]])
+		patch, _ := strconv.Atoi(content[m[6]:m[7]])
+		if gatewayVersionFixed(major, minor, patch) {
+			continue
 		}
+		sev := SeverityLow
+		// A config carrying provider/master key references alongside a
+		// vulnerable version is the higher-value target (key theft chain).
+		if regexp.MustCompile(`(?i)(api_key|master_key|api-key)`).MatchString(content) {
+			sev = SeverityMedium
+		}
+		out = append(out, Match{
+			Category:   GatewayVersionRule,
+			Severity:   sev,
+			Confidence: 0.95,
+			Value:      truncateMatchValue("litellm " + content[m[2]:m[7]] + " (below fixed releases)"),
+			Index:      m[0],
+			End:        m[7],
+		})
 	}
 
 	return out

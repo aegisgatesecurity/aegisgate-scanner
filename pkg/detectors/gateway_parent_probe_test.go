@@ -16,6 +16,7 @@ func TestGatewayParentProbe(t *testing.T) {
 		{"prose year no dots", "notes.txt", "litellm from 2026\n", false},
 		{"unrelated pkg", "requirements.txt", "litellm-unrelated-pkg==2.0.0\n", false},
 		{"generic oauth non-litellm", "app.yaml", "auth:\n  scheme: oauth2\n", false},
+		{"markdown with config snippet", "onboarding.md", "mcp_servers:\n  - name: tools\n    auth:\n      type: oauth\n", false},
 	}
 	for _, c := range cases {
 		got := DetectGatewayConfig(c.path, c.content)
