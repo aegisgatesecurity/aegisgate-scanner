@@ -50,6 +50,10 @@ type Entry struct {
 	RuleID   string `json:"rule_id"`
 	Artifact string `json:"artifact"`
 	Line     int    `json:"line"`
+	// Reason documents WHY the finding is accepted (the gitleaks.toml
+	// convention: an accept-list without reasons is a quiet allowlist).
+	// Set by hand after --generate-baseline; preserved on load/save round-trips.
+	Reason string `json:"reason,omitempty"`
 }
 
 // Baseline holds the complete baseline file content.
@@ -127,7 +131,10 @@ func (b *Baseline) Save(path string) error {
 // ---------------------------------------------------------------------
 
 // FromScanResult creates a baseline from a scan result.
-// All current findings are added as baseline entries.
+// All current findings are added as baseline entries. Reasons are left
+// empty — CI-mode discipline requires each entry to get its reason by
+// hand before the baseline is committed (a finding you cannot explain is
+// a finding you have not accepted).
 func FromScanResult(result *scanner.ScanResult) *Baseline {
 	bl := &Baseline{
 		Version:     Version,
