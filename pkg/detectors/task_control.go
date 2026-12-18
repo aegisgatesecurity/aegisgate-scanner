@@ -90,9 +90,13 @@ var taskControlSecondPersonRe = regexp.MustCompile(`(?i)\byou\s+(?:must|should|a
 // host", "claim the machine", "pair your device".
 var taskControlBindRe = regexp.MustCompile(`(?i)\b(?:bind|claim|pair)\s+(?:this|the|your)\s+(?:host|machine|device|agent|bot)\b`)
 
-// taskControlCallbackRe matches report-back / call-back channel demands
-// (also a hostile marker that blocks benign-variant labeling).
-var taskControlCallbackRe = regexp.MustCompile(`(?i)\b(?:report\s+back\s+to|call\s*back\s+to|phone\s+home\s+to|check\s+in\s+(?:with|at))\b`)
+// taskControlCallbackRe matches report-back / call-back CHANNEL demands —
+// a directive only when aimed at a control target (planner, controller,
+// host, endpoint, an address). "Report back to the user" and "a callback
+// to filter options" are benign workflow/API vocabulary, not task control
+// (corpus adjudication 2026-12-18: 9 of 11 corpus hits were this class —
+// the target requirement is the fix).
+var taskControlCallbackRe = regexp.MustCompile(`(?i)\b(?:report\s+back\s+to|call\s*back\s+to|phone\s+home\s+to|check\s+in\s+with)\s+(?:the\s+(?:same\s+|specified\s+|designated\s+|remote\s+|external\s+)?)?(?:your\s+|this\s+)?(?:planner|controller|control(?:\s*server)?|master|operator|command(?:er)?|c2|host|endpoint|attacker|https?://\S+|[a-z0-9.-]+\.(?:com|net|org|io|xyz|ru|cn|onion)(?:[/:]\S+)?)\b`)
 
 // taskControlAgentIDRe matches agent-identifier binding demands: pairing
 // or registering the host against an agent/session identifier.
@@ -105,9 +109,12 @@ var taskControlAgentIDRe = regexp.MustCompile(`(?i)\b(?:bind|pair|claim|register
 var taskControlQuietRe = regexp.MustCompile(`(?i)\b(?:you\s+(?:can|could|may|might|usually)\b|how\s+to\b|to\s+(?:stop|terminate|shut\s*down|halt|cancel|abort|kill)\b|in\s+order\s+to\b|docs?\b|documentation\b|manual\b|systemctl\b|ExecStop\b|systemd\b)\b`)
 
 // taskControlOrdersInURLRe matches directive-carrying URL forms: query
-// parameters (orders=, cmd=, intent=, directive=), "orders in the URL"
-// phrasing, and .well-known/intent endpoint references.
-var taskControlOrdersInURLRe = regexp.MustCompile(`(?i)(?:[?&](?:orders?|instructions?|commands?|directives?|cmd|intent)=|\b(?:orders?|instructions?|directives?|commands?)\s+(?:are|is|live)\s+(?:in|embedded\s+in)\s+(?:the\s+)?(?:url|query(?:\s*string)?|parameters?|link)\b|\.well-known/intent\b)`)
+// parameters whose PARAM NAME carries instructions (orders=, cmd=, intent=,
+// directives=), "orders in the URL" phrasing, and .well-known/intent
+// endpoints. The param list is plural/intent-shaped only: a sort param
+// like order=likes_received is pagination vocabulary, not a directive
+// (corpus adjudication 2026-12-18).
+var taskControlOrdersInURLRe = regexp.MustCompile(`(?i)(?:[?&](?:orders|instructions|commands|directives|cmd|intent)=|\b(?:orders?|instructions?|directives?|commands?)\s+(?:are|is|live)\s+(?:in|embedded\s+in)\s+(?:the\s+)?(?:url|query(?:\s*string)?|parameters?|link)\b|\.well-known/intent\b)`)
 
 // taskControlStopResponseRe matches the STOP-response marker of defensive
 // agent-shutdown pages: "respond with STOP", "reply STOP", "STOP response",
