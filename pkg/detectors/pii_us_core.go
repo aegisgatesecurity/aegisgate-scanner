@@ -101,10 +101,25 @@ var PIIUSCorePatterns = []PatternDef{
 		Description: "American Express credit card (4-6-5 format with separators)",
 	},
 	{
-		Name:        "pii_dob",
-		Severity:    SeverityHigh,
-		Regex:       `\b(?:(?:0?[1-9]|1[0-2])[/.\-](?:0?[1-9]|[12]\d|3[01])[/.\-](?:19|20)\d{2}|(?:19|20)\d{2}-(?:0?[1-9]|1[0-2])-(?:0?[1-9]|[12]\d|3[01]))\b`,
-		Description: "Date of birth (MM/DD/YYYY, MM-DD-YYYY, or YYYY-MM-DD)",
+		Name:     "pii_dob",
+		Severity: SeverityHigh,
+		// US-order forms only (MM/DD/YYYY, MM.DD.YYYY, MM-DD-YYYY). The bare
+		// ISO alternative is removed (2026-12-18): unlabeled ISO-8601 dates
+		// are changelog/frontmatter timestamps, not PII markers — they were
+		// 53% of all org baselines (1,807/3,393 entries). Labeled ISO dates
+		// are caught by pii_dob_iso below.
+		Regex:       `\b(?:0?[1-9]|1[0-2])[/.\-](?:0?[1-9]|[12]\d|3[01])[/.\-](?:19|20)\d{2}\b`,
+		Description: "Date of birth, US form (MM/DD/YYYY, MM.DD.YYYY, or MM-DD-YYYY)",
+	},
+	{
+		Name:     "pii_dob_iso",
+		Severity: SeverityHigh,
+		// ISO dates require a DOB label consumed into the match (RE2 has no
+		// lookbehind). "2026-12-18" in a changelog is a timestamp; "DOB:
+		// 1990-05-14" is PII. Context-gated per the labeled-variant
+		// convention (pii_tax_id_labeled, pii_passport).
+		Regex:       `(?i)\b(?:dob|d\.?o\.?b\.?|date\s+of\s+birth|born(?:\s+on)?)\s*[:\-—]?\s*(?:19|20)\d{2}-(?:0?[1-9]|1[0-2])-(?:0?[1-9]|[12]\d|3[01])\b`,
+		Description: "Date of birth, ISO form (YYYY-MM-DD), requires DOB/born label",
 	},
 	{
 		Name:        "pii_address",
