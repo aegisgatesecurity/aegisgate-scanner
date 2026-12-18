@@ -325,11 +325,26 @@ func LoadGitIgnoreHierarchy(root string) ([]*GitIgnoreMatcher, error) {
 		return nil, fmt.Errorf("resolve root path: %w", err)
 	}
 
-	// Collect directories from root upward to filesystem root.
+	// Collect directories from root upward to the repository boundary.
+	// Git semantics: .gitignore files OUTSIDE the repository are never
+	// consulted. Climbing past the repo root (to the filesystem root)
+	// silently imported environment-local ignore files — e.g. a parent
+	// workspace dir ignoring "docs/" skipped every docs/ tree inside the
+	// scanned repo on one machine and not another (caught by the dog-food
+	// CI gate 2026-12-18: the lens baseline was generated on a machine
+	// whose parent workspace gitignore silenced docs/, while CI scanned
+	// them and failed the gate with real findings). Silent skipping in a
+	// security scanner is a detection bypass; scans must be deterministic
+	// across environments.
 	var dirs []string
 	dir := absRoot
 	for {
 		dirs = append(dirs, dir)
+		// Stop at the repository boundary: a directory containing .git
+		// is the repo root — process its .gitignore, then stop climbing.
+		if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil {
+			break
+		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
 			break
