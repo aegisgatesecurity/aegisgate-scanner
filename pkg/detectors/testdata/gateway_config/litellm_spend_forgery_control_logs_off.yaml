@@ -1,0 +1,4 @@
+litellm_settings:
+  max_budget: 100
+  disable_spend_logs: true
+  disable_error_logs: true

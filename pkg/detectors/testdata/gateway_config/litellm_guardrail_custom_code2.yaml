@@ -1,0 +1,6 @@
+litellm_settings:
+  drop_params: true
+guardrails:
+  - guardrail_name: pre-hook
+    litellm_params:
+      guardrail: custom_code

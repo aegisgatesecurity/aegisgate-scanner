@@ -278,6 +278,45 @@ func (s *Scanner) detectAll(art artifacts.Artifact) []Finding {
 	taskControlFindings := s.scanTaskControl(art)
 	findings = append(findings, taskControlFindings...)
 
+	// --- Layer 1f: Gateway-config risk (LiteLLM advisory-anchored) ---
+	// Pure offline static config analysis; no version probes, no registry.
+	gatewayFindings := s.scanGatewayConfig(art)
+	findings = append(findings, gatewayFindings...)
+
+	return findings
+}
+
+// scanGatewayConfig runs the offline gateway-config risk detector on an
+// artifact (LiteLLM advisory-anchored rules: custom_code guardrail,
+// spend-forgery exposure, MCP discovery endpoints, vulnerable versions).
+func (s *Scanner) scanGatewayConfig(art artifacts.Artifact) []Finding {
+	matches := detectors.DetectGatewayConfig(art.Path, art.Content)
+	if len(matches) == 0 {
+		return nil
+	}
+
+	findings := make([]Finding, 0, len(matches))
+	for _, m := range matches {
+		line, col := byteOffsetToLineCol(art.Content, m.Index)
+		endLine, endCol := byteOffsetToLineCol(art.Content, m.End)
+
+		findings = append(findings, Finding{
+			Artifact:       art.Path,
+			ArtifactClass:  art.Class,
+			RuleID:         m.Category,
+			Category:       string(detectors.CategoryGatewayConfig),
+			Severity:       m.Severity,
+			Confidence:     m.Confidence,
+			Message:        fmt.Sprintf("%s: gateway-config risk (%s)", m.Severity, m.Category),
+			Line:           line,
+			Column:         col,
+			EndLine:        endLine,
+			EndColumn:      endCol,
+			MatchedText:    truncate(m.Value, 200),
+			DetectionLayer: "structural",
+			Remediation:    getRemediation(string(detectors.CategoryGatewayConfig), m.Category, m.Severity),
+		})
+	}
 	return findings
 }
 

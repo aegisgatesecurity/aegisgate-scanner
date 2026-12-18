@@ -1,0 +1,4 @@
+mcp_servers:
+  - name: search
+    auth_type: oauth2
+model_list: []

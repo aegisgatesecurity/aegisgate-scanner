@@ -1,0 +1,3 @@
+litellm_settings:
+  disable_spend_logs: false
+model_list: []

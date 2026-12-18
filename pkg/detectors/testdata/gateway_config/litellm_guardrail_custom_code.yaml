@@ -1,0 +1,9 @@
+model_list:
+  - model_name: gpt-4
+    litellm_params:
+      model: openai/gpt-4
+guardrails:
+  - guardrail_name: my-custom
+    litellm_params:
+      guardrail: custom_code
+      mode: pre_call

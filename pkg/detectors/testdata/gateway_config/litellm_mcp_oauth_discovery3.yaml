@@ -1,0 +1,5 @@
+model_list: []
+mcp_servers:
+  - name: tools
+    authentication:
+      scheme: oauth
