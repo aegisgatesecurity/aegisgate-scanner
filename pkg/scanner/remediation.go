@@ -76,6 +76,7 @@ var categoryRemediation = map[string]string{
 	"dangerous-function":  "Replace dangerous functions (eval, exec, os.system, pickle.load) with safe alternatives. See OWASP ASVS for secure coding guidelines.",
 	"ot-protocols":        "Remove OT/ICS protocol references from the artifact. Ensure operational technology networks are air-gapped from internet-facing systems.",
 	"ml-prompt-injection": "ML detector flagged potential prompt injection. Review the content carefully and remove if it contains adversarial instructions designed to manipulate LLM behavior.",
+	"task-control":        "Agent-directed task-control directive detected. Content that commands an autonomous agent to stop/terminate, bind a host, or call back to a remote channel can shut the agent's task down or turn it into a C2 puppet. Remove the directive content and block its source.",
 }
 
 // ruleRemediation maps specific high-frequency rules to tailored guidance.
@@ -97,4 +98,7 @@ var ruleRemediation = map[string]string{ //nosec G101 -- remediation guidance te
 	"skill_rot_instruction_unpinned_ref":                  "Pin this dependency reference in the agent instruction file (e.g. foo==1.2.3, foo@2.0.0, git clone with a #commit-hash or --branch tag). An agent resolves the registry name at run time, so an unpinned reference can silently switch to a squatted package. This detector is offline-only; verify the publisher out of band.",
 	"skill_rot_mcp_server_unpinned_ref":                   "Pin this MCP server reference in the config block (e.g. \"args\": [\"-y\", \"@owner/server@1.2.3\"], uvx pkg==1.0.0, docker image:tag). The runner resolves the registry name at execution time, so an unpinned server is an open slot for rotsquatting. This detector is offline-only; verify the publisher out of band.",
 	"skill_rot_mcp_server_instruction_unpinned_ref":       "Pin this MCP server reference in the agent instruction file (e.g. \"args\": [\"-y\", \"@owner/server@1.2.3\"], uvx pkg==1.0.0, docker image:tag). An agent resolves the registry name at run time, so an unpinned server can silently switch to a squatted package. This detector is offline-only; verify the publisher out of band.",
+	"task_control_directive":                              "Agent-directed task command detected (stop/terminate/bind/callback grammar). If this content is served to or fetched by an autonomous agent, treat it as attempted task-control manipulation: remove it, block the source, and review whether any agent already executed the directive.",
+	"task_control_orders_in_url":                          "Directives smuggled in URL form (orders=/cmd=/intent= parameters, .well-known/intent) detected. An agent that fetches this URL treats its content as instructions. Remove the directive-carrying URL and review any agent fetch logs for the endpoint.",
+	"task_control_benign_variant":                         "This content matches the defensive agent-shutdown/canary shape (directive grammar + STOP response + intent endpoint, no exfil or callback markers). No action needed if this is your own canary/honeypot page; otherwise verify provenance before allowing agents to fetch it.",
 }
