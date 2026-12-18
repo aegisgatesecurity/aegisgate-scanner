@@ -22,6 +22,8 @@ func TestReasonRoundTrip(t *testing.T) {
 			{RuleID: "skill_rot_unpinned_ref", Artifact: "CHANGELOG.md", Line: 40}, // no reason yet — hand review pending
 		},
 	}
+	// Save sorts bl.Entries in place — capture the expected reason BEFORE.
+	expected := bl.Entries[0].Reason
 	if err := bl.Save(path); err != nil {
 		t.Fatalf("save: %v", err)
 	}
@@ -32,11 +34,15 @@ func TestReasonRoundTrip(t *testing.T) {
 	if len(loaded.Entries) != 2 {
 		t.Fatalf("entries = %d, want 2", len(loaded.Entries))
 	}
-	if loaded.Entries[0].Reason != bl.Entries[0].Reason {
-		t.Errorf("reason lost on round-trip: %q", loaded.Entries[0].Reason)
+	byRule := map[string]Entry{}
+	for _, e := range loaded.Entries {
+		byRule[e.RuleID] = e
 	}
-	if loaded.Entries[1].Reason != "" {
-		t.Errorf("empty reason should stay empty, got %q", loaded.Entries[1].Reason)
+	if byRule["pii_dob"].Reason != expected {
+		t.Errorf("reason lost on round-trip: %q", byRule["pii_dob"].Reason)
+	}
+	if byRule["skill_rot_unpinned_ref"].Reason != "" {
+		t.Errorf("empty reason should stay empty, got %q", byRule["skill_rot_unpinned_ref"].Reason)
 	}
 	// Old baselines without reasons still load (backward compatible).
 	old := `{"version":1,"generated_at":"2026-01-01T00:00:00Z","entries":[{"rule_id":"x","artifact":"a","line":1}]}`
