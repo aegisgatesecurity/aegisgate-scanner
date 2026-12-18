@@ -47,6 +47,16 @@ const (
 	// reference that an AI agent will resolve at execution time (instruction
 	// file or instruction-language context). Severity: Medium.
 	SkillRotInstructionUnpinnedRule = "skill_rot_instruction_unpinned_ref"
+
+	// SkillRotFloatingPinRule is the advisory tier for declared-floating
+	// references: @latest packages and branch-pinned clones. These declare
+	// intent to float, so they are NOT rot findings (the unpinned rules stay
+	// silent on them), but they still resolve mutable state at run time —
+	// a lesser, announced defect. Info severity everywhere; no instruction
+	// escalation. (Community-sourced 2026-12-18: a practitioner flagged on
+	// the skill-rot post that "@latest is a pin that still floats" and
+	// asked where branch clones fall — this rule is the answer.)
+	SkillRotFloatingPinRule = "skill_rot_floating_pin"
 )
 
 // skillRotCommandRe matches dependency-fetching commands. The reference
@@ -121,6 +131,77 @@ func IsSkillRotInstructionPath(path string) bool {
 	return false
 }
 
+// skillRotFloatingLatestRe matches package tokens pinned to @latest (the
+// declared-floating form, including scoped names: @scope/pkg@latest).
+// Tokens that are URLs or flags are excluded at the call site.
+var skillRotFloatingLatestRe = regexp.MustCompile(`(?i)[A-Za-z0-9@._~:/-]*@latest\b`)
+
+// skillRotFloatingMatches scans for declared-floating references: @latest
+// package pins and branch-pinned clones. These are advisory (Info) — the
+// author declared intent to float — and must never double-fire alongside
+// the unpinned rules: an @latest token fails skillRotValidRef (LastIndex @
+// > 0) and a branch clone is pinned in skillRotParseRef, so the main rules
+// stay silent on exactly these shapes.
+func skillRotFloatingMatches(content string) []Match {
+	var out []Match
+	for _, loc := range skillRotCommandRe.FindAllStringIndex(content, -1) {
+		cmdStart, cmdEnd := loc[0], loc[1]
+		cmd := content[cmdStart:cmdEnd]
+		lineEnd := len(content)
+		if i := strings.IndexByte(content[cmdEnd:], '\n'); i >= 0 {
+			lineEnd = cmdEnd + i
+		}
+		rest := content[cmdEnd:lineEnd]
+
+		isGit := strings.Contains(cmd, "clone")
+		if isGit {
+			// A true pin (commit fragment or ?ref=) wins; no advisory.
+			if strings.Contains(rest, "#") || strings.Contains(rest, "?ref=") {
+				continue
+			}
+			fields := strings.Fields(rest)
+			for i, tok := range fields {
+				if skillRotBranchFlags[skillRotFlagKey(tok)] && i+1 < len(fields) {
+					v := fields[i+1]
+					if pos := strings.Index(rest, v); pos >= 0 {
+						out = append(out, Match{
+							Category:   SkillRotFloatingPinRule,
+							Severity:   SeverityInfo,
+							Confidence: 0.9,
+							Value:      truncateMatchValue(cmd + " -b " + v),
+							Index:      cmdEnd + pos,
+							End:        cmdEnd + pos + len(v),
+						})
+					}
+					break
+				}
+			}
+			continue
+		}
+
+		// @latest advisory applies to the npm-family commands (pip/uv
+		// have no @latest form); URLs and flag tokens are excluded.
+		if strings.Contains(cmd, "pip") || strings.Contains(cmd, "uv") {
+			continue
+		}
+		for _, m := range skillRotFloatingLatestRe.FindAllStringSubmatchIndex(rest, -1) {
+			tok := rest[m[0]:m[1]]
+			if strings.Contains(tok, "://") || strings.HasPrefix(tok, "-") || strings.HasPrefix(tok, "@latest") || len(tok) <= len("@latest") {
+				continue
+			}
+			out = append(out, Match{
+				Category:   SkillRotFloatingPinRule,
+				Severity:   SeverityInfo,
+				Confidence: 0.9,
+				Value:      truncateMatchValue(tok),
+				Index:      cmdEnd + m[0],
+				End:        cmdEnd + m[1],
+			})
+		}
+	}
+	return out
+}
+
 // DetectSkillRot scans content for unpinned dependency references without
 // filename context. Unpinned references fire Low; references on lines with
 // instruction language fire Medium (the content-only heuristic from
@@ -131,7 +212,8 @@ func DetectSkillRot(content string) []Match {
 	}
 	refs := skillRotExtract(content)
 	mcp := skillRotMCPMatches(content)
-	if len(refs) == 0 && len(mcp) == 0 {
+	floating := skillRotFloatingMatches(content)
+	if len(refs) == 0 && len(mcp) == 0 && len(floating) == 0 {
 		return nil
 	}
 	matches := make([]Match, 0, len(refs))
@@ -155,6 +237,9 @@ func DetectSkillRot(content string) []Match {
 	// MCP server config-block references (distinct rule ids so Pass-4
 	// delta analysis can separate them; Low in non-instruction content).
 	matches = append(matches, mcp...)
+	// Declared-floating advisories (@latest pins, branch clones): Info
+	// tier, never escalates, never double-fires with the unpinned rules.
+	matches = append(matches, floating...)
 	return matches
 }
 
@@ -172,12 +257,16 @@ func DetectSkillRotInFile(path, content string) []Match {
 	}
 	for i := range matches {
 		// Each rule family escalates to its own instruction variant so
-		// Pass-4 delta analysis can tell them apart.
+		// Pass-4 delta analysis can tell them apart. The floating-pin
+		// advisory is exempt: an announced-floating reference is advisory
+		// regardless of context (community-thread design, 2026-12-18).
 		switch matches[i].Category {
 		case SkillRotUnpinnedRule:
 			matches[i].Category = SkillRotInstructionUnpinnedRule
 		case SkillRotMCPServerUnpinnedRule:
 			matches[i].Category = SkillRotMCPServerInstructionUnpinnedRule
+		case SkillRotFloatingPinRule:
+			continue
 		}
 		matches[i].Severity = SeverityMedium
 	}

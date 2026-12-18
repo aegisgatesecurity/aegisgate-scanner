@@ -45,8 +45,13 @@ func TestSkillRotPinnedRefsDoNotFire(t *testing.T) {
 	}
 	for _, text := range tests {
 		matches := DetectSkillRotInFile("Dockerfile", text)
-		if len(matches) != 0 {
-			t.Errorf("pinned ref %q fired %d findings: %+v", text, len(matches), matches)
+		// The floating-pin advisory (Info) intentionally fires on @latest
+		// and branch-clone shapes (2026-12-18 advisory tier); what must
+		// stay quiet are the UNPINNED rules on pinned references.
+		for _, m := range matches {
+			if m.Category != SkillRotFloatingPinRule {
+				t.Errorf("pinned ref %q fired %s: %+v", text, m.Category, matches)
+			}
 		}
 	}
 }
@@ -300,8 +305,12 @@ func TestSkillRotScopedPinnedNoFire(t *testing.T) {
 		"npx @scope/pkg@latest",
 	}
 	for _, line := range quiet {
-		if got := DetectSkillRot(line); len(got) != 0 {
-			t.Errorf("pinned scoped ref fired: %q -> %+v", line, got)
+		for _, m := range DetectSkillRot(line) {
+			// @latest shapes may carry the floating-pin advisory (Info);
+			// the unpinned rules must stay silent on all pinned forms.
+			if m.Category != SkillRotFloatingPinRule {
+				t.Errorf("pinned scoped ref fired: %q -> %+v", line, m)
+			}
 		}
 	}
 	fire := "npx -y --package @microsoft/m365-copilot-eval"
