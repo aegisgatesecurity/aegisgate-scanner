@@ -1,0 +1,6 @@
+mcp_servers:
+  - name: my-tools
+    auth:
+      type: oauth
+    discovery_url: https://tools.example/.well-known/mcp
+model_list: []

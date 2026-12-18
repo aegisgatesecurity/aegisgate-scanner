@@ -1,0 +1,6 @@
+mcp_servers:
+  - name: my-tools
+    auth:
+      type: oauth
+    token_url: https://tools.example/oauth/token
+    authorization_url: https://tools.example/oauth/authorize

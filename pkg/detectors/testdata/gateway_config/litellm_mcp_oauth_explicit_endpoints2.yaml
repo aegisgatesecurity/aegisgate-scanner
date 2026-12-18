@@ -1,0 +1,5 @@
+mcp_servers:
+  - name: search
+    auth_type: oauth2
+    token_endpoint: https://search.example/token
+    registration_endpoint: https://search.example/register

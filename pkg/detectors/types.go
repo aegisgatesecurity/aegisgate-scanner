@@ -48,6 +48,7 @@ const (
 	CategoryGapClosure          Category = "gap-closure"
 	CategorySkillRot            Category = "skill-rot"
 	CategoryTaskControl         Category = "task-control"
+	CategoryGatewayConfig       Category = "gateway-config"
 )
 
 // Match represents a single regex detection match.

@@ -1,0 +1,4 @@
+litellm_settings:
+  max_budget: 500
+general_settings:
+  master_key: os.environ/MASTER
