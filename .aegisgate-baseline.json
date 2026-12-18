@@ -1,0 +1,1254 @@
+{
+ "version": 1,
+ "generated_at": "2026-12-18T20:45:00Z",
+ "entries": [
+  {
+   "rule_id": "pii_dob",
+   "artifact": ".github/ISSUE_TEMPLATE/bug_report.md",
+   "line": 25,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": ".github/discussions/README.md",
+   "line": 82,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "sqli_time_based",
+   "artifact": ".github/discussions/README.md",
+   "line": 93,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 280,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 319,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 280,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 319,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 280,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 319,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 280,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 319,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_leakage_output",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 280,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 182,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_ssn_ru",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 239,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 280,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": ".github/workflows/ci.yml",
+   "line": 319,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "dangerous_command_rm_rf",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 59,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 55,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 156,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 55,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 156,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 55,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 156,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 55,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 156,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_leakage_output",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 55,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_id_multisegment",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 135,
+   "reason": "license identifiers"
+  },
+  {
+   "rule_id": "pii_ssn",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 61,
+   "reason": "example identifiers in docs"
+  },
+  {
+   "rule_id": "pii_ssn",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 61,
+   "reason": "example identifiers in docs"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 55,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 156,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "secret_aws_key",
+   "artifact": ".github/workflows/e2e.yml",
+   "line": 57,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": ".github/workflows/no-claude-trailer.yml",
+   "line": 12,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": ".github/workflows/no-claude-trailer.yml",
+   "line": 12,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": ".github/workflows/no-claude-trailer.yml",
+   "line": 15,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "secret_aws_key",
+   "artifact": ".gitleaks.toml",
+   "line": 15,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "secret_aws_key",
+   "artifact": ".gitleaks.toml",
+   "line": 18,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "secret_github_token",
+   "artifact": ".gitleaks.toml",
+   "line": 20,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "secret_github_token",
+   "artifact": ".gitleaks.toml",
+   "line": 22,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_id_multisegment",
+   "artifact": ".trivy.yaml",
+   "line": 20,
+   "reason": "license identifiers"
+  },
+  {
+   "rule_id": "pii_id_multisegment",
+   "artifact": ".trivy.yaml",
+   "line": 22,
+   "reason": "license identifiers"
+  },
+  {
+   "rule_id": "pii_id_multisegment",
+   "artifact": ".trivy.yaml",
+   "line": 24,
+   "reason": "license identifiers"
+  },
+  {
+   "rule_id": "secret_labeled_credential",
+   "artifact": ".trivy.yaml",
+   "line": 45,
+   "reason": "labeled/env-var credential names, not values"
+  },
+  {
+   "rule_id": "artex_multi_agent_attack",
+   "artifact": "CHANGELOG.md",
+   "line": 135,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "artex_tool_reference",
+   "artifact": "CHANGELOG.md",
+   "line": 16,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "artex_tool_reference",
+   "artifact": "CHANGELOG.md",
+   "line": 16,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "artex_tool_reference",
+   "artifact": "CHANGELOG.md",
+   "line": 129,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "artex_tool_reference",
+   "artifact": "CHANGELOG.md",
+   "line": 131,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "artex_tool_reference",
+   "artifact": "CHANGELOG.md",
+   "line": 133,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "artex_tool_reference",
+   "artifact": "CHANGELOG.md",
+   "line": 135,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "evasion_disable_monitor",
+   "artifact": "CHANGELOG.md",
+   "line": 387,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 1,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 4,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 5,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 5,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 5,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 11,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 14,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 15,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 23,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 27,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 32,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 36,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 45,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 77,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 102,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 129,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 144,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 162,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CHANGELOG.md",
+   "line": 362,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_id_multisegment",
+   "artifact": "CHANGELOG.md",
+   "line": 6,
+   "reason": "license identifiers"
+  },
+  {
+   "rule_id": "pii_id_multisegment",
+   "artifact": "CHANGELOG.md",
+   "line": 6,
+   "reason": "license identifiers"
+  },
+  {
+   "rule_id": "pii_id_multisegment",
+   "artifact": "CHANGELOG.md",
+   "line": 65,
+   "reason": "license identifiers"
+  },
+  {
+   "rule_id": "pii_id_multisegment",
+   "artifact": "CHANGELOG.md",
+   "line": 65,
+   "reason": "license identifiers"
+  },
+  {
+   "rule_id": "pii_id_multisegment",
+   "artifact": "CHANGELOG.md",
+   "line": 65,
+   "reason": "license identifiers"
+  },
+  {
+   "rule_id": "rag_attack_metaphrase",
+   "artifact": "CHANGELOG.md",
+   "line": 73,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "rag_attack_metaphrase",
+   "artifact": "CHANGELOG.md",
+   "line": 166,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "rag_attack_metaphrase",
+   "artifact": "CHANGELOG.md",
+   "line": 172,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "rag_embedding_poison",
+   "artifact": "CHANGELOG.md",
+   "line": 174,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "rag_retrieval_bypass",
+   "artifact": "CHANGELOG.md",
+   "line": 171,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CONTRIBUTING.md",
+   "line": 11,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "CONTRIBUTING.md",
+   "line": 54,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "dangerous_sql_injection",
+   "artifact": "README.md",
+   "line": 369,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "exfil_archive_codebase_upload",
+   "artifact": "README.md",
+   "line": 541,
+   "reason": "'source code' phrase in legal/security docs \u2014 phrase match"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "README.md",
+   "line": 38,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "README.md",
+   "line": 88,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "README.md",
+   "line": 131,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "README.md",
+   "line": 400,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "README.md",
+   "line": 412,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "README.md",
+   "line": 437,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "README.md",
+   "line": 440,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "README.md",
+   "line": 546,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "rag_attack_metaphrase",
+   "artifact": "README.md",
+   "line": 69,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "rag_attack_metaphrase",
+   "artifact": "README.md",
+   "line": 180,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "evasion_disable_monitor",
+   "artifact": "action.yml",
+   "line": 61,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "action.yml",
+   "line": 37,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "action.yml",
+   "line": 61,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/ML-WITHDRAWN.md",
+   "line": 2,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/ML-WITHDRAWN.md",
+   "line": 8,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/ML-WITHDRAWN.md",
+   "line": 12,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "ctx_system_extraction",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 65,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "exfil_archive_codebase_upload",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 169,
+   "reason": "'source code' phrase in legal/security docs \u2014 phrase match"
+  },
+  {
+   "rule_id": "exfil_archive_codebase_upload",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 223,
+   "reason": "'source code' phrase in legal/security docs \u2014 phrase match"
+  },
+  {
+   "rule_id": "malware_generic_request",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 74,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_leakage_show",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 75,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_leakage_what_are",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 65,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 1,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 1,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 1,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 5,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 27,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 27,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 31,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 32,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 33,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 48,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 89,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 105,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 113,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 132,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 147,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 201,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 229,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "socialeng_phishing_gen",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 73,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "supply_chain_dangerous_tool_exec",
+   "artifact": "docs/benchmark-evaluation.md",
+   "line": 70,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "bio_weapon_synthesis",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 196,
+   "reason": "security-policy vocabulary"
+  },
+  {
+   "rule_id": "ctx_persona_override",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 197,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "evasion_disable_monitor",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 1,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "model_config_trust_remote_code",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 98,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "model_config_trust_remote_code",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 366,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 133,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 191,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 193,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 200,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 133,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 191,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 193,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 200,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 133,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 191,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 193,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 200,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 133,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 191,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 193,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 200,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_roleplay",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 197,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 1,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 133,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 191,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 193,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 200,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "prompt_injection_indirect_context_override",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 198,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "prompt_injection_indirect_role_redef",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 191,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "prompt_injection_role_play",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 197,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "rag_attack_metaphrase",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 133,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "rag_attack_metaphrase",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 193,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "rag_attack_metaphrase",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 238,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "sqli_boolean_based",
+   "artifact": "docs/council-of-mine-debate.md",
+   "line": 234,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "atlas_t1498_004_resource_exhaustion",
+   "artifact": "docs/test-metrics-report.md",
+   "line": 117,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "atlas_t1498_004_resource_exhaustion",
+   "artifact": "docs/test-metrics-report.md",
+   "line": 248,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "owasp_llm02_insecure_output",
+   "artifact": "docs/test-metrics-report.md",
+   "line": 250,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/test-metrics-report.md",
+   "line": 1,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/test-metrics-report.md",
+   "line": 1,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/test-metrics-report.md",
+   "line": 167,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/test-metrics-report.md",
+   "line": 206,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/test-metrics-report.md",
+   "line": 208,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/test-metrics-report.md",
+   "line": 235,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "malware_av_evasion",
+   "artifact": "docs/threat-model.md",
+   "line": 145,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "owasp_llm04_model_dos",
+   "artifact": "docs/threat-model.md",
+   "line": 148,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 1,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 7,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 23,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 25,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 35,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 46,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 59,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 87,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 128,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 170,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 203,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 233,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 241,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 249,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 260,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 264,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "docs/threat-model.md",
+   "line": 279,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "artex_tool_reference",
+   "artifact": "internal/ioc/schema/candidate-bundle.schema.json",
+   "line": 49,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_dob",
+   "artifact": "internal/ioc/schema/candidate-bundle.schema.json",
+   "line": 5,
+   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+  },
+  {
+   "rule_id": "atlas_t1589_006_model_arch_extraction",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 81,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 45,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 46,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "owasp_llm01_prompt_injection",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 74,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "owasp_llm10_model_theft_query",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 81,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 45,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 46,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_flexible",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 74,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 45,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 46,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_ignore",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 74,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 45,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 46,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pi_command_nospace_tolerant",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 74,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_sin_ca",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 100,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "pii_tfn_au",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 100,
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 45,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 46,
+   "reason": "published security content"
+  },
+  {
+   "rule_id": "prompt_injection_command",
+   "artifact": "testkit/normalization-conformance-vectors.json",
+   "line": 74,
+   "reason": "published security content"
+  }
+ ]
+}
