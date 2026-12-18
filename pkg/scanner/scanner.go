@@ -273,6 +273,11 @@ func (s *Scanner) detectAll(art artifacts.Artifact) []Finding {
 	skillRotFindings := s.scanSkillRot(art)
 	findings = append(findings, skillRotFindings...)
 
+	// --- Layer 1e: Task-control directive detection (agent-level commands) ---
+	// Pure offline structural analysis; no network, no endpoint probes.
+	taskControlFindings := s.scanTaskControl(art)
+	findings = append(findings, taskControlFindings...)
+
 	return findings
 }
 
@@ -571,6 +576,43 @@ func (s *Scanner) scanSkillRot(art artifacts.Artifact) []Finding {
 			MatchedText:    truncate(m.Value, 200),
 			DetectionLayer: "structural",
 			Remediation:    getRemediation(string(detectors.CategorySkillRot), m.Category, m.Severity),
+		})
+	}
+
+	return findings
+}
+
+// scanTaskControl runs the offline task-control directive detector on an
+// artifact. Pure static analysis: agent-directed imperative grammar
+// (stop/terminate/bind/callback/orders-in-URL) is Low in ordinary content,
+// Medium in agent-instruction files; the full defensive canary shape is
+// labeled benign-variant at Info.
+func (s *Scanner) scanTaskControl(art artifacts.Artifact) []Finding {
+	matches := detectors.DetectTaskControlInFile(art.Path, art.Content)
+	if len(matches) == 0 {
+		return nil
+	}
+
+	findings := make([]Finding, 0, len(matches))
+	for _, m := range matches {
+		line, col := byteOffsetToLineCol(art.Content, m.Index)
+		endLine, endCol := byteOffsetToLineCol(art.Content, m.End)
+
+		findings = append(findings, Finding{
+			Artifact:       art.Path,
+			ArtifactClass:  art.Class,
+			RuleID:         m.Category,
+			Category:       string(detectors.CategoryTaskControl),
+			Severity:       m.Severity,
+			Confidence:     m.Confidence,
+			Message:        fmt.Sprintf("%s: task-control directive targeting autonomous agents", m.Severity),
+			Line:           line,
+			Column:         col,
+			EndLine:        endLine,
+			EndColumn:      endCol,
+			MatchedText:    truncate(m.Value, 200),
+			DetectionLayer: "structural",
+			Remediation:    getRemediation(string(detectors.CategoryTaskControl), m.Category, m.Severity),
 		})
 	}
 
