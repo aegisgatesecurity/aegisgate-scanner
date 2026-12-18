@@ -332,10 +332,14 @@ func skillRotValidRef(isGit bool, tok string) bool {
 		return false
 	}
 	// Pinned: version constraint, range, or @version (incl. @latest).
+	// LastIndex, not Index: a scoped package (@scope/pkg@latest) carries an
+	// @ at position 0 (the scope sigil), and the pin check must look at the
+	// LAST @ — otherwise @scope/pkg@latest misfires as unpinned (2026-12-18
+	// random-50 adjudication: 3/50 FPs, all the npx --package @x@latest form).
 	if strings.ContainsAny(tok, "=<>~^[") {
 		return false
 	}
-	if strings.Index(tok, "@") > 0 { // "@version"; "@scope/pkg" keeps @ at 0
+	if strings.LastIndex(tok, "@") > 0 { // "@version"; "@scope/pkg" keeps its only @ at 0
 		return false
 	}
 	// Excluded subcommand/command tokens.

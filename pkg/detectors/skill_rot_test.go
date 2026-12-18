@@ -287,3 +287,25 @@ func TestSkillRotCategoryConstant(t *testing.T) {
 		t.Errorf("CategorySkillRot = %s, want skill-rot", CategorySkillRot)
 	}
 }
+
+// TestSkillRotScopedPinnedNoFire is the regression test for the 2026-12-18
+// random-50 adjudication finding: scoped packages pinned via @version/@latest
+// through the npx --package flag form misfired as unpinned because the pin
+// check read the FIRST @ (the scope sigil at position 0) instead of the LAST.
+func TestSkillRotScopedPinnedNoFire(t *testing.T) {
+	quiet := []string{
+		"npx -y --package @microsoft/m365-copilot-eval@latest",
+		"npx --package @scope/tool@2.1.0 -y @scope/tool",
+		"npm install @scope/pkg@1.2.3",
+		"npx @scope/pkg@latest",
+	}
+	for _, line := range quiet {
+		if got := DetectSkillRot(line); len(got) != 0 {
+			t.Errorf("pinned scoped ref fired: %q -> %+v", line, got)
+		}
+	}
+	fire := "npx -y --package @microsoft/m365-copilot-eval"
+	if got := DetectSkillRot(fire); len(got) != 1 {
+		t.Errorf("unpinned scoped ref did not fire: %q -> %+v", fire, got)
+	}
+}
