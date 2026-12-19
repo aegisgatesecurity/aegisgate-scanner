@@ -78,12 +78,10 @@ var PIIUSExtendedPatterns = []PatternDef{
 		Description: "Pure-letter 8-12 char uppercase ID (requires ID/reference label)",
 	},
 	{
-		Name:        "pii_id_multisegment",
-		Severity:    SeverityHigh,
-		Regex:       `\b[A-Z][A-Z0-9]{1,7}[-.][A-Z0-9]{0,7}\d[A-Z0-9]*[-.][A-Z0-9]{0,7}\d?[A-Z0-9]*(?:[-.][A-Z0-9]{0,7}\d?[A-Z0-9]*){0,2}\b`,
-		Description: "Multi-segment ID code (e.g., SHERZ.790015.S9.027)",
-	},
-	{
+		// (pii_id_multisegment removed from this table 2026-12-19 — moved
+		// to pii_multisegment.go as a custom pass: the generic shape
+		// matched public reference identifiers; the gated detector
+		// excludes public namespaces and year-bearing doc-control shapes.)
 		Name:        "pii_street_intl",
 		Severity:    SeverityMedium,
 		Regex:       `(?i)\b(?:Bulevardul|Bd\.|Intrarea|Strada|Str\.|Aleea|Piața|Calea)\s+[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*\s+Nr\.?\s+\d+\b`,
