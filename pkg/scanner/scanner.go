@@ -273,6 +273,12 @@ func (s *Scanner) detectAll(art artifacts.Artifact) []Finding {
 	skillRotFindings := s.scanSkillRot(art)
 	findings = append(findings, skillRotFindings...)
 
+	// --- Layer 1d2: Multi-segment ID detection (context-gated) ---
+	// Personal ID codes only; public reference namespaces (CVE/SOC2/
+	// doc-control IDs) are excluded — see pii_multisegment.go.
+	multiSegFindings := s.scanMultiSegmentID(art)
+	findings = append(findings, multiSegFindings...)
+
 	// --- Layer 1e: Task-control directive detection (agent-level commands) ---
 	// Pure offline structural analysis; no network, no endpoint probes.
 	taskControlFindings := s.scanTaskControl(art)
@@ -615,6 +621,42 @@ func (s *Scanner) scanSkillRot(art artifacts.Artifact) []Finding {
 			MatchedText:    truncate(m.Value, 200),
 			DetectionLayer: "structural",
 			Remediation:    getRemediation(string(detectors.CategorySkillRot), m.Category, m.Severity),
+		})
+	}
+
+	return findings
+}
+
+// scanMultiSegmentID runs the context-gated multi-segment ID detector on an
+// artifact. Personal ID codes (SHERZ.790015.S9.027 style) fire at High;
+// public reference identifiers (CVE/GO/SOC2/doc-control, crypto suites,
+// model names) are excluded post-match — see pii_multisegment.go.
+func (s *Scanner) scanMultiSegmentID(art artifacts.Artifact) []Finding {
+	matches := detectors.DetectMultiSegmentIDInFile(art.Path, art.Content)
+	if len(matches) == 0 {
+		return nil
+	}
+
+	findings := make([]Finding, 0, len(matches))
+	for _, m := range matches {
+		line, col := byteOffsetToLineCol(art.Content, m.Index)
+		endLine, endCol := byteOffsetToLineCol(art.Content, m.End)
+
+		findings = append(findings, Finding{
+			Artifact:       art.Path,
+			ArtifactClass:  art.Class,
+			RuleID:         m.Category,
+			Category:       string(detectors.CategoryPIIUSExtended),
+			Severity:       m.Severity,
+			Confidence:     m.Confidence,
+			Message:        fmt.Sprintf("%s: multi-segment ID code (public reference namespaces excluded)", m.Severity),
+			Line:           line,
+			Column:         col,
+			EndLine:        endLine,
+			EndColumn:      endCol,
+			MatchedText:    truncate(m.Value, 200),
+			DetectionLayer: "structural",
+			Remediation:    getRemediation(string(detectors.CategoryPIIUSExtended), m.Category, m.Severity),
 		})
 	}
 
