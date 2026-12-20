@@ -49,6 +49,7 @@ import (
 	"github.com/aegisgatesecurity/aegisgate-scanner/pkg/output"
 	"github.com/aegisgatesecurity/aegisgate-scanner/pkg/plugins"
 	"github.com/aegisgatesecurity/aegisgate-scanner/pkg/scanner"
+	"github.com/aegisgatesecurity/aegisgate-scanner/pkg/scanpaths"
 )
 
 // Version is set at build time via ldflags.
@@ -329,6 +330,38 @@ func runScan(args []string, globalLogLevel, globalLogFormat string) int {
 			}
 		}
 		walkResult.Artifacts = newArts
+	}
+
+	// Opt-in: append the standard AI-agent config locations that exist on
+	// this machine (outside the walked root). Strictly opt-in: default
+	// scans — the CI gates, the census, every baseline — stay unchanged.
+	if opts.includeAgentConfigs {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			slog.Warn("cannot resolve home directory; skipping agent configs", "error", err)
+		} else {
+			existing := make(map[string]bool)
+			for _, a := range walkResult.Artifacts {
+				existing[a.AbsPath] = true
+			}
+			added := 0
+			for _, c := range scanpaths.AgentConfigFiles(home, absRoot) {
+				if existing[c.Abs] {
+					continue
+				}
+				art, err := artifacts.ReadArtifactFromFile(c.Abs, cfg.ToWalkOptions(absRoot).MaxFileSize)
+				if err != nil {
+					slog.Warn("agent config unreadable", "path", c.Label, "error", err)
+					continue
+				}
+				art.Path = c.Label
+				walkResult.Artifacts = append(walkResult.Artifacts, art)
+				added++
+			}
+			if added > 0 {
+				slog.Info("agent configs included", "files", added)
+			}
+		}
 	}
 
 	// Skip if no artifacts found.
@@ -924,26 +957,27 @@ func runDoctor(args []string) int {
 
 // scanArgs holds parsed scan command arguments.
 type scanArgs struct {
-	path             string
-	format           string
-	output           string
-	configPath       string
-	minSeverity      string
-	noML             bool
-	noColor          bool
-	quiet            bool
-	verbose          bool
-	baseline         string
-	generateBaseline string
-	concurrency      int
-	failOn           string
-	disableRules     []string
-	stdinExt         string
-	diffBase         string
-	extractArchives  bool
-	cache            bool
-	cacheDir         string
-	clearCache       bool
+	path                string
+	format              string
+	output              string
+	configPath          string
+	minSeverity         string
+	noML                bool
+	noColor             bool
+	quiet               bool
+	verbose             bool
+	baseline            string
+	generateBaseline    string
+	concurrency         int
+	failOn              string
+	disableRules        []string
+	stdinExt            string
+	diffBase            string
+	extractArchives     bool
+	includeAgentConfigs bool
+	cache               bool
+	cacheDir            string
+	clearCache          bool
 }
 
 func parseScanArgs(args []string) (*scanArgs, error) {
@@ -1065,6 +1099,9 @@ func parseScanArgs(args []string) (*scanArgs, error) {
 
 		case strings.HasPrefix(arg, "--diff="):
 			opts.diffBase = strings.TrimPrefix(arg, "--diff=")
+
+		case arg == "--include-agent-configs":
+			opts.includeAgentConfigs = true
 
 		case arg == "--extract-archives":
 			opts.extractArchives = true
@@ -1431,6 +1468,11 @@ Scan Options:
   --disable-rule <id>      Disable specific detection rule (repeatable)
   --stdin-ext <ext>        File extension for stdin classification (default: .txt)
   --diff <base_branch>     Only scan files changed vs base branch
+  --include-agent-configs  Also scan the standard AI-agent config locations
+                           (~/.claude/CLAUDE.md, ~/.codex/config.toml, and the
+                           project's AGENTS.md, CLAUDE.md, .cursorrules,
+                           .codex/config.toml, .mcp.json when present).
+                           Opt-in: default scans are unchanged.
   --extract-archives       Extract archives before scanning (default: true)
   --no-extract-archives    Disable archive extraction
   --cache                  Enable content-hash caching (skip unchanged files)
