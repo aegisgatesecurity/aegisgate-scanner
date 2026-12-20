@@ -89,13 +89,13 @@
   {
    "rule_id": "dangerous_sql_injection",
    "artifact": "README.md",
-   "line": 369,
+   "line": 372,
    "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "exfil_archive_codebase_upload",
    "artifact": "README.md",
-   "line": 541,
+   "line": 544,
    "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
   },
   {

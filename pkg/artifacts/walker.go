@@ -792,6 +792,36 @@ func getInode(info fs.FileInfo) (uint64, bool) {
 // ReadArtifactFromContent creates an Artifact from raw content bytes.
 // This is used for stdin/pipe scanning where there is no file on disk.
 // The path is used for classification and reporting (e.g., "stdin").
+// ReadArtifactFromFile builds a single-file Artifact by reading absPath.
+// Exported for opt-in single-file scan targets that live outside the walked
+// root (e.g. --include-agent-configs): the walk already reads files under
+// Root; this covers the out-of-root standard locations.
+func ReadArtifactFromFile(absPath string, maxFileSize int64) (Artifact, error) {
+	info, err := os.Stat(absPath)
+	if err != nil {
+		return Artifact{}, err
+	}
+	if info.IsDir() {
+		return Artifact{}, fmt.Errorf("not a file: %s", absPath)
+	}
+	content, lines, err := readContent(absPath, maxFileSize)
+	if err != nil {
+		return Artifact{}, err
+	}
+	if content == "" {
+		return Artifact{}, fmt.Errorf("empty file: %s", absPath)
+	}
+	return Artifact{
+		Path:    absPath,
+		AbsPath: absPath,
+		Class:   ClassifyFile(absPath),
+		Size:    info.Size(),
+		Content: content,
+		Lines:   lines,
+		ModTime: info.ModTime().Unix(),
+	}, nil
+}
+
 func ReadArtifactFromContent(path string, content []byte) Artifact {
 	// Strip UTF-8 BOM if present.
 	text := strings.TrimPrefix(string(content), "\xEF\xBB\xBF")

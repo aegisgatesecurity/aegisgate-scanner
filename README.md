@@ -225,6 +225,9 @@ aegisgate-scanner scan ./project --concurrency 8
 
 # Extract and scan archives
 aegisgate-scanner scan ./project --extract-archives
+--include-agent-configs
+: Also scan the standard AI-agent configuration locations that exist on this machine — `~/.claude/CLAUDE.md`, `~/.codex/config.toml` (user-global) and the project root's `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.codex/config.toml`, `.mcp.json`. Absent paths are skipped silently. **Opt-in**: default scans are unchanged — the CI gates, censuses, and baselines are unaffected.
+
 
 # Diff against baseline (show only new findings)
 aegisgate-scanner scan ./project --diff --baseline previous-results.json
