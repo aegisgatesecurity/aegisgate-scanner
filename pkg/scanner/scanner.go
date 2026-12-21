@@ -289,6 +289,45 @@ func (s *Scanner) detectAll(art artifacts.Artifact) []Finding {
 	gatewayFindings := s.scanGatewayConfig(art)
 	findings = append(findings, gatewayFindings...)
 
+	// --- Layer 1g: Instruction-trap-file detection (AI Hulud family) ---
+	// Config AUTO-EXECUTION, not instruction content: hooks/tasks that run
+	// commands mechanically at session open or folder open. Path-gated.
+	trapFindings := s.scanTrapFile(art)
+	findings = append(findings, trapFindings...)
+
+	return findings
+}
+
+// scanTrapFile runs the offline instruction-trap-file detector on an
+// artifact (AI Hulud campaign shapes: SessionStart hook auto-execution,
+// loader invocations, workflow secret passthrough). Pure static analysis;
+// no network, no endpoint probes.
+func (s *Scanner) scanTrapFile(art artifacts.Artifact) []Finding {
+	matches := detectors.DetectTrapInFile(art.Path, art.Content)
+	if len(matches) == 0 {
+		return nil
+	}
+
+	findings := make([]Finding, 0, len(matches))
+	for _, m := range matches {
+		line, col := byteOffsetToLineCol(art.Content, m.Index)
+		endLine, endCol := byteOffsetToLineCol(art.Content, m.End)
+
+		findings = append(findings, Finding{
+			Artifact:      art.Path,
+			ArtifactClass: art.Class,
+			RuleID:        m.Category,
+			Category:      string(detectors.CategoryTrap),
+			Severity:      m.Severity,
+			Confidence:    m.Confidence,
+			Line:          line,
+			Column:        col,
+			EndLine:       endLine,
+			EndColumn:     endCol,
+			MatchedText:   m.Value,
+			Remediation:   getRemediation("trap-file", m.Category, m.Severity),
+		})
+	}
 	return findings
 }
 
