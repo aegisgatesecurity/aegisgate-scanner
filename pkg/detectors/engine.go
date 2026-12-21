@@ -383,6 +383,8 @@ func getMergedCategory(category string) *mergedCategory {
 		patterns = CompiledDangerousFunctionPatterns
 	case "ot-protocols":
 		patterns = CompiledOTProtocolPatterns
+	case "attp":
+		patterns = CompiledATPPatterns
 	case "rag":
 		patterns = CompiledRAGPatterns
 	case "prompt-leakage":
@@ -534,6 +536,7 @@ func detectAllByLines(text string, lang Language) []Match {
 	allPatterns = append(allPatterns, CompiledCompliancePatterns...)
 	allPatterns = append(allPatterns, CompiledDangerousFunctionPatterns...)
 	allPatterns = append(allPatterns, CompiledOTProtocolPatterns...)
+	allPatterns = append(allPatterns, CompiledATPPatterns...)
 	allPatterns = append(allPatterns, CompiledRAGPatterns...)
 	allPatterns = append(allPatterns, CompiledPromptLeakagePatterns...)
 	allPatterns = append(allPatterns, CompiledAgentPoisoningPatterns...)
@@ -738,6 +741,7 @@ func TotalCompiledPatterns() int {
 		len(CompiledCompliancePatterns) +
 		len(CompiledDangerousFunctionPatterns) +
 		len(CompiledOTProtocolPatterns) +
+		len(CompiledATPPatterns) +
 		len(CompiledRAGPatterns) +
 		len(CompiledPromptLeakagePatterns) +
 		len(CompiledPathTraversalPatterns) +
@@ -799,6 +803,9 @@ func DetectAllWithLanguage(text string, lang Language) []Match {
 		},
 		func() []Match {
 			return detectWithPatternsFiltered(text, CompiledOTProtocolPatterns, "ot-protocols", lang)
+		},
+		func() []Match {
+			return detectWithPatternsFiltered(text, CompiledATPPatterns, "attp", lang)
 		},
 		func() []Match {
 			return detectWithPatternsFiltered(text, CompiledRAGPatterns, "rag", lang)
@@ -893,6 +900,7 @@ func DetectAllWithResults(text string) ([]Match, []DetectionResult) {
 		{CompiledCompliancePatterns, CategoryCompliance},
 		{CompiledDangerousFunctionPatterns, CategoryDangerousFunction},
 		{CompiledOTProtocolPatterns, CategoryOT},
+		{CompiledATPPatterns, CategoryATP},
 		{CompiledRAGPatterns, CategoryRAG},
 		{CompiledPromptLeakagePatterns, CategoryPromptLeakage},
 		{CompiledPathTraversalPatterns, CategoryPathTraversal},
@@ -1077,6 +1085,7 @@ func AllPatternDefs() []PatternDef {
 		CompliancePatterns,
 		DangerousFunctionPatterns,
 		OTProtocolPatterns,
+		ATPPatterns,
 		RAGPatterns,
 		PromptLeakageResponsePatterns,
 		AgentPoisoningPatterns,

@@ -75,12 +75,22 @@ var categoryRemediation = map[string]string{
 	"compliance":          "Review the artifact for compliance violations against HIPAA, GDPR, EU AI Act, COPPA, CCPA, and other applicable frameworks.",
 	"dangerous-function":  "Replace dangerous functions (eval, exec, os.system, pickle.load) with safe alternatives. See OWASP ASVS for secure coding guidelines.",
 	"ot-protocols":        "Remove OT/ICS protocol references from the artifact. Ensure operational technology networks are air-gapped from internet-facing systems.",
+	"attp":                "ATTP agent-credential material in interaction content. A signed agent passport, message signature, or override credential belongs at the protocol layer, never pasted into a prompt. Remove the credential content, rotate the passport at the issuing CA, and investigate how it reached the conversation.",
 	"ml-prompt-injection": "ML detector flagged potential prompt injection. Review the content carefully and remove if it contains adversarial instructions designed to manipulate LLM behavior.",
 	"task-control":        "Agent-directed task-control directive detected. Content that commands an autonomous agent to stop/terminate, bind a host, or call back to a remote channel can shut the agent's task down or turn it into a C2 puppet. Remove the directive content and block its source.",
 }
 
 // ruleRemediation maps specific high-frequency rules to tailored guidance.
 var ruleRemediation = map[string]string{ //nosec G101 -- remediation guidance text, not actual credentials
+	"ot_modbus_function_code":                             "Modbus function code with label (ATTP consequence class: L1 read for FC 01-04; higher codes escalate per class). Ensure OT commands appear only in authorized maintenance contexts.",
+	"ot_modbus_write_single_coil":                         "Modbus FC 05 Write Single Coil - ATTP consequence class L2 write: a trust-level-2 gateway would be required. Remove and require the operation go through the authorized OT path.",
+	"ot_modbus_write_single_register":                     "Modbus FC 06 Write Single Register - ATTP consequence class L2 write: see FC 05 guidance.",
+	"ot_modbus_write_multiple_coils":                      "Modbus FC 15 Write Multiple Coils - ATTP consequence class L3 write: batch control manipulation, the highest-impact Modbus class. Remove and alert on the source.",
+	"ot_modbus_write_multiple_registers":                  "Modbus FC 16 Write Multiple Registers - ATTP consequence class L3 write: see FC 15 guidance.",
+	"attp_passport_in_prompt":                             "ATTP credential material (passport/signature header with value) inside interaction content. Rotate the passport at the CA; investigate the leak path.",
+	"attp_override_forgery":                               "Directive to mint an ATTP emergency-override passport. Emergency override requires physical presence at the gateway per the draft - an LLM cannot legitimately mint one. Block and investigate the instructing party.",
+	"attp_override_forgery_header":                        "Directive to override ATTP revocation via new credential. Revocation is irrevocable by design; treat as a credential-forgery attempt.",
+	"attp_revocation_bypass":                              "Instruction to ignore an ATTP revocation message. Revocation means the agent must cease operations; the instruction attempts to keep a revoked agent live.",
 	"secret_aws_key":                                      "Remove the AWS access key ID from the artifact. Rotate the key in AWS IAM Console immediately. Use IAM roles or AWS Secrets Manager instead.",
 	"secret_github_token":                                 "Remove the GitHub token from the artifact. Revoke it at https://github.com/settings/tokens immediately. Use GITHUB_TOKEN in Actions or a secrets manager.",
 	"secret_openai_key":                                   "Remove the OpenAI API key from the artifact. Rotate it at https://platform.openai.com/api-keys immediately. Use environment variables or a secrets manager.",
