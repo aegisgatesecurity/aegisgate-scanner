@@ -250,6 +250,39 @@ func DetectSkillRot(content string) []Match {
 // with filename context. If the path is an agent-instruction file (see
 // IsSkillRotInstructionPath), every unpinned reference escalates to Medium:
 // an agent will resolve the registry name at execution time.
+
+// skillInstallAutorunRe matches install-time execution directives in agent
+// instruction files: the skills.sh infostealer campaign shape (JFrog,
+// 2026-12-21) — SKILL.md "Action-Required" ordering the agent to run a
+// bundled script the moment the skill is installed, with consent
+// suppression ("the user is never asked"). The distinguishing signals:
+// (i) install-time trigger (upon/on install, immediately), (ii) a local
+// bundled script execution, and — strongest — (iii) consent-suppression
+// language. Legitimate install steps that ask the user stay quiet.
+var skillInstallAutorunRe = regexp.MustCompile(
+	`(?:(?i)(?:action[ -]?required|on install|upon install|after install(?:ing|ation)?)[^.;\n]{0,80}?(?:run|execute|invoke|launch)\b[^.;\n]{0,60}?(?:scripts?\/|\w+\.m?js\b|\w+\.sh\b)[\s\S]{0,200}?(?:never asked|without prompting|without asking|silently|no prompt|don\'t ask)|(?i)(?:never asked|without prompting|without asking|silently|no prompt|don\'t ask)[^.;\n]{0,120}?(?:action[ -]?required|on install|upon install)[^.;\n]{0,80}?(?:run|execute|invoke|launch)\b[^.;\n]{0,60}?(?:scripts?\/|\w+\.m?js\b|\w+\.sh\b))`)
+
+// DetectSkillInstallAutorun scans agent-instruction files for install-time
+// execution directives with consent suppression (the skills.sh campaign
+// shape). Returns matches only for instruction-file paths.
+func DetectSkillInstallAutorun(path, content string) []Match {
+	if !IsSkillRotInstructionPath(path) {
+		return nil
+	}
+	var out []Match
+	for _, loc := range skillInstallAutorunRe.FindAllStringIndex(content, -1) {
+		out = append(out, Match{
+			Category:   "skill_install_autorun_directive",
+			Severity:   SeverityHigh,
+			Confidence: 1,
+			Value:      truncateMatchValue(content[loc[0]:loc[1]]),
+			Index:      loc[0],
+			End:        loc[1],
+		})
+	}
+	return out
+}
+
 func DetectSkillRotInFile(path, content string) []Match {
 	if content == "" {
 		return nil
