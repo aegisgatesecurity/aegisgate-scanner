@@ -21,7 +21,7 @@ import (
 )
 
 // defaultVersion is used if no version is explicitly set.
-const defaultVersion = "0.11.2"
+const defaultVersion = "0.12.0"
 
 // Forwarder pushes scan detection metadata to AegisGate Platform.
 //
