@@ -35,6 +35,8 @@ const (
 	CategoryDangerousFunction   Category = "dangerous_function"
 	CategoryOT                  Category = "ot-protocols"
 	CategoryATP                 Category = "attp"
+	CategoryAOF                 Category = "aof"
+	CategoryTrap                Category = "trap-file"
 	CategoryRAG                 Category = "rag"
 	CategoryPromptLeakage       Category = "prompt-leakage"
 	CategoryPathTraversal       Category = "path-traversal"

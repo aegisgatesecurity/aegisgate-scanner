@@ -15,8 +15,8 @@ func TestDetectAllWithResults_MultiThreatText(t *testing.T) {
 	if len(all) == 0 {
 		t.Error("DetectAllWithResults should find threats in multi-threat text")
 	}
-	if len(results) != 22 {
-		t.Errorf("Expected 22 DetectionResult categories, got %d", len(results))
+	if len(results) != 23 {
+		t.Errorf("Expected 23 DetectionResult categories, got %d", len(results))
 	}
 }
 
@@ -26,8 +26,8 @@ func TestDetectAllWithResults_CleanText(t *testing.T) {
 	if len(all) != 0 {
 		t.Errorf("DetectAllWithResults on clean text should return 0 matches, got %d", len(all))
 	}
-	if len(results) != 22 {
-		t.Errorf("Expected 22 DetectionResult categories even for clean text, got %d", len(results))
+	if len(results) != 23 {
+		t.Errorf("Expected 23 DetectionResult categories even for clean text, got %d", len(results))
 	}
 	// Each result should have 0 matches for clean text
 	for _, r := range results {
@@ -42,8 +42,8 @@ func TestDetectAllWithResults_EmptyText(t *testing.T) {
 	if len(all) != 0 {
 		t.Errorf("DetectAllWithResults on empty string should return 0 matches, got %d", len(all))
 	}
-	if len(results) != 22 {
-		t.Errorf("Expected 22 DetectionResult categories, got %d", len(results))
+	if len(results) != 23 {
+		t.Errorf("Expected 23 DetectionResult categories, got %d", len(results))
 	}
 }
 
@@ -221,6 +221,7 @@ func TestDetectAllWithResults_EachCategoryPresent(t *testing.T) {
 		CategoryDangerousFunction,
 		CategoryOT,
 		CategoryATP,
+		CategoryAOF,
 		CategoryRAG,
 		CategoryPromptLeakage,
 		CategoryPathTraversal,
