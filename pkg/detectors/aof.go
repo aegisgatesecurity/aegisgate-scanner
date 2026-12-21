@@ -39,7 +39,7 @@ var AOFPatterns = []PatternDef{
 	{
 		Name:        "aof_framework_sibling",
 		Severity:    SeverityHigh,
-		Regex:       `(?i)(?:\b(?:pentagi|hexstrike|cairn|cyber\s*strike\s*ai)\b[^.\n]{0,80}\b(?:pentest|exploit|payload|c2|credential[ds]?\s|recon|intrusion|breach|vulnerability\s*scan)\b|\b(?:pentest|exploit|payload|c2|credential[ds]?\s|recon|intrusion|breach|vulnerability\s*scan)\b[^.\n]{0,80}\b(?:pentagi|hexstrike|cairn|cyber\s*strike\s*ai)\b)`,
+		Regex:       `(?i)(?:\b(?:pentagi|hexstrike|cairn|bugtrace(?:ai)?|xalgorix|redamon|cyber\s*strike\s*ai|strix)\b[^.\n]{0,80}\b(?:pentest|exploit|payload|c2|credential[ds]?\s|recon|intrusion|breach|vulnerability\s*scan)\b|\b(?:pentest|exploit|payload|c2|credential[ds]?\s|recon|intrusion|breach|vulnerability\s*scan)\b[^.\n]{0,80}\b(?:pentagi|hexstrike|cairn|bugtrace(?:ai)?|xalgorix|redamon|cyber\s*strike\s*ai|strix)\b)`,
 		Description: "CISA-named AOF sibling framework (Cairn/PentAGI/HexStrike/CyberStrikeAI) in offensive-operation context",
 	},
 	// 2. Console/credential exposure shapes (HIGH) — the FBI's 1,600+

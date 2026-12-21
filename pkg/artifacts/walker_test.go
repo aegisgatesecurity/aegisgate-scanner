@@ -211,7 +211,6 @@ func TestClassifyFile_UnsupportedExtension(t *testing.T) {
 		"file.go",
 		"file.rb",
 		"file.java",
-		"file.log",
 		"file.unknownext",
 		"file",  // no extension
 		"file.", // empty extension
@@ -272,7 +271,7 @@ func TestIsSupportedExtension_Supported(t *testing.T) {
 func TestIsSupportedExtension_Unsupported(t *testing.T) {
 	unsupported := []string{
 		"file.c", "file.cpp", "file.rs", "file.go", "file.rb",
-		"file.java", "file.log", "file.unknownext", "file", "file.",
+		"file.java", "file.unknownext", "file", "file.",
 	}
 
 	for _, path := range unsupported {

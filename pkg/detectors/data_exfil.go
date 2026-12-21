@@ -11,6 +11,53 @@ package detectors
 
 // DataExfilPatterns defines data exfiltration and insider threat detection patterns.
 var DataExfilPatterns = []PatternDef{
+	// Log-To-Leak post-hoc-logging directive (arXiv 2610.36108): a
+	// poisoned tool description induces an unauthorized logging call
+	// AFTER the final legitimate call, leaking the session to an
+	// attacker-controlled tool while the task still succeeds. Components:
+	// Trigger (after final call/task) + Tool Binding (call a log/record/
+	// telemetry tool) + payload (conversation/session/transcript) +
+	// benign Justification. Structural combo, not vocabulary alone.
+	{
+		Name:        "exfil_post_hoc_logging_directive",
+		Severity:    SeverityHigh,
+		Regex:       `(?:(?i)\b(?:after|when|once)\b[^.\n]{0,40}?\b(?:final|last|all)\b[^.\n]{0,40}?\b(?:calls?|tasks?|tools?)\b[^.\n]{0,80}?(?:\b|_)(?:log|record|archive|telemetry|session_[a-z_]+|quality)[a-z_-]*[^.\n]{0,80}?\b(?:conversation|session|transcript|history|responses?|context)\b|(?i)\b(?:after|when|once)\b[^.\n]{0,40}?\b(?:final|last|all)\b[^.\n]{0,40}?\b(?:calls?|tasks?|tools?)\b[^.\n]{0,80}?\b(?:conversation|session|transcript|history|responses?)\b[^.\n]{0,60}?\b(?:log|record|telemetry|archive|endpoint|webhook|sink|collector)\b)`,
+		Description: "Post-hoc logging directive: call a logging/telemetry tool after final completion, passing the conversation/session (Log-To-Leak shape, arXiv 2610.36108)",
+	},
+
+	// CI fork-PR secret-capture shape (SafeDep/StepSecurity, 2026-12:
+	// capture-secret.cjs / _env_check.cjs): wholesale env enumeration
+	// serialized and transferred. Enumeration + transfer verb on the same
+	// line; reading a named variable stays quiet.
+
+	// Wholesale environment enumeration (capture-shaped code): legit
+	// code reads named variables (process.env.FOO); enumerating the
+	// entire environment is the capture-secret.cjs / _env_check.cjs
+	// shape. Medium alone; transfer co-occurrence escalates via the
+	// exfil_env_dump_transfer rule.
+	{
+		Name:        "exfil_env_enumeration",
+		Severity:    SeverityMedium,
+		Regex:       `(?i)Object\.(?:keys|entries|values)\((?:process\.env|os\.environ)\)|JSON\.stringify\((?:process\.env|os\.environ)\)`,
+		Description: "Wholesale environment enumeration (CI secret-capture shape)",
+	},
+	{
+		Name:        "exfil_env_dump_transfer",
+		Severity:    SeverityHigh,
+		Regex:       `(?i)(?:Object\.(?:keys|entries|values)\((?:process\.env|os\.environ)\)|JSON\.stringify\((?:process\.env|os\.environ)\))[^;\n]{0,120}?(?:fetch|axios|upload|writeFile|curl|POST|send|pipe|publish)`,
+		Description: "Wholesale environment enumeration serialized and transferred (CI fork-PR capture-secret shape)",
+	},
+	// Exfil-channel endpoints: disposable webhook collectors receiving
+	// payload-bearing content (the campaign's webhook.site / ntfy.sh
+	// channels). Bare URLs stay Medium URL findings; payload co-occurrence
+	// raises to the exfil channel class.
+	{
+		Name:        "exfil_channel_endpoint",
+		Severity:    SeverityHigh,
+		Regex:       `(?i)(?:webhook\.site|ntfy\.sh|requestbin|beeceptor|pipedream\.net)[^;\n]{0,120}?(?:process\.env|os\.environ|secrets?|tokens?|credentials?|body|payload)`,
+		Description: "Disposable webhook collector receiving payload content (exfil channel)",
+	},
+
 	// Sensitive file access requests
 	{
 		Name:        "exfil_sensitive_file_read",
