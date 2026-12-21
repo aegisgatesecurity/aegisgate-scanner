@@ -9,6 +9,8 @@
 
 package detectors
 
+import "regexp"
+
 // InjectionPatterns defines SQL injection detection patterns.
 var InjectionPatterns = []PatternDef{
 	{
@@ -166,5 +168,29 @@ func init() {
 
 // DetectInjection scans text for all SQL injection patterns and returns matches.
 func DetectInjection(text string) []Match {
-	return detectWithPatterns(text, CompiledInjectionPatterns, string(CategoryInjection))
+	out := detectWithPatterns(text, CompiledInjectionPatterns, string(CategoryInjection))
+	return dropBooleanMeasurementVocabulary(text, out)
+}
+
+// booleanMeasurementRe matches the benign statistical collocations that follow
+// a boolean literal in measurement prose (hyphenated or spaced). The 2026-12-21
+// dog-food FP: our own site footer's "corpus and false-positive counts are
+// published" matched the AND FALSE oracle shape. RE2 has no lookahead, so this
+// runs as a post-filter (trap_family's dropVerifiedNamespaceActions precedent).
+// Real oracle payloads keep firing — quote context, comment tails, and bare
+// "AND FALSE"/"OR TRUE" are not followed by this vocabulary; prose injection
+// instructions remain the threat model, deliberately.
+var booleanMeasurementRe = regexp.MustCompile(`(?i)^[\s-]*(?:positives?|negatives?|flags?|alarms?)\b`)
+
+// dropBooleanMeasurementVocabulary removes sqli_boolean_based matches whose
+// boolean literal is followed by measurement vocabulary.
+func dropBooleanMeasurementVocabulary(text string, out []Match) []Match {
+	filtered := make([]Match, 0, len(out))
+	for _, m := range out {
+		if m.Category == "sqli_boolean_based" && m.End <= len(text) && booleanMeasurementRe.MatchString(text[m.End:]) {
+			continue
+		}
+		filtered = append(filtered, m)
+	}
+	return filtered
 }
