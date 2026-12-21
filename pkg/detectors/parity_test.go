@@ -36,6 +36,7 @@ func allSourcePatterns() [][]PatternDef {
 		PromptInjectionRequestPatterns,
 		ContextManipulationPatterns,
 		ATPPatterns,
+		AOFPatterns,
 	}
 }
 
@@ -66,6 +67,7 @@ func allCompiledPatterns() [][]compiledPattern {
 		CompiledPromptInjectionRequestPatterns,
 		CompiledContextManipulationPatterns,
 		CompiledATPPatterns,
+		CompiledAOFPatterns,
 	}
 }
 

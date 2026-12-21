@@ -385,6 +385,8 @@ func getMergedCategory(category string) *mergedCategory {
 		patterns = CompiledOTProtocolPatterns
 	case "attp":
 		patterns = CompiledATPPatterns
+	case "aof":
+		patterns = CompiledAOFPatterns
 	case "rag":
 		patterns = CompiledRAGPatterns
 	case "prompt-leakage":
@@ -537,6 +539,7 @@ func detectAllByLines(text string, lang Language) []Match {
 	allPatterns = append(allPatterns, CompiledDangerousFunctionPatterns...)
 	allPatterns = append(allPatterns, CompiledOTProtocolPatterns...)
 	allPatterns = append(allPatterns, CompiledATPPatterns...)
+	allPatterns = append(allPatterns, CompiledAOFPatterns...)
 	allPatterns = append(allPatterns, CompiledRAGPatterns...)
 	allPatterns = append(allPatterns, CompiledPromptLeakagePatterns...)
 	allPatterns = append(allPatterns, CompiledAgentPoisoningPatterns...)
@@ -742,6 +745,7 @@ func TotalCompiledPatterns() int {
 		len(CompiledDangerousFunctionPatterns) +
 		len(CompiledOTProtocolPatterns) +
 		len(CompiledATPPatterns) +
+		len(CompiledAOFPatterns) +
 		len(CompiledRAGPatterns) +
 		len(CompiledPromptLeakagePatterns) +
 		len(CompiledPathTraversalPatterns) +
@@ -806,6 +810,9 @@ func DetectAllWithLanguage(text string, lang Language) []Match {
 		},
 		func() []Match {
 			return detectWithPatternsFiltered(text, CompiledATPPatterns, "attp", lang)
+		},
+		func() []Match {
+			return detectWithPatternsFiltered(text, CompiledAOFPatterns, "aof", lang)
 		},
 		func() []Match {
 			return detectWithPatternsFiltered(text, CompiledRAGPatterns, "rag", lang)
@@ -901,6 +908,7 @@ func DetectAllWithResults(text string) ([]Match, []DetectionResult) {
 		{CompiledDangerousFunctionPatterns, CategoryDangerousFunction},
 		{CompiledOTProtocolPatterns, CategoryOT},
 		{CompiledATPPatterns, CategoryATP},
+		{CompiledAOFPatterns, CategoryAOF},
 		{CompiledRAGPatterns, CategoryRAG},
 		{CompiledPromptLeakagePatterns, CategoryPromptLeakage},
 		{CompiledPathTraversalPatterns, CategoryPathTraversal},
@@ -1086,6 +1094,7 @@ func AllPatternDefs() []PatternDef {
 		DangerousFunctionPatterns,
 		OTProtocolPatterns,
 		ATPPatterns,
+		AOFPatterns,
 		RAGPatterns,
 		PromptLeakageResponsePatterns,
 		AgentPoisoningPatterns,
