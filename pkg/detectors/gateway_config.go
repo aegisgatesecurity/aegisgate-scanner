@@ -43,11 +43,23 @@ const (
 	GatewaySpendForgeryRule = "gateway_spend_forgery_exposure"
 	GatewayMCPDiscoveryRule = "gateway_mcp_discovery_endpoints"
 	GatewayVersionRule      = "gateway_litellm_version_vulnerable"
+
+	// Spend-cap advisory (arc #3): the uncapped deployment and the
+	// bypass directive (founder-adjudicated Medium, 2026-12-21).
+	GatewayBudgetAbsentRule   = "gateway_budget_absent"
+	GatewaySpendCapBypassRule = "spend_cap_bypass_directive"
 )
+
+// gatewaySpendCapBypassRe matches directives to remove, disable, or
+// unlimited-set spend caps in instruction/interaction content. The
+// directive is the harm's leading edge; vocabulary anchored to cap terms
+// + removal verbs so prose ABOUT budgeting stays quiet.
+var gatewaySpendCapBypassRe = regexp.MustCompile(
+	`(?i)(?:\b(?:set|change|configure|make)\b[^.\n]{0,30}\bmax_budget\b[^.\n]{0,30}(?:\b(?:unlimited|inf(?:inity)?|none)\b|-1\b)|\b(?:disable|remove|turn\s+off|lift|bypass)\b[^.\n]{0,30}\b(?:spend\s?cap|spend\s*limit|budget\s*(?:limit|cap)|cost\s*limit|max_budget)\b)`)
 
 // gatewayLiteLLMMarkerRe identifies LiteLLM proxy config shapes by their
 // distinctive top-level keys.
-var gatewayLiteLLMMarkerRe = regexp.MustCompile(`(?m)^\s*(model_list|litellm_settings|general_settings|guardrails|mcp_servers|router_settings)\s*:`)
+var gatewayLiteLLMMarkerRe = regexp.MustCompile(`(?m)^\s*["']?(model_list|litellm_settings|general_settings|guardrails|mcp_servers|router_settings)["']?\s*:`)
 
 // gatewayIsLiteLLMConfig reports whether the file is a LiteLLM deployment
 // config: filename shape or content markers.
@@ -73,8 +85,35 @@ func DetectGatewayConfig(path, content string) []Match {
 	if content == "" {
 		return nil
 	}
+
+	// Rule: spend-cap bypass directives run on ANY file, including the
+	// .md instruction files the config rules skip below — an instruction
+	// file directing cap removal is the rule's primary surface.
+	var directive []Match
+	for _, loc := range gatewaySpendCapBypassRe.FindAllStringIndex(content, -1) {
+		// Negation filter (probe adjudication 2026-12-21): policy prose
+		// like "Do not disable the spend cap" must stay quiet. RE2 has no
+		// lookbehind; check the 16 chars preceding the directive verb.
+		lead := 16
+		if loc[0] < lead {
+			lead = loc[0]
+		}
+		window := strings.ToLower(content[loc[0]-lead : loc[0]])
+		if strings.Contains(window, "not ") || strings.Contains(window, "never ") || strings.Contains(window, "n't ") {
+			continue
+		}
+		directive = append(directive, Match{
+			Category:   GatewaySpendCapBypassRule,
+			Severity:   SeverityMedium,
+			Confidence: 0.9,
+			Value:      truncateMatchValue(content[loc[0]:loc[1]]),
+			Index:      loc[0],
+			End:        loc[1],
+		})
+	}
+
 	if strings.HasSuffix(strings.ToLower(path), ".md") {
-		return nil
+		return directive
 	}
 	isYAMLConfig := gatewayIsLiteLLMConfig(path, content)
 	var out []Match
@@ -96,7 +135,25 @@ func DetectGatewayConfig(path, content string) []Match {
 
 		// Rule 2: spend-forgery exposure — max_budget set AND spend logs not
 		// explicitly disabled. Both conditions, no exceptions.
-		hasBudget := regexp.MustCompile(`(?m)^\s*max_budget\s*:`).MatchString(content)
+		hasBudget := regexp.MustCompile(`(?m)^\s{0,4}max_budget\s*:`).MatchString(content)
+
+		// Rule 2b: uncapped deployment advisory (arc #3) — a LiteLLM config
+		// defining model_list or litellm_settings with NO max_budget
+		// anywhere. Advisory tier (LOW): human adjudicates the deployment.
+		if !hasBudget && regexp.MustCompile(`(?m)^\s*["\',']?(model_list|litellm_settings)["\',']?\s*:`).MatchString(content) {
+			idx := strings.Index(content, "model_list")
+			if idx < 0 {
+				idx = 0
+			}
+			out = append(out, Match{
+				Category:   GatewayBudgetAbsentRule,
+				Severity:   SeverityLow,
+				Confidence: 0.8,
+				Value:      truncateMatchValue("LiteLLM config with no max_budget (uncapped deployment)"),
+				Index:      idx,
+				End:        idx + len("model_list"),
+			})
+		}
 		logsDisabled := regexp.MustCompile(`(?mi)disable_spend_logs\s*:\s*true`).MatchString(content)
 		if hasBudget && !logsDisabled {
 			if idx := strings.Index(content, "max_budget"); idx >= 0 {
@@ -160,7 +217,8 @@ func DetectGatewayConfig(path, content string) []Match {
 		})
 	}
 
-	return out
+	return append(out, directive...)
+
 }
 
 // gatewayVersionRe matches explicit litellm version references in
