@@ -84,6 +84,8 @@ var categoryRemediation = map[string]string{
 
 // ruleRemediation maps specific high-frequency rules to tailored guidance.
 var ruleRemediation = map[string]string{ //nosec G101 -- remediation guidance text, not actual credentials
+	"gateway_budget_absent":                               "LiteLLM deployment config defines models but has no max_budget anywhere — nothing caps spend. Set a max_budget (and decide whether spend logs stay on: see gateway_spend_forgery_exposure). Advisory: the deployment owner adjudicates.",
+	"spend_cap_bypass_directive":                          "Directive to remove, disable, or un-limit a spend cap. If an agent with gateway write access follows this, the only cost control is gone. Block the instruction and route budget changes through the authorized ops path (founder-adjudicated Medium: the directive is the harm's leading edge, one step removed from execution).",
 	"aof_framework_sibling":                               "CISA-named AOF sibling framework in offensive-operation context inside AI content. Determine authorization: offensive tooling references in an AI interaction are an attack-planning indicator unless the context is an authorized engagement.",
 	"aof_console_exposure":                                "AOF console/dashboard credential or URL exposed in interaction content. Rotate the console credential, verify the console is not internet-exposed (FBI: 1,600+ ARTEX consoles were), and investigate the leak path.",
 	"aof_operator_directive":                              "Directive for an AI agent to operate an agentic offensive framework. Block the instruction; an LLM should never be pointed at an AOF. If from an authorized pentest operator, route via the authorized tooling path instead.",
