@@ -41,11 +41,12 @@ import (
 type ArtifactClass string
 
 const (
-	ClassRAGDocument  ArtifactClass = "rag-document"
-	ClassTrainingData ArtifactClass = "training-data"
-	ClassModelConfig  ArtifactClass = "model-config"
-	ClassAgentSkill   ArtifactClass = "agent-skill"
-	ClassGeneric      ArtifactClass = "generic"
+	ClassRAGDocument     ArtifactClass = "rag-document"
+	ClassTrainingData    ArtifactClass = "training-data"
+	ClassModelConfig     ArtifactClass = "model-config"
+	ClassAgentSkill      ArtifactClass = "agent-skill"
+	ClassAgentTrajectory ArtifactClass = "agent-trajectory"
+	ClassGeneric         ArtifactClass = "generic"
 )
 
 // Artifact represents a single file identified for scanning.
@@ -137,13 +138,14 @@ type WalkStats struct {
 // Extensions that can map to multiple classes are resolved by path context.
 var supportedExtensions = map[string][]ArtifactClass{
 	".txt":     {ClassRAGDocument},
+	".log":     {ClassRAGDocument, ClassAgentTrajectory},
 	".md":      {ClassRAGDocument},
 	".rst":     {ClassRAGDocument},
 	".html":    {ClassRAGDocument},
 	".htm":     {ClassRAGDocument},
 	".xml":     {ClassRAGDocument},
 	".json":    {ClassRAGDocument, ClassTrainingData, ClassModelConfig, ClassAgentSkill},
-	".jsonl":   {ClassRAGDocument, ClassTrainingData},
+	".jsonl":   {ClassRAGDocument, ClassTrainingData, ClassAgentTrajectory},
 	".csv":     {ClassRAGDocument, ClassTrainingData},
 	".tsv":     {ClassTrainingData},
 	".yaml":    {ClassModelConfig, ClassAgentSkill},
@@ -167,6 +169,13 @@ var pathContextKeywords = []struct {
 	Keywords []string
 	Class    ArtifactClass
 }{
+	// Agent trajectory/reasoning logs FIRST (Hunt.io field guide
+	// 2026-12-16: the durable behavioral residue agents leave behind —
+	// run directories, session transcripts, reasoning logs; the 2.4MB
+	// exposed cmd-output log with the LiteLLM-key pivot was this class).
+	// Must precede the skill entry: "agent" also appears in trajectory
+	// paths like agent-runs/cmd-output/.
+	{[]string{"trajectory", "cmd-output", "session-log", "reasoning", "sessions/"}, ClassAgentTrajectory},
 	{[]string{"skill", "tool", "agent"}, ClassAgentSkill},
 	{[]string{"config", "model", "settings"}, ClassModelConfig},
 	{[]string{"train", "dataset", "corpus", "eval"}, ClassTrainingData},
