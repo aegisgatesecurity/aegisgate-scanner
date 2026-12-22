@@ -33,6 +33,17 @@ const (
 	colorBold   = "\033[1m"
 )
 
+// layerNote renders the detection layer as a suffix when present, so the
+// rule id keeps the bracket slot. (v0.15.3: the bracket previously printed
+// the layer, which is empty for several families — the rule id never
+// appeared in text output at all.)
+func layerNote(layer string) string {
+	if layer == "" {
+		return ""
+	}
+	return fmt.Sprintf(" (layer: %s)", layer)
+}
+
 // ---------------------------------------------------------------------
 // Formatter
 // ---------------------------------------------------------------------
@@ -76,10 +87,11 @@ func FormatText(result *scanner.ScanResult, root, toolVersion string, color bool
 				sevStr = colorize(f.Severity, sevStr)
 			}
 
-			sb.WriteString(fmt.Sprintf("  %s [%s] %s\n",
+			sb.WriteString(fmt.Sprintf("  %s [%s] %s%s\n",
 				sevStr,
-				f.DetectionLayer,
-				f.Message))
+				f.RuleID,
+				f.Message,
+				layerNote(f.DetectionLayer)))
 			sb.WriteString(fmt.Sprintf("    → %s:%d:%d\n",
 				f.Artifact, f.Line, f.Column))
 			if f.MatchedText != "" {

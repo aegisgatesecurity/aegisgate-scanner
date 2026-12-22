@@ -161,6 +161,11 @@ var supportedExtensions = map[string][]ArtifactClass{
 	".tbz2":    {ClassGeneric},
 	".ipynb":   {ClassTrainingData, ClassAgentSkill},
 	".env":     {ClassModelConfig},
+	// Cursor rules (Bloom drill 05/05L, Dec 22 2026): always-on agent
+	// instruction files that can direct mechanical script execution. The
+	// trap family path-gates the actual detection to .cursor/ trees; the
+	// extension must merely reach the scanner.
+	".mdc": {ClassAgentSkill},
 }
 
 // pathContextKeywords maps path substrings to artifact classes for
@@ -359,6 +364,32 @@ func readContent(path string, maxBytes int64) (string, int, error) {
 //   - Exact path matches (e.g., ".git")
 //   - Glob patterns (e.g., "*.log", "vendor/*")
 //   - Directory names (e.g., "node_modules" matches any path containing it)
+//
+// defaultAllowPaths are specific files that are scanned even though their
+// parent directory is in defaultIgnorePaths. (Bloom drill 06/06L, Dec 22
+// 2026: .vscode is ignored wholesale as IDE noise, but tasks.json with a
+// folderOpen task is a mechanical auto-execution surface — the trap
+// family's trap_task_autorun needs the file to reach the scanner.)
+var defaultAllowPaths = map[string]bool{
+	".vscode/tasks.json": true,
+}
+
+// dirContainsAllowed reports whether an ignored directory's subtree holds
+// an allow-listed file, meaning the walker must traverse into it.
+func dirContainsAllowed(rel string, isDir bool) bool {
+	if !isDir {
+		return false
+	}
+	for k := range defaultAllowPaths {
+		if strings.HasPrefix(k, strings.TrimSuffix(rel, "/")+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+// shouldIgnore reports whether a path matches any ignore pattern. Callers
+// must check defaultAllowPaths first.
 func shouldIgnore(path string, patterns []string) bool {
 	if len(patterns) == 0 {
 		return false
@@ -552,8 +583,11 @@ func walkInternal(
 			}
 		}
 
-		// Skip ignored paths.
-		if shouldIgnore(rel, ignorePatterns) {
+		// Skip ignored paths — unless the entry is allow-listed (a
+		// security-critical file inside an otherwise-ignored directory).
+		// A directory whose subtree contains an allow-listed file is
+		// traversed (its other children still hit this check per-file).
+		if shouldIgnore(rel, ignorePatterns) && !defaultAllowPaths[rel] && !dirContainsAllowed(rel, d.IsDir()) {
 			if d.IsDir() {
 				return filepath.SkipDir
 			}
