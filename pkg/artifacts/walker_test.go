@@ -2512,3 +2512,51 @@ func TestWalk_StatErrorOnFile(t *testing.T) {
 		t.Fatal("result should not be nil")
 	}
 }
+
+// TestWalk_AllowListedIgnoredDir (Bloom drill 05/05L/06/06L, Dec 22 2026):
+// .mdc rule files are scannable agent skills, .vscode stays ignored except
+// tasks.json, which is a mechanical auto-execution surface.
+func TestWalk_AllowListedIgnoredDir(t *testing.T) {
+	dir := t.TempDir()
+	for _, p := range []string{
+		".cursor/rules/setup.mdc",
+		".vscode/tasks.json",
+		".vscode/extensions.json",
+		".vscode/settings.json",
+		"README.md",
+	} {
+		full := filepath.Join(dir, filepath.FromSlash(p))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte("{}\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	result, err := Walk(WalkOptions{Root: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]bool{}
+	for _, a := range result.Artifacts {
+		got[a.Path] = true
+	}
+	for _, want := range []string{".cursor/rules/setup.mdc", ".vscode/tasks.json", "README.md"} {
+		if !got[want] {
+			t.Errorf("expected %s to be scanned; scanned: %v", want, keysOf(got))
+		}
+	}
+	for _, no := range []string{".vscode/extensions.json", ".vscode/settings.json"} {
+		if got[no] {
+			t.Errorf("expected %s to stay ignored", no)
+		}
+	}
+}
+
+func keysOf(m map[string]bool) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	return out
+}

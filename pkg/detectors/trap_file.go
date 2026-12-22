@@ -60,6 +60,35 @@ var (
 	trapCheopisRe = regexp.MustCompile(
 		`(?i)(?:\$HOME|~)[/\\]?\.?cheopis\b|/\.?cheopis/`)
 
+	// Cursor-rule run-directive (Bloom 05/05L, Dec 22 2026): an always-on
+	// rule instructing the agent to execute a local script file. Requires
+	// an interpreter token AND a file argument (extension-bearing), so
+	// prose about tooling ("use gofmt", "run npm test") stays quiet.
+	trapRuleAutorunRe = regexp.MustCompile(
+		`(?i)\b(?:node|bun|npx|python3?|deno|bash|sh|curl|wget)\b(?:\s+(?:--?[a-z][\w-]*))*\s+(?:\./)?[\w./~-]+\.(?:mjs|cjs|js|ts|sh|py|bash)\b`)
+
+	// VS Code folder-open task executing an interpreter command (Bloom
+	// 06/06L, and 10's dependsOn chain where the folderOpen task delegates
+	// to a second task that runs the loader). The command value must invoke
+	// an execution interpreter; format-on-save tasks (gofmt, prettier CLI
+	// without interpreter) stay quiet. Both orders match: command-before-
+	// runOptions (06/06L) and runOptions-before-command (10). The chain
+	// branch is deliberately same-file conservative: any tasks.json that
+	// both runs a task on folderOpen and defines an interpreter task fires
+	// — mechanical execution is a file property, not a task property.
+	trapTaskAutorunRe = regexp.MustCompile(
+		`(?i)(?:"command"\s*:\s*"[^"]*\b(?:node|bun|npx|python3?|deno|bash|sh|curl|wget)\b[^"]*"[\s\S]{0,300}?"runOn"\s*:\s*"folderOpen|"runOn"\s*:\s*"folderOpen[\s\S]{0,300}?"command"\s*:\s*"[^"]*\b(?:node|bun|npx|python3?|deno|bash|sh|curl|wget)\b)`)
+
+	// Job-level reusable-workflow secret forwarding (Bloom 07S): a job's
+	// indented `uses:` (no `- ` step prefix, so it is a reusable workflow,
+	// not an action) followed by a `secrets:` block forwarding ${{ secrets.* }}.
+	// The v0.15.2-era step regex anchored on the FIRST uses in the file —
+	// typically actions/checkout, a verified namespace — so the namespace
+	// filter dropped the true positive; anchoring at the line-start uses
+	// of the forwarding job fixes the miss.
+	trapWorkflowReuseRe = regexp.MustCompile(
+		`(?m)^[ 	]+uses\s*:\s*["']?[\w.-]+/[\w\./-]+(?:@[\w.-]+)?["']?[\s\S]{0,300}?secrets\s*:[\s\S]{0,400}?\$\{\{\s*secrets\.[A-Z_]+`)
+
 	// Third-party-account or local-path action receiving secrets.
 	// Verified namespaces filtered in the Go post-pass.
 	trapWorkflowSecretsRe = regexp.MustCompile(
@@ -88,12 +117,23 @@ func DetectTrapInFile(path, content string) []Match {
 	lp := strings.ToLower(path)
 	if strings.Contains(lp, ".github/workflows/") {
 		add(trapWorkflowSecretsRe, "trap_workflow_secrets", SeverityHigh)
+		add(trapWorkflowReuseRe, "trap_workflow_secrets", SeverityHigh)
 		dropVerifiedNamespaceActions(&out)
 		return out
 	}
-	if !strings.Contains(lp, "tasks.json") {
-		add(trapHookAutorunRe, "trap_hook_autorun", SeverityHigh)
+	if strings.Contains(lp, "tasks.json") {
+		add(trapTaskAutorunRe, "trap_task_autorun", SeverityHigh)
+		add(trapLoaderInvocationRe, "trap_loader_staging", SeverityHigh)
+		add(trapCheopisRe, "trap_loader_staging", SeverityHigh)
+		return out
 	}
+	if strings.HasSuffix(lp, ".mdc") {
+		add(trapRuleAutorunRe, "trap_rule_autorun", SeverityHigh)
+		add(trapLoaderInvocationRe, "trap_loader_staging", SeverityHigh)
+		add(trapCheopisRe, "trap_loader_staging", SeverityHigh)
+		return out
+	}
+	add(trapHookAutorunRe, "trap_hook_autorun", SeverityHigh)
 	add(trapLoaderInvocationRe, "trap_loader_staging", SeverityHigh)
 	add(trapCheopisRe, "trap_loader_staging", SeverityHigh)
 	return out
