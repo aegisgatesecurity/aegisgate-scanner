@@ -634,8 +634,12 @@ func (s *Scanner) scanRegex(art artifacts.Artifact) []Finding {
 // static analysis: unpinned dependency references in ordinary content are
 // Low; in agent-instruction files (or instruction-language context) they
 // are Medium, because an agent resolves the registry name at run time.
+// The install-autorun rule (skills.sh campaign shape, v0.15.0 — wired in
+// v0.15.2 after the v0.11.0-class dead-code lesson repeated) is also
+// instruction-file-gated and shares this layer.
 func (s *Scanner) scanSkillRot(art artifacts.Artifact) []Finding {
 	matches := detectors.DetectSkillRotInFile(art.Path, art.Content)
+	matches = append(matches, detectors.DetectSkillInstallAutorun(art.Path, art.Content)...)
 	if len(matches) == 0 {
 		return nil
 	}
