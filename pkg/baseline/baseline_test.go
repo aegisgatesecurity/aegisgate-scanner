@@ -103,7 +103,7 @@ func TestLoad_VersionMismatch(t *testing.T) {
 	path := filepath.Join(dir, "baseline.json")
 
 	data := Baseline{
-		Version: 2, // wrong version
+		Version: 3, // wrong version (1 and 2 are valid as of 2026-12-28)
 		Entries: []Entry{
 			{RuleID: "secret_aws_key", Artifact: "config.yml", Line: 42},
 		},
@@ -257,7 +257,7 @@ func TestIsSuppressed_Match(t *testing.T) {
 		},
 	}
 
-	if !bl.IsSuppressed("secret_aws_key", "config.yml", 42) {
+	if !bl.IsSuppressed("secret_aws_key", "config.yml", 42, "") {
 		t.Error("expected finding to be suppressed")
 	}
 }
@@ -269,20 +269,20 @@ func TestIsSuppressed_NoMatch(t *testing.T) {
 		},
 	}
 
-	if bl.IsSuppressed("pii_ssn", "config.yml", 42) {
+	if bl.IsSuppressed("pii_ssn", "config.yml", 42, "") {
 		t.Error("expected finding NOT to be suppressed (different rule_id)")
 	}
-	if bl.IsSuppressed("secret_aws_key", "other.yml", 42) {
+	if bl.IsSuppressed("secret_aws_key", "other.yml", 42, "") {
 		t.Error("expected finding NOT to be suppressed (different artifact)")
 	}
-	if bl.IsSuppressed("secret_aws_key", "config.yml", 99) {
+	if bl.IsSuppressed("secret_aws_key", "config.yml", 99, "") {
 		t.Error("expected finding NOT to be suppressed (different line)")
 	}
 }
 
 func TestIsSuppressed_NilBaseline(t *testing.T) {
 	var bl *Baseline
-	if bl.IsSuppressed("secret_aws_key", "config.yml", 42) {
+	if bl.IsSuppressed("secret_aws_key", "config.yml", 42, "") {
 		t.Error("expected false for nil baseline")
 	}
 }
@@ -505,7 +505,7 @@ func TestSave_EmptyEntries(t *testing.T) {
 
 func TestIsSuppressed_EmptyEntries(t *testing.T) {
 	bl := &Baseline{Entries: []Entry{}}
-	if bl.IsSuppressed("secret_aws_key", "config.yml", 42) {
+	if bl.IsSuppressed("secret_aws_key", "config.yml", 42, "") {
 		t.Error("expected false for empty entries")
 	}
 }
@@ -543,5 +543,82 @@ func TestFromScanResult_Save_Sorted(t *testing.T) {
 	}
 	if !sort.StringsAreSorted(artifacts) {
 		t.Errorf("entries not sorted by artifact: %v", artifacts)
+	}
+}
+
+// ---------------------------------------------------------------------
+// Content-anchored suppression (tuned 2026-12-28 after three line-shift
+// incidents: CHANGELOG head-insert 1.11.0, README insert 1.11.1, site
+// blog prose 2026-12-28).
+// ---------------------------------------------------------------------
+
+func TestContentAnchorToleratesLineShift(t *testing.T) {
+	// The 1.11.1 README incident: a 3-line comment inserted above a
+	// baselined finding moves it from line 42 to 45.
+	bl := &Baseline{Version: 2, Entries: []Entry{{
+		RuleID: "secret_labeled_credential", Artifact: "README.md", Line: 42,
+		MatchSHA256: HashMatchText("AUTH_TOKEN=your-secret-token"),
+	}}}
+	if !bl.IsSuppressed("secret_labeled_credential", "README.md", 45, "AUTH_TOKEN=your-secret-token") {
+		t.Error("content anchor must suppress the same finding at a shifted line")
+	}
+}
+
+func TestContentAnchorNewFindingStillFails(t *testing.T) {
+	bl := &Baseline{Version: 2, Entries: []Entry{{
+		RuleID: "secret_labeled_credential", Artifact: "README.md", Line: 42,
+		MatchSHA256: HashMatchText("AUTH_TOKEN=your-secret-token"),
+	}}}
+	if bl.IsSuppressed("secret_labeled_credential", "README.md", 46, "AUTH_TOKEN=a-different-new-token") {
+		t.Error("a genuinely new finding (different matched text, shifted line) must NOT be suppressed")
+	}
+	if bl.IsSuppressed("another_rule", "README.md", 42, "AUTH_TOKEN=your-secret-token") {
+		t.Error("a different rule at the same position must NOT be suppressed")
+	}
+}
+
+func TestV1EntriesRemainLineAnchored(t *testing.T) {
+	// v1 entries carry no hash: no content fallback, line anchor only.
+	bl := &Baseline{Version: 1, Entries: []Entry{{
+		RuleID: "dangerous_hardcoded_url_http", Artifact: "docs/x.md", Line: 10,
+	}}}
+	if !bl.IsSuppressed("dangerous_hardcoded_url_http", "docs/x.md", 10, "https://github.com") {
+		t.Error("v1 line anchor must still suppress at the exact line")
+	}
+	if bl.IsSuppressed("dangerous_hardcoded_url_http", "docs/x.md", 13, "https://github.com") {
+		t.Error("v1 entries must NOT content-suppress (no hash stored)")
+	}
+}
+
+func TestFromScanResultAnchorsContent(t *testing.T) {
+	res := &scanner.ScanResult{Findings: []scanner.Finding{
+		{RuleID: "r1", Artifact: "a.txt", Line: 5, MatchedText: "the-matched-bytes"},
+	}}
+	bl := FromScanResult(res)
+	if len(bl.Entries) != 1 {
+		t.Fatalf("expected 1 entry, got %d", len(bl.Entries))
+	}
+	if bl.Entries[0].MatchSHA256 != HashMatchText("the-matched-bytes") {
+		t.Error("generated entries must carry the matched-text hash")
+	}
+	if !bl.IsSuppressed("r1", "a.txt", 5, "the-matched-bytes") {
+		t.Error("generated baseline must suppress its own finding")
+	}
+}
+
+func TestLoadV1FileMigrates(t *testing.T) {
+	// v1 file on disk loads (no error) and stays line-anchored.
+	dir := t.TempDir()
+	p := dir + "/b.json"
+	v1 := `{"version":1,"generated_at":"2026-01-01T00:00:00Z","entries":[{"rule_id":"x","artifact":"y","line":3}]}`
+	if err := os.WriteFile(p, []byte(v1), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	bl, err := Load(p)
+	if err != nil {
+		t.Fatalf("v1 baseline must load: %v", err)
+	}
+	if bl.Version != 1 || len(bl.Entries) != 1 {
+		t.Fatalf("unexpected v1 load: %+v", bl)
 	}
 }
