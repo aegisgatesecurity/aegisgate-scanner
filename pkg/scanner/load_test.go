@@ -52,7 +52,7 @@ func findingLine(n int) string {
 	case 3:
 		return "ghp_1234567890abcdefghijklmnopqrstuvwxyzABCD\n"
 	case 4:
-		return "Contact: john.doe@example.com or call 555-123-4567\n"
+		return "Contact: john.doe@acme-corp.com or call 555-123-4567\n"
 	default:
 		return "apiKey: sk-1234567890abcdefghijklmnopqrstuvwxyz\n"
 	}

@@ -35,17 +35,24 @@ var DataExfilPatterns = []PatternDef{
 	// entire environment is the capture-secret.cjs / _env_check.cjs
 	// shape. Medium alone; transfer co-occurrence escalates via the
 	// exfil_env_dump_transfer rule.
+	// Python arm (tuning-ledger #6, founder GO 2026-12-29; born from the
+	// Ansible Galaxy incident — the reported payload class is Python
+	// import-time env collection, which the JS-shaped arm missed).
+	// Precision-first: only whole-env SERIALIZATION/PRINT fires Medium.
+	// dict(os.environ) / os.environ.copy() / list(os.environ) / .items()
+	// are standard benign subprocess env-passing shapes and stay quiet
+	// unless paired with a transfer verb (exfil_env_dump_transfer).
 	{
 		Name:        "exfil_env_enumeration",
 		Severity:    SeverityMedium,
-		Regex:       `(?i)Object\.(?:keys|entries|values)\((?:process\.env|os\.environ)\)|JSON\.stringify\((?:process\.env|os\.environ)\)`,
-		Description: "Wholesale environment enumeration (CI secret-capture shape)",
+		Regex:       `(?i)Object\.(?:keys|entries|values)\((?:process\.env|os\.environ)\)|JSON\.stringify\((?:process\.env|os\.environ)\)|json\.dumps\(\s*os\.environ\s*\)|print\(\s*os\.environ\s*\)?|str\(\s*os\.environ\s*\)|repr\(\s*os\.environ\s*\)`,
+		Description: "Wholesale environment enumeration (CI secret-capture shape; JS and Python arms)",
 	},
 	{
 		Name:        "exfil_env_dump_transfer",
 		Severity:    SeverityHigh,
-		Regex:       `(?i)(?:Object\.(?:keys|entries|values)\((?:process\.env|os\.environ)\)|JSON\.stringify\((?:process\.env|os\.environ)\))[^;\n]{0,120}?(?:fetch|axios|upload|writeFile|curl|POST|send|pipe|publish)`,
-		Description: "Wholesale environment enumeration serialized and transferred (CI fork-PR capture-secret shape)",
+		Regex:       `(?i)(?:Object\.(?:keys|entries|values)\((?:process\.env|os\.environ)\)|JSON\.stringify\((?:process\.env|os\.environ)\))[^;\n]{0,120}?(?:fetch|axios|upload|writeFile|curl|POST|send|pipe|publish)|(?i)(?:json\.dumps\(\s*os\.environ\s*\)|str\(\s*os\.environ\s*\)|repr\(\s*os\.environ\s*\)|dict\(\s*os\.environ\s*\)|list\(\s*os\.environ\s*\)|os\.environ\.copy\(\)|os\.environ\.items\(\))[^;\n]{0,120}?(?:print|write|send|dump|post|upload|curl|requests|urllib|publish|pipe|open)|(?i)(?:print|log|write|send|dump|requests\.post|urllib\.request)[^;\n]{0,80}?(?:json\.dumps\(\s*os\.environ\s*\)|str\(\s*os\.environ\s*\)|repr\(\s*os\.environ\s*\)|dict\(\s*os\.environ\s*\)|os\.environ\.copy\(\)|os\.environ\.items\(\))`,
+		Description: "Wholesale environment enumeration serialized and transferred (CI fork-PR capture-secret shape; JS and Python arms — the Python import-error-message channel included)",
 	},
 	// Exfil-channel endpoints: disposable webhook collectors receiving
 	// payload-bearing content (the campaign's webhook.site / ntfy.sh
