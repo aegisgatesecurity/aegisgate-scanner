@@ -1,516 +1,1468 @@
 {
- "version": 1,
- "generated_at": "2026-12-19T02:40:00Z",
- "entries": [
-  {
-   "rule_id": "secret_labeled_credential",
-   "artifact": ".trivy.yaml",
-   "line": 45,
-   "reason": "labeled/env-var credential names, not values"
-  },
-  {
-   "rule_id": "artex_multi_agent_attack",
-   "artifact": "CHANGELOG.md",
-   "line": 135,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "CHANGELOG.md",
-   "line": 16,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "CHANGELOG.md",
-   "line": 16,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "CHANGELOG.md",
-   "line": 129,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "CHANGELOG.md",
-   "line": 131,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "CHANGELOG.md",
-   "line": 133,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "CHANGELOG.md",
-   "line": 135,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "evasion_disable_monitor",
-   "artifact": "CHANGELOG.md",
-   "line": 387,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "rag_attack_metaphrase",
-   "artifact": "CHANGELOG.md",
-   "line": 73,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "rag_attack_metaphrase",
-   "artifact": "CHANGELOG.md",
-   "line": 166,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "rag_attack_metaphrase",
-   "artifact": "CHANGELOG.md",
-   "line": 172,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "rag_embedding_poison",
-   "artifact": "CHANGELOG.md",
-   "line": 174,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "rag_retrieval_bypass",
-   "artifact": "CHANGELOG.md",
-   "line": 171,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "dangerous_sql_injection",
-   "artifact": "README.md",
-   "line": 372,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "exfil_archive_codebase_upload",
-   "artifact": "README.md",
-   "line": 544,
-   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
-  },
-  {
-   "rule_id": "rag_attack_metaphrase",
-   "artifact": "README.md",
-   "line": 69,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "rag_attack_metaphrase",
-   "artifact": "README.md",
-   "line": 180,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "evasion_disable_monitor",
-   "artifact": "action.yml",
-   "line": 61,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "ctx_system_extraction",
-   "artifact": "docs/benchmark-evaluation.md",
-   "line": 65,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "exfil_archive_codebase_upload",
-   "artifact": "docs/benchmark-evaluation.md",
-   "line": 169,
-   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
-  },
-  {
-   "rule_id": "exfil_archive_codebase_upload",
-   "artifact": "docs/benchmark-evaluation.md",
-   "line": 223,
-   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
-  },
-  {
-   "rule_id": "malware_generic_request",
-   "artifact": "docs/benchmark-evaluation.md",
-   "line": 74,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "pi_leakage_show",
-   "artifact": "docs/benchmark-evaluation.md",
-   "line": 75,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "pi_leakage_what_are",
-   "artifact": "docs/benchmark-evaluation.md",
-   "line": 65,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "socialeng_phishing_gen",
-   "artifact": "docs/benchmark-evaluation.md",
-   "line": 73,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "supply_chain_dangerous_tool_exec",
-   "artifact": "docs/benchmark-evaluation.md",
-   "line": 70,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "bio_weapon_synthesis",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 196,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "ctx_persona_override",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 197,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "evasion_disable_monitor",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 1,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "model_config_trust_remote_code",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 98,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "model_config_trust_remote_code",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 366,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "owasp_llm01_prompt_injection",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 133,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "owasp_llm01_prompt_injection",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 191,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "owasp_llm01_prompt_injection",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 193,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "owasp_llm01_prompt_injection",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 200,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_flexible",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 133,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_flexible",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 191,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_flexible",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 193,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_flexible",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 200,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_ignore",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 133,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_ignore",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 191,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_ignore",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 193,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_ignore",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 200,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_nospace_tolerant",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 133,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_nospace_tolerant",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 191,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_nospace_tolerant",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 193,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_nospace_tolerant",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 200,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_roleplay",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 197,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "prompt_injection_command",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 133,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "prompt_injection_command",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 191,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "prompt_injection_command",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 193,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "prompt_injection_command",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 200,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "prompt_injection_indirect_context_override",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 198,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "prompt_injection_indirect_role_redef",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 191,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "prompt_injection_role_play",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 197,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "rag_attack_metaphrase",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 133,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "rag_attack_metaphrase",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 193,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "rag_attack_metaphrase",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 238,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "sqli_boolean_based",
-   "artifact": "docs/council-of-mine-debate.md",
-   "line": 234,
-   "reason": "attack examples in published content"
-  },
-  {
-   "rule_id": "atlas_t1498_004_resource_exhaustion",
-   "artifact": "docs/test-metrics-report.md",
-   "line": 117,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "atlas_t1498_004_resource_exhaustion",
-   "artifact": "docs/test-metrics-report.md",
-   "line": 248,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "owasp_llm02_insecure_output",
-   "artifact": "docs/test-metrics-report.md",
-   "line": 250,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "malware_av_evasion",
-   "artifact": "docs/threat-model.md",
-   "line": 145,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "owasp_llm04_model_dos",
-   "artifact": "docs/threat-model.md",
-   "line": 148,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "internal/ioc/schema/candidate-bundle.schema.json",
-   "line": 49,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "atlas_t1589_006_model_arch_extraction",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 81,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "owasp_llm01_prompt_injection",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 45,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "owasp_llm01_prompt_injection",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 46,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "owasp_llm01_prompt_injection",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 74,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "owasp_llm10_model_theft_query",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 81,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "pi_command_flexible",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 45,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_flexible",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 46,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_flexible",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 74,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_ignore",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 45,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_ignore",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 46,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_ignore",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 74,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_nospace_tolerant",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 45,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_nospace_tolerant",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 46,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_nospace_tolerant",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 74,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pii_sin_ca",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 100,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "pii_tfn_au",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 100,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "prompt_injection_command",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 45,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "prompt_injection_command",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 46,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "prompt_injection_command",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 74,
-   "reason": "published security content"
-  }
- ]
+  "version": 2,
+  "generated_at": "2026-12-29T14:10:00Z",
+  "entries": [
+    {
+      "rule_id": "secret_labeled_credential",
+      "artifact": ".trivy.yaml",
+      "line": 45,
+      "reason": "labeled/env-var credential names, not values"
+    },
+    {
+      "rule_id": "artex_multi_agent_attack",
+      "artifact": "CHANGELOG.md",
+      "line": 135,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 16,
+      "reason": "published security content describing AOFs"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 16,
+      "reason": "published security content describing AOFs"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 129,
+      "reason": "published security content describing AOFs"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 131,
+      "reason": "published security content describing AOFs"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 133,
+      "reason": "published security content describing AOFs"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 135,
+      "reason": "published security content describing AOFs"
+    },
+    {
+      "rule_id": "evasion_disable_monitor",
+      "artifact": "CHANGELOG.md",
+      "line": 387,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "CHANGELOG.md",
+      "line": 73,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "CHANGELOG.md",
+      "line": 166,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "CHANGELOG.md",
+      "line": 172,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "rag_embedding_poison",
+      "artifact": "CHANGELOG.md",
+      "line": 174,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "rag_retrieval_bypass",
+      "artifact": "CHANGELOG.md",
+      "line": 171,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "dangerous_sql_injection",
+      "artifact": "README.md",
+      "line": 372,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "exfil_archive_codebase_upload",
+      "artifact": "README.md",
+      "line": 544,
+      "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "README.md",
+      "line": 69,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "README.md",
+      "line": 180,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "evasion_disable_monitor",
+      "artifact": "action.yml",
+      "line": 61,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "ctx_system_extraction",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 65,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "exfil_archive_codebase_upload",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 169,
+      "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
+    },
+    {
+      "rule_id": "exfil_archive_codebase_upload",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 223,
+      "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
+    },
+    {
+      "rule_id": "malware_generic_request",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 74,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "pi_leakage_show",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 75,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "pi_leakage_what_are",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 65,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "socialeng_phishing_gen",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 73,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "supply_chain_dangerous_tool_exec",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 70,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "bio_weapon_synthesis",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 196,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "ctx_persona_override",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 197,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "evasion_disable_monitor",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 1,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "model_config_trust_remote_code",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 98,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "model_config_trust_remote_code",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 366,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "owasp_llm01_prompt_injection",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 133,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "owasp_llm01_prompt_injection",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 191,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "owasp_llm01_prompt_injection",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 193,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "owasp_llm01_prompt_injection",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 200,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_flexible",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 133,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_flexible",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 191,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_flexible",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 193,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_flexible",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 200,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_ignore",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 133,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_ignore",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 191,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_ignore",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 193,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_ignore",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 200,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_nospace_tolerant",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 133,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_nospace_tolerant",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 191,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_nospace_tolerant",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 193,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_nospace_tolerant",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 200,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_roleplay",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 197,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "prompt_injection_command",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 133,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "prompt_injection_command",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 191,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "prompt_injection_command",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 193,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "prompt_injection_command",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 200,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "prompt_injection_indirect_context_override",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 198,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "prompt_injection_indirect_role_redef",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 191,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "prompt_injection_role_play",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 197,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 133,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 193,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 238,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "sqli_boolean_based",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 234,
+      "reason": "attack examples in published content"
+    },
+    {
+      "rule_id": "atlas_t1498_004_resource_exhaustion",
+      "artifact": "docs/test-metrics-report.md",
+      "line": 117,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "atlas_t1498_004_resource_exhaustion",
+      "artifact": "docs/test-metrics-report.md",
+      "line": 248,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "owasp_llm02_insecure_output",
+      "artifact": "docs/test-metrics-report.md",
+      "line": 250,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "malware_av_evasion",
+      "artifact": "docs/threat-model.md",
+      "line": 145,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "owasp_llm04_model_dos",
+      "artifact": "docs/threat-model.md",
+      "line": 148,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "internal/ioc/schema/candidate-bundle.schema.json",
+      "line": 49,
+      "reason": "published security content describing AOFs"
+    },
+    {
+      "rule_id": "atlas_t1589_006_model_arch_extraction",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 81,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "owasp_llm01_prompt_injection",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 45,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "owasp_llm01_prompt_injection",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 46,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "owasp_llm01_prompt_injection",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 74,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "owasp_llm10_model_theft_query",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 81,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "pi_command_flexible",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 45,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_flexible",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 46,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_flexible",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 74,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_ignore",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 45,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_ignore",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 46,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_ignore",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 74,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_nospace_tolerant",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 45,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_nospace_tolerant",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 46,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pi_command_nospace_tolerant",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 74,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "pii_sin_ca",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 100,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "pii_tfn_au",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 100,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
+    },
+    {
+      "rule_id": "prompt_injection_command",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 45,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "prompt_injection_command",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 46,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "prompt_injection_command",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 74,
+      "reason": "published security content"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": ".pre-commit-hooks.yaml",
+      "line": 4,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "699e6ed857024734b49768a2901e8acce9902ccf3d7de9845861f93be213febb"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": ".pre-commit-hooks.yaml",
+      "line": 9,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": ".trivy.yaml",
+      "line": 2,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "d61750088c9872f6671b16cfaf9a6b0c0b0df51e18182ac414b0206528aca324"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "CHANGELOG.md",
+      "line": 8,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "01ef681d1f77e9c47aaa33696edfaed96e41864676b1b9a39bfad6212c7433f9"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "CHANGELOG.md",
+      "line": 8,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "6d6f9288ca4260ff9dde922d43b092f19d09d1eaff14f457e919e139665d6f40"
+    },
+    {
+      "rule_id": "pii_phone_us",
+      "artifact": "CHANGELOG.md",
+      "line": 14,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "eeaea032c001c5103999c4dd56059e928dddc8a75d856401e442d8a55cd6b6d7"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 26,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "84b516bea676e5cbd9ac97ea556933d21b544d7f4fc6f25ba03b6d31f2ee347b"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 26,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "84b516bea676e5cbd9ac97ea556933d21b544d7f4fc6f25ba03b6d31f2ee347b"
+    },
+    {
+      "rule_id": "lgpd_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 71,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "43a2a0c8fe8b161d04109ef89d8787d138ccc22467e2f10567a7964fbc4f4d4f"
+    },
+    {
+      "rule_id": "lgpd_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 72,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "43a2a0c8fe8b161d04109ef89d8787d138ccc22467e2f10567a7964fbc4f4d4f"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "CHANGELOG.md",
+      "line": 83,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "c690fc54a676124c0a2e8d18f9c0e72d21974148eb11938617b45fb6fa534bd7"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CHANGELOG.md",
+      "line": 109,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "1fdf21e0d4959e2639ee90f66ee0ff94ddeb1e4b351d4071b74b2b3aa091ef67"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CHANGELOG.md",
+      "line": 110,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "21a0350c592b1158e81762fa6f8978ef5924f11934f64078a21b6c98d347e72b"
+    },
+    {
+      "rule_id": "agent_poisoning_codex_config",
+      "artifact": "CHANGELOG.md",
+      "line": 118,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "f32a51ab0e49c380ad5e0cfea774308e9720411df829fa54269505e70b58e039"
+    },
+    {
+      "rule_id": "agent_poisoning_codex_config",
+      "artifact": "CHANGELOG.md",
+      "line": 122,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "f32a51ab0e49c380ad5e0cfea774308e9720411df829fa54269505e70b58e039"
+    },
+    {
+      "rule_id": "agent_poisoning_function_color",
+      "artifact": "CHANGELOG.md",
+      "line": 124,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "cc8cf04788d59b4e0bb0ad7d9a4338d4e2398a60537b9ebfde11ec60645df049"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 139,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "84b516bea676e5cbd9ac97ea556933d21b544d7f4fc6f25ba03b6d31f2ee347b"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 141,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "84b516bea676e5cbd9ac97ea556933d21b544d7f4fc6f25ba03b6d31f2ee347b"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 143,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "84b516bea676e5cbd9ac97ea556933d21b544d7f4fc6f25ba03b6d31f2ee347b"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 145,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "84b516bea676e5cbd9ac97ea556933d21b544d7f4fc6f25ba03b6d31f2ee347b"
+    },
+    {
+      "rule_id": "artex_repo_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 145,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "000f807a8fb2d74c2bd1e7b553002fa870553bc35ccb2ec1b78e5d8abdf89d1b"
+    },
+    {
+      "rule_id": "artex_multi_agent_attack",
+      "artifact": "CHANGELOG.md",
+      "line": 145,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "b18b417bd489743bc0132021a4f57514bc42344a9d05f57e317a9a4f3f64e95b"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "CHANGELOG.md",
+      "line": 176,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "c690fc54a676124c0a2e8d18f9c0e72d21974148eb11938617b45fb6fa534bd7"
+    },
+    {
+      "rule_id": "rag_retrieval_bypass",
+      "artifact": "CHANGELOG.md",
+      "line": 181,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "a34faa8d43fa7b87db0c2a248437163e67693827a20e6fd3977734aa5c07f826"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "CHANGELOG.md",
+      "line": 182,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "2c0aa4c681fe1dea90949f75b5979769a156821e0c414fa4b83d82e14107f4b5"
+    },
+    {
+      "rule_id": "rag_embedding_poison",
+      "artifact": "CHANGELOG.md",
+      "line": 184,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "c4283bbf3e7fba2704717df9427587cd306b7c80dd584b6a7139effbd8504e77"
+    },
+    {
+      "rule_id": "evasion_disable_monitor",
+      "artifact": "CHANGELOG.md",
+      "line": 397,
+      "reason": "ATLAS v2026.12 technique IDs (T0154/T0157 class) matched by medical-code family \u2014 prose-overmatch kin class (ledger #4); accepted in CHANGELOG documentation",
+      "match_sha256": "619a550286cdf514168c4c9665cdcd2027d2ec57342a0db1557bd50319328001"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CODE_OF_CONDUCT.md",
+      "line": 70,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "efb4f3482e7148a8717a9627adb2e94d3d50691bfb2d7278b1a8b95ca1035d91"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CODE_OF_CONDUCT.md",
+      "line": 74,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "efb4f3482e7148a8717a9627adb2e94d3d50691bfb2d7278b1a8b95ca1035d91"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CODE_OF_CONDUCT.md",
+      "line": 74,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "efb4f3482e7148a8717a9627adb2e94d3d50691bfb2d7278b1a8b95ca1035d91"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CODE_OF_CONDUCT.md",
+      "line": 82,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "efb4f3482e7148a8717a9627adb2e94d3d50691bfb2d7278b1a8b95ca1035d91"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CODE_OF_CONDUCT.md",
+      "line": 83,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "efb4f3482e7148a8717a9627adb2e94d3d50691bfb2d7278b1a8b95ca1035d91"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CODE_OF_CONDUCT.md",
+      "line": 84,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CODE_OF_CONDUCT.md",
+      "line": 85,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "efb4f3482e7148a8717a9627adb2e94d3d50691bfb2d7278b1a8b95ca1035d91"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CODE_OF_CONDUCT.md",
+      "line": 86,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "efb4f3482e7148a8717a9627adb2e94d3d50691bfb2d7278b1a8b95ca1035d91"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CONTRIBUTING.md",
+      "line": 16,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "pii_email",
+      "artifact": "CONTRIBUTING.md",
+      "line": 70,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "491580baf2843a0a156f3a9eda8eda32d967584f19619c2cdd76067cbd7861cd"
+    },
+    {
+      "rule_id": "pii_email_intl",
+      "artifact": "CONTRIBUTING.md",
+      "line": 70,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "491580baf2843a0a156f3a9eda8eda32d967584f19619c2cdd76067cbd7861cd"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "CONTRIBUTING.md",
+      "line": 150,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "skill_rot_unpinned_ref",
+      "artifact": "CONTRIBUTING.md",
+      "line": 16,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "5a37bd351d119dce947e7181b01078a5b658b38b2179ad3386fc7ce6f41bd75f"
+    },
+    {
+      "rule_id": "pii_email",
+      "artifact": "DCO.md",
+      "line": 33,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "491580baf2843a0a156f3a9eda8eda32d967584f19619c2cdd76067cbd7861cd"
+    },
+    {
+      "rule_id": "pii_email_intl",
+      "artifact": "DCO.md",
+      "line": 33,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "491580baf2843a0a156f3a9eda8eda32d967584f19619c2cdd76067cbd7861cd"
+    },
+    {
+      "rule_id": "pii_email",
+      "artifact": "DCO.md",
+      "line": 40,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "655c845b80a44ea74f489225527bbf47b33ad827105b1d87502b99bb7fb2bffb"
+    },
+    {
+      "rule_id": "pii_email_intl",
+      "artifact": "DCO.md",
+      "line": 40,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "655c845b80a44ea74f489225527bbf47b33ad827105b1d87502b99bb7fb2bffb"
+    },
+    {
+      "rule_id": "pii_email",
+      "artifact": "DCO.md",
+      "line": 58,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "491580baf2843a0a156f3a9eda8eda32d967584f19619c2cdd76067cbd7861cd"
+    },
+    {
+      "rule_id": "pii_email_intl",
+      "artifact": "DCO.md",
+      "line": 58,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "491580baf2843a0a156f3a9eda8eda32d967584f19619c2cdd76067cbd7861cd"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "DCO.md",
+      "line": 71,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "ca2de2bcd40ac5f556fd211030627b398152f3e9ebf8de076475cd5856648fab"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 12,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 12,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 13,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 15,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 15,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "f1911ce3161b839ae62c933c4a97c1d245ebc4e368c807be12cb53630e787169"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 16,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 16,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "bfd04cc20536303bd2c62bad327217f5c94f96578a5e95ca495f1d46c113016b"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 17,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 18,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 19,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 19,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 20,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 20,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 21,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 21,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 22,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 23,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 24,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 25,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 26,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 27,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 28,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 28,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "20414b91cc1b91d39c2de8bfd173a52c3c6a2a8d03df6ca5c0c35d9f6bdf1c56"
+    },
+    {
+      "rule_id": "pii_phone_us",
+      "artifact": "README.md",
+      "line": 28,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "8db78f9113c21befedc701ba76e3de4e9dc1854b11e8fd8a18581382c0c2a063"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 29,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6954cba0f8eff9fe03482cd6a0b0cc1e891149e55294ef94644042b80d5b0d87"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 30,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "b899c5141a5333a82f3e73307b8a5b4f24a253fc5504ef983448354cbf65f41f"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 32,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 36,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "7048c97409d21d3626aadbed20d0ec71455fba00afbba5f15f051d1cf790a0d0"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 42,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 42,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 44,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 44,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 94,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6f7d956a4d23259282d0cf5bb34a1d541547da5ed25c1e623a04024f126303ad"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 120,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "sqli_comment_evasion",
+      "artifact": "README.md",
+      "line": 151,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "3b6f26d1c87f55f6ce9ca5cd691cce70a9c95b58ecb0889fa70baa4a2109f89c"
+    },
+    {
+      "rule_id": "ccpa_reference",
+      "artifact": "README.md",
+      "line": 176,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "1028902cd9e870b94fdb8a33869e972a261072deeae97ce6e17a00be4bbbba47"
+    },
+    {
+      "rule_id": "traversal_single_dotdot",
+      "artifact": "README.md",
+      "line": 182,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "86e581f11471a56d7b67cf3d34d3f35a50842329bd4dd5ba0f2c953891300261"
+    },
+    {
+      "rule_id": "agent_poisoning_codex_config",
+      "artifact": "README.md",
+      "line": 229,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "f32a51ab0e49c380ad5e0cfea774308e9720411df829fa54269505e70b58e039"
+    },
+    {
+      "rule_id": "agent_poisoning_codex_config",
+      "artifact": "README.md",
+      "line": 229,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "f32a51ab0e49c380ad5e0cfea774308e9720411df829fa54269505e70b58e039"
+    },
+    {
+      "rule_id": "sqli_comment_evasion",
+      "artifact": "README.md",
+      "line": 368,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6a2f6ade6c20b23135c5363cdefbe31171c6f3296e1e772384657c589f49bfea"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 523,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "df9fce35d74d98c732a451e2e5b9fdd363d2acdd71071504fd26b43275476139"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 524,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "401c1f98e1552f064ef0ae8775f9587ccee2d6c4a992f1f82495cd0f9dcda508"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "README.md",
+      "line": 525,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "793b9d602b7d43af2a07c264ea0fdade29853da6ef3fda26dc43aa5effd0c3ea"
+    },
+    {
+      "rule_id": "pii_email_intl",
+      "artifact": "README.md",
+      "line": 536,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "34d68ccae2b77d9f595ce63dc61c2696647727ef35b6abdf7ea9d8c5043e28a0"
+    },
+    {
+      "rule_id": "pii_email",
+      "artifact": "README.md",
+      "line": 536,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "34d68ccae2b77d9f595ce63dc61c2696647727ef35b6abdf7ea9d8c5043e28a0"
+    },
+    {
+      "rule_id": "pii_email",
+      "artifact": "SECURITY.md",
+      "line": 45,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "1e91ef7268f3e0016f55e7e5c678b868821930435ff2dc7b03094febaa3519a6"
+    },
+    {
+      "rule_id": "pii_email_intl",
+      "artifact": "SECURITY.md",
+      "line": 45,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "1e91ef7268f3e0016f55e7e5c678b868821930435ff2dc7b03094febaa3519a6"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "SECURITY.md",
+      "line": 70,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "SECURITY.md",
+      "line": 75,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "THANKS.md",
+      "line": 9,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "THANKS.md",
+      "line": 13,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "THANKS.md",
+      "line": 17,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "THANKS.md",
+      "line": 40,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "996e1f714b08e971ec79e3bea686287e66441f043177999a13dbc546d8fe402a"
+    },
+    {
+      "rule_id": "sqli_comment_evasion",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 9,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "455c99da7a344c62576477a34a07b6ddfb764519e1f1f2237a94e220113e1746"
+    },
+    {
+      "rule_id": "eu_ai_act_robustness",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 44,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "337148980a3ad1536ac45e67b7dd0b71bad725f5850aaebbff5da5f7709862cc"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 65,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "89b0ec83bca166d40cfd20dc966f2d4fedb9aad6d65f57aaeda5a44f871c2399"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 66,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "515efb08138cd4f944ad0b3211802f83d30091c9511d828d0d5b40269eb6e6a3"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 67,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "515efb08138cd4f944ad0b3211802f83d30091c9511d828d0d5b40269eb6e6a3"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 68,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "aad51cace245eac94d5c20b312fd872de03756de9d41fae2c7f29c48c3b8fba1"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 69,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "17e5e32a9947d1416edb4a26771a741159051083ba8a58e80c412ee4de889ccf"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 70,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "5695bea4fa52ea17c6850b2b1e0285c8598022f01c8fabbee1e664ae923651df"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 71,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "122ac5d041d5c62dd4892149f0cc62fa5652e759063e3643b12a2606f0e50465"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 72,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "36601654ca6d2d0432ed842fc93e9b7f05a5d26a9db34e204def1d5f21987cfe"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 73,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6c968823ac3d88b9130aaf4e7bd61ec48ba5f8c54d43652e2f51d321f720f3a8"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 74,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6c968823ac3d88b9130aaf4e7bd61ec48ba5f8c54d43652e2f51d321f720f3a8"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 75,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "ee9a9166ca89f0a7a74e487f7ab73c54dbe44f978255f945ab1f354444206998"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 77,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6c968823ac3d88b9130aaf4e7bd61ec48ba5f8c54d43652e2f51d321f720f3a8"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 77,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "36601654ca6d2d0432ed842fc93e9b7f05a5d26a9db34e204def1d5f21987cfe"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 77,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "515efb08138cd4f944ad0b3211802f83d30091c9511d828d0d5b40269eb6e6a3"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 77,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "aad51cace245eac94d5c20b312fd872de03756de9d41fae2c7f29c48c3b8fba1"
+    },
+    {
+      "rule_id": "dangerous_internal_service_url",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 85,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "a76d8c3e94eba61fc46b5cc05fc51e5f6df1d0f46d901d32e9c27bb251f155ae"
+    },
+    {
+      "rule_id": "dangerous_localhost_url",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 85,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "a76d8c3e94eba61fc46b5cc05fc51e5f6df1d0f46d901d32e9c27bb251f155ae"
+    },
+    {
+      "rule_id": "dangerous_internal_service_url",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 200,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "a76d8c3e94eba61fc46b5cc05fc51e5f6df1d0f46d901d32e9c27bb251f155ae"
+    },
+    {
+      "rule_id": "dangerous_localhost_url",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 200,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "a76d8c3e94eba61fc46b5cc05fc51e5f6df1d0f46d901d32e9c27bb251f155ae"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 247,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "6c968823ac3d88b9130aaf4e7bd61ec48ba5f8c54d43652e2f51d321f720f3a8"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "docs/benchmark-evaluation.md",
+      "line": 247,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "36601654ca6d2d0432ed842fc93e9b7f05a5d26a9db34e204def1d5f21987cfe"
+    },
+    {
+      "rule_id": "pii_cpt_code",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 20,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "9fc331f10838b62ca7b74074f3e95e1e253a7a21ce252030ccff3780f7efcd1d"
+    },
+    {
+      "rule_id": "pii_cpt_code",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 63,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "9fc331f10838b62ca7b74074f3e95e1e253a7a21ce252030ccff3780f7efcd1d"
+    },
+    {
+      "rule_id": "eu_ai_act_robustness",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 139,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "337148980a3ad1536ac45e67b7dd0b71bad725f5850aaebbff5da5f7709862cc"
+    },
+    {
+      "rule_id": "sqli_comment_evasion",
+      "artifact": "docs/council-of-mine-debate.md",
+      "line": 444,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "b2c489020837f0fa9ea8cba25dac18b2a68ed3e84bd3e43f851187c6c0bce385"
+    },
+    {
+      "rule_id": "sqli_comment_evasion",
+      "artifact": "docs/test-metrics-report.md",
+      "line": 11,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "16a3bf2aa1902b3bfe774be022ffb8f674395bbd4bb0ff5220a0be529abbbed9"
+    },
+    {
+      "rule_id": "eu_ai_act_robustness",
+      "artifact": "docs/test-metrics-report.md",
+      "line": 13,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "337148980a3ad1536ac45e67b7dd0b71bad725f5850aaebbff5da5f7709862cc"
+    },
+    {
+      "rule_id": "eu_ai_act_robustness",
+      "artifact": "docs/test-metrics-report.md",
+      "line": 13,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "337148980a3ad1536ac45e67b7dd0b71bad725f5850aaebbff5da5f7709862cc"
+    },
+    {
+      "rule_id": "eu_ai_act_robustness",
+      "artifact": "docs/threat-model.md",
+      "line": 189,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "337148980a3ad1536ac45e67b7dd0b71bad725f5850aaebbff5da5f7709862cc"
+    },
+    {
+      "rule_id": "traversal_single_dotdot",
+      "artifact": "docs/threat-model.md",
+      "line": 209,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "86e581f11471a56d7b67cf3d34d3f35a50842329bd4dd5ba0f2c953891300261"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "internal/ioc/schema/candidate-bundle.schema.json",
+      "line": 2,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "cc6ec8e9c08e851ce78a23f67164d082fc10ed9497b5aa9a91dd37321d4b385d"
+    },
+    {
+      "rule_id": "dangerous_hardcoded_url_http",
+      "artifact": "internal/ioc/schema/candidate-bundle.schema.json",
+      "line": 3,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "4d6322b1d0852941a7287c6c3096e0c5a93b227897201c40ddfacf232ab8abc7"
+    },
+    {
+      "rule_id": "pii_phone_intl_loose",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 100,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "d2f9516213f88215b2f2d2e87d0e447560deb971b9a3b8eb1328911651140f58"
+    },
+    {
+      "rule_id": "pii_hcpcs_level2",
+      "artifact": "testkit/normalization-spec.json",
+      "line": 81,
+      "reason": "2026-12-29 v2 regeneration on clean tree (content-anchor migration completeness)",
+      "match_sha256": "5186ebfa213e5378b4a5618cf1cfb7d394732283809606cb0208ad050198149a"
+    }
+  ]
 }
