@@ -1,3 +1,11 @@
+## [0.15.9] — 2026-12-29
+
+### Changed
+- **Prose-overmatch corroboration windows** (Batch B; tuning-ledger #1/#3): `sqli_boolean_based` prose matches require a SQL-shape corroborator nearby; `pii_cpt_code` / `pii_hcpcs_level2` require adjudicated medical-billing vocabulary (tight list — broad words like "health" falsely corroborate on "health check" tech prose); ATLAS `T####` technique IDs narrowly excluded from the medical families.
+
+### Census
+- 72,386 → **60,941** (−11,445, multiset-exact, zero added). The delta is the medical-code families converting from noise-machines to precision instruments in non-medical corpora: −11,334 cpt_code, −104 hcpcs, −7 SQLi prose, 1 ATLAS exclusion; 24 kept, all genuinely corroborated. Includes the pre-declared-delta method (simulation floor −4,740; the founder's tight-vocabulary ruling accounts for the remainder).
+
 ## [0.15.8] — 2026-12-29
 
 ### Added

@@ -775,7 +775,7 @@ func DetectAllWithLanguage(text string, lang Language) []Match {
 	// All patterns are single-line (no (?s) dotall, no \n), so this is
 	// a lossless optimization that dramatically reduces regex calls.
 	if len(text) >= lineScanThreshold {
-		return ApplyPostFilters(detectAllByLines(text, lang))
+		return ApplyPostFilters(detectAllByLines(text, lang), text)
 	}
 
 	// Snapshot custom patterns under lock.
@@ -888,7 +888,7 @@ func DetectAllWithLanguage(text string, lang Language) []Match {
 		return all[i].Index < all[j].Index
 	})
 
-	return ApplyPostFilters(all)
+	return ApplyPostFilters(all, text)
 }
 
 // DetectAllWithResults scans text with all pattern categories and returns
