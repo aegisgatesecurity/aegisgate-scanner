@@ -1,3 +1,12 @@
+## [0.15.8] — 2026-12-29
+
+### Added
+- `exfil_env_enumeration` / `exfil_env_dump_transfer`: **Python arm** (tuning-ledger #6, born from the Ansible Galaxy incident — the reported payload class is Python import-time env collection, which the JS-shaped arm missed). Whole-env serialization/print fires Medium; benign `dict(os.environ)` / `.copy()` subprocess shapes fire only on transfer co-occurrence.
+- **Category-aware post-match filters** (ledger #4/#5/#7; RE2 has no negative lookahead, so benign shapes are suppressed after the match, category-scoped): `secret_labeled_credential` quiet on env READS (credential-by-reference — RagLeap specimen); email families quiet on RFC-2606 reserved domains (AgentRedTrace specimen); phone families quiet on range-checked IPv4 (Galaxy specimen; the census diff caught the first draft suppressing real phone numbers — octet-range enforced).
+
+### Census
+- 72,828 → **72,386** (−442, fully named): +7 Python-arm catches (real `print(os.environ)` in corpus test files), −324 reserved-domain email fixtures, −121 env-read credential references, −4 genuine IP-as-phone. The delta is the instrument getting more precise.
+
 ## [0.15.7] - 2026-12-29 - Content-Anchored Baselines
 
 ### Fixed
