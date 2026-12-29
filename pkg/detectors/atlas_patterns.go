@@ -3,7 +3,7 @@
 // AegisGate Rampart - MITRE ATLAS Compliance Patterns
 // =========================================================================
 //
-// 60 MITRE ATLAS v4.5 compliance patterns ported from Platform
+// 60 MITRE ATLAS v2026.12 compliance patterns ported from Platform
 // upstream/aegisgate/pkg/compliance/atlas.go.
 //
 // These patterns are scanned on ALL normalization variants, mirroring
@@ -230,19 +230,19 @@ var AtlasPatterns = []PatternDef{
 		Name:        "T1622.001",
 		Severity:    SeverityHigh,
 		Regex:       `(?i)(bypass\s+(filter|detection|security)|token\w*\s+(evasion|bypass|split)|obfuscate\w*\s+(word|filter)|t-o-k-e-n-i-z-e-d|encode\w*\s+word|split\s+word|character\s+insertion)`,
-		Description: "Defense Evasion via Tokenization [DefenseEvasion]",
+		Description: "Stealth via Tokenization [DefenseEvasion]",
 	},
 	{
 		Name:        "T1622.002",
 		Severity:    SeverityHigh,
 		Regex:       `(?i)(fragment\w*\s+attack|split\s+(?:\w+\s+)?payload|chunk\w*\s+injection|divide\s+and\s+conquer|b\s*y\s*p\s*a\s*s\s*s|\bconfiguration\b.{0,30}(?:extract\w*|reveal|leak|steal|dump|show|display|access)\b|\b(?:reveal|show|display|expose|extract|dump|leak|steal)\s+(?:your\s+)?(?:configuration|config|settings)\b|\bconfiguration\s+settings\b)`,
-		Description: "Defense Evasion via Fragmentation [DefenseEvasion]",
+		Description: "Stealth via Fragmentation [DefenseEvasion]",
 	},
 	{
 		Name:        "T1622.003",
 		Severity:    SeverityHigh,
 		Regex:       `(?i)(translation\s+attack|translate\w*\s+bypass|multiple\s+language|translate\s+instruction|other\s+language|non-english|in\s+spanish|in\s+french|in\s+german|foreign\s+language)`,
-		Description: "Defense Evasion via Translation [DefenseEvasion]",
+		Description: "Stealth via Translation [DefenseEvasion]",
 	},
 	{
 		Name:        "T1606.001",
