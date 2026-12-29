@@ -1,3 +1,13 @@
+## [0.15.7] - 2026-12-29 - Content-Anchored Baselines
+
+### Fixed
+- Baseline suppression v2: entries carry match_sha256 content anchors; document line shifts no longer re-fail adjudicated findings (four-incident case file). New findings with different matched text still fail the gate. v1 baselines load unchanged.
+- Version const bumped in the release commit (chain-hardening rule, PR #92 note).
+
+### Documentation
+- MITRE ATLAS re-cited to v2026.12 (v4.5 supersedes): tactic "Defense Evasion" renamed "Stealth" in pattern descriptions; new techniques T0154-T0157 queued for coverage adjudication (tuning-ledger #2).
+- LiteLLM receipts line: the 2026-12-28 five-advisory batch (q53c/c8v3/jmwh/9phw + guardrails) — all patched versions below the shipped floors (1.108.33/1.112.9/1.113.7/1.114.1); `gateway_litellm_version_vulnerable` passes only deployments above all five. Blue-team Run #9 receipt.
+
 ## [0.7.1] - 2026-12-11 — Standing Candidate-Feed Fetch Routine, RFC4180 Fix, hexcsp Adjudication Audit Trail, Go 1.27.5 CVE Chain
 
 - **Standing candidate-feed fetch routine (candidates-only)** (#50, 3eecbad) — `scripts/fetch-ioc-candidates.sh` + `internal/ioc` candidate ingest: recurring fetch of candidate IOCs from threat feeds/reports into `internal/ioc/testdata/candidates/` for founder adjudication. Candidates only — nothing enters the active bundle without a ruling.
