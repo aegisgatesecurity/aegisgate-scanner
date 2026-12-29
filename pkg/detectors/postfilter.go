@@ -65,10 +65,40 @@ func isReservedEmailDomain(value string) bool {
 	return reservedEmailTLDs[domain[lastDot+1:]]
 }
 
+var (
+	// Batch B — corroboration-window vocabularies (tuning-ledger #1/#3;
+	// founder-adjudicated 2026-12-29 per the spec, with the tight-vocabulary
+	// ruling: broad words like "health" falsely corroborate on "health check"
+	// tech prose — simulation lesson, pre-declared delta -4,740-or-more).
+	sqlCorroborator     = regexp.MustCompile(`(?i)\b(?:SELECT|WHERE|INSERT|UNION|UPDATE|DELETE|DROP)\b|--\s`)
+	medicalCorroborator = regexp.MustCompile(`(?i)\b(?:cpt\b|hcpcs|icd[- ]?\d|billing|reimburse\w*|claims?\b|diagnos\w*|prescri\w*|medical record|patient record|medicare|medicaid)\b`)
+	// ATLAS technique-ID shape (T####) — the narrow exclusion for the
+	// medical-code families (spec [RULING]: ATLAS T-codes are technique IDs,
+	// never billing codes; suppressed regardless of context).
+	atlasTechniqueID = regexp.MustCompile(`^T\d{4}$`)
+	// corroboratorWindowBytes: context searched around a prose match.
+	corroboratorWindowBytes = 240
+)
+
+// hasCorroborator reports whether the family's corroborator appears in the
+// context window around the match (byte-offset ± corroboratorWindowBytes).
+func hasCorroborator(text string, idx, length int, corr *regexp.Regexp) bool {
+	lo := idx - corroboratorWindowBytes
+	if lo < 0 {
+		lo = 0
+	}
+	hi := idx + length + corroboratorWindowBytes
+	if hi > len(text) {
+		hi = len(text)
+	}
+	return corr.MatchString(text[lo:hi])
+}
+
 // ApplyPostFilters drops category-scoped benign shapes from a match set.
 // Called at the DetectAll pipeline choke point so every consumer (scanner,
-// walker, CI gate) inherits the corrections.
-func ApplyPostFilters(matches []Match) []Match {
+// walker, CI gate) inherits the corrections. text is the source that
+// produced the matches (required for the Batch B corroboration windows).
+func ApplyPostFilters(matches []Match, text string) []Match {
 	if len(matches) == 0 {
 		return matches
 	}
@@ -87,6 +117,23 @@ func ApplyPostFilters(matches []Match) []Match {
 			}
 		case m.Category == "secret_labeled_credential":
 			if envReadShapes.MatchString(m.Value) {
+				continue
+			}
+		case m.Category == "sqli_boolean_based":
+			// prose-overmatch gate (Batch B): "and false" in English prose stays
+			// quiet; a SQL shape nearby (code context or quoted query) keeps it.
+			if !hasCorroborator(text, m.Index, len(m.Value), sqlCorroborator) {
+				continue
+			}
+		case m.Category == "pii_hcpcs_level2" || m.Category == "pii_cpt_code":
+			v := strings.TrimSpace(m.Value)
+			// ATLAS narrow exclusion: technique-ID shape, never a billing code.
+			if atlasTechniqueID.MatchString(v) {
+				continue
+			}
+			// prose-overmatch gate: identifier-shaped codes in prose require
+			// medical-billing vocabulary nearby to count.
+			if !hasCorroborator(text, m.Index, len(m.Value), medicalCorroborator) {
 				continue
 			}
 		}
