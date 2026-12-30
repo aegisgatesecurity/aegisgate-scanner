@@ -147,6 +147,10 @@ jobs:
       - name: Check coverage ≥ 90% per package (hard floor, no exemptions)
         run: |
           bash scripts/check-package-coverage.sh test-output.txt
+      - name: IOC adjudication attestation gate (dual-signature verify, offline)
+        run: |
+          go build -o /tmp/ags-ci ./cmd/aegisgate-scanner
+          /tmp/ags-ci ioc-verify internal/ioc/testdata/adjudicated-2026-12-11
       - name: Upload coverage
         uses: actions/upload-artifact@v7
         with:
