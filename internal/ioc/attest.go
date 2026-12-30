@@ -19,6 +19,7 @@
 package ioc
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/mldsa"
 	"crypto/sha256"
@@ -45,6 +46,11 @@ type PublishedFile struct {
 	Approved  PublishedCategory `json:"approved"`
 	Rejected  PublishedCategory `json:"rejected"`
 	Timeboxed PublishedCategory `json:"timeboxed"`
+	// Bundle anchors the actual published artifact (the full merge file the
+	// feed serves, e.g. artex-adjudicated-*.json): its sha256 and its total
+	// attestation count. Count here is entries in the published file, which
+	// includes earlier batches — the signer sees both denominators.
+	Bundle *PublishedCategory `json:"publishedBundle,omitempty"`
 }
 
 // RulingCounts carries the adjudication outcome counts into the signed record.
@@ -150,14 +156,24 @@ var (
 // be the committed trust root (the cross-signed adjudication key), the
 // signature must verify over the canonical bytes, the bundle must match, the
 // artifact hashes must match what is on disk, and the sequence must be above
-// the highest seen. root is ed25519.PublicKey.
-func VerifyAttestationWithRoot(file AttestationFile, root ed25519.PublicKey, expectedBundleID string, expectedArtifacts map[string]string, highestSeenSeq int) error {
+// the highest seen. root is ed25519.PublicKey; rootPQ is the committed
+// ML-DSA-65 public key (raw bytes) — the attestation's embedded PQ key must
+// match it exactly, so the post-quantum arm binds to the same committed root
+// as the classical arm (Christian's finding #2: an unpinned PQ key means the
+// strength is ed25519 alone).
+func VerifyAttestationWithRoot(file AttestationFile, root ed25519.PublicKey, rootPQ []byte, expectedBundleID string, expectedArtifacts map[string]string, highestSeenSeq int) error {
 	pub, err := base64.StdEncoding.DecodeString(file.PublicKey)
 	if err != nil || len(pub) != ed25519.PublicKeySize {
 		return ErrMalformedKey
 	}
 	if string(pub) != string(root) {
 		return ErrKeyMismatch
+	}
+	if rootPQ != nil {
+		embPQ, err := base64.StdEncoding.DecodeString(file.PqPublicKey)
+		if err != nil || !bytes.Equal(embPQ, rootPQ) {
+			return ErrPqMismatch
+		}
 	}
 	return verifyAttestationCommon(file, pub, expectedBundleID, expectedArtifacts, highestSeenSeq, true)
 }

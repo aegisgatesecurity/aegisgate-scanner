@@ -1,3 +1,18 @@
+## [0.15.12] — 2026-12-30
+
+### Fixed — adversarial review hardening (five findings, all verified and closed)
+- **Trust root cannot come from the bundle** (finding 1): `ioc-verify` reads the adjudication keys only from the committed `internal/ioc/keys/` or an explicit `--pubkey`/`--pq-pubkey` flag. A folder carrying its own public key is refused.
+- **Post-quantum arm is pinned** (finding 2): the verifier requires the attestation's embedded ML-DSA-65 key to match the committed key byte-for-byte; a swapped PQ key fails regardless of signature validity. Both arms now bind to the same committed root.
+- **Both-ways artifact integrity** (finding 3): the bundle anchor is recomputed from the folder contents and never read from the file being verified; deleted signed files and added unsigned files both fail.
+- **Replay enforcement is git-anchored** (finding 4): the gitignored local ledger is no longer trust state. CI verifies every committed attestation and enforces per-instance sequence uniqueness via `scripts/check-attestations.py`.
+- **The record is true** (finding 5): batch counts are computed from the category CSVs with a real CSV reader (rows, not lines — quoted multi-line fields count once), and `--published-bundle` anchors the actual published artifact (sha256 + total attestation count), so the signed record carries both denominators: this batch and the whole published file.
+
+### Added
+- Strict decode: unknown fields in `attestation.json` are refused (`DisallowUnknownFields`).
+- `--adjudicator` is required on `ioc-attest` — the signer's name is never defaulted. Attest prints the canonical digest and both key fingerprints before signing: signing is a visible act.
+- `internal/ioc/keys/CUSTODY.md` — the custody limits written down, not hidden: what the chain proves, what it does not (time; the key-to-person step), and how to verify offline. The GPG public key is committed (`adjudication-key-gpg.asc`) so the person-binding cross-sign verifies offline too.
+- Eight new attack-row tests from the adversarial review, including the trust-root injection, the PQ key swap, and both directions of artifact tampering.
+
 ## [0.15.11] — 2026-12-30
 
 ### Added

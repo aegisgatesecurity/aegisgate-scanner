@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/mldsa"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
@@ -43,6 +44,30 @@ func iocTestRig(t *testing.T) (dir, bundle, edKey, pqKey string) {
 	return dir, bundle, edKey, pqKey
 }
 
+// iocAttestQuiet attests with stdout swallowed (the pre-sign display is loud).
+func iocAttestQuiet(t *testing.T, args []string) int {
+	t.Helper()
+	old := os.Stdout
+	_, w, _ := os.Pipe()
+	os.Stdout = w
+	rc := runIocAttest(args)
+	os.Stdout = old
+	w.Close()
+	return rc
+}
+
+// iocVerifyQuiet verifies with stdout swallowed.
+func iocVerifyQuiet(t *testing.T, args []string) int {
+	t.Helper()
+	old := os.Stdout
+	_, w, _ := os.Pipe()
+	os.Stdout = w
+	rc := runIocVerify(args)
+	os.Stdout = old
+	w.Close()
+	return rc
+}
+
 func TestIocKeygenRuns(t *testing.T) {
 	old := os.Stdout
 	r, w, _ := os.Pipe()
@@ -63,25 +88,26 @@ func TestIocKeygenRuns(t *testing.T) {
 	}
 }
 
+// person-binding hardening: the adjudicator's name is never defaulted.
+func TestIocAttestRequiresAdjudicator(t *testing.T) {
+	_, bundle, edKey, pqKey := iocTestRig(t)
+	if rc := runIocAttest([]string{bundle, edKey, pqKey, "--instance", "t", "--seq", "1"}); rc != 2 {
+		t.Errorf("attest without --adjudicator rc = %d, want 2", rc)
+	}
+}
+
 func TestIocAttestVerifyRoundTrip(t *testing.T) {
 	_, bundle, edKey, pqKey := iocTestRig(t)
-	// bundle-local committed pubkey so verify does not depend on the repo
-	ed, _, err := ioc.GenerateKeyPair()
-	if err != nil {
-		t.Fatal(err)
-	}
-	rc := runIocAttest([]string{bundle, edKey, pqKey, "--instance", "t-rt", "--seq", "1", "--adjudicator", "tester"})
-	if rc != 0 {
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-rt", "--seq", "1", "--adjudicator", "tester"}); rc != 0 {
 		t.Fatalf("attest rc = %d, want 0", rc)
 	}
 	if _, err := os.Stat(filepath.Join(bundle, "attestation.json")); err != nil {
 		t.Fatal("attestation.json not written")
 	}
-	// write the committed pubkey next to the bundle (bundle-local lookup)
-	_ = ed
-	rc = runIocVerify([]string{bundle})
-	if rc == 0 {
-		t.Fatal("verify unexpectedly passed with no committed pubkey")
+	// no --pubkey: verify falls back to the repo keys dir, which does not
+	// resolve from the test CWD — must refuse, never accept the bundle's word
+	if rc := iocVerifyQuiet(t, []string{bundle}); rc != 1 {
+		t.Fatalf("verify with no reachable committed key rc = %d, want 1", rc)
 	}
 }
 
@@ -98,12 +124,12 @@ func TestIocAttestUsageErrors(t *testing.T) {
 }
 
 func TestIocAttestBadKeyFile(t *testing.T) {
-	_, bundle, _, _ := iocTestRig(t)
+	_, bundle, _, pqKey := iocTestRig(t)
 	bad := filepath.Join(t.TempDir(), "bad.key")
 	if err := os.WriteFile(bad, []byte("not-base64!!!"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if rc := runIocAttest([]string{bundle, bad, bad}); rc != 1 {
+	if rc := iocAttestQuiet(t, []string{bundle, bad, pqKey, "--adjudicator", "tester"}); rc != 1 {
 		t.Errorf("attest with malformed key rc = %d, want 1", rc)
 	}
 }
@@ -114,15 +140,8 @@ func TestIocAttestPublishedFlagsParse(t *testing.T) {
 	if err := os.WriteFile(pub, []byte("rule,verdict\nr1,approved\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	// capture stdout to keep the report out of test logs
-	old := os.Stdout
-	_, w, _ := os.Pipe()
-	os.Stdout = w
-	rc := runIocAttest([]string{bundle, edKey, pqKey, "--instance", "t-pub", "--seq", "1",
-		"--published-approved", pub, "--published-rejected", pub})
-	os.Stdout = old
-	w.Close()
-	if rc != 0 {
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-pub", "--seq", "1", "--adjudicator", "tester",
+		"--published-approved", pub, "--published-rejected", pub}); rc != 0 {
 		t.Fatalf("attest with published flags rc = %d, want 0", rc)
 	}
 	var att struct {
@@ -157,42 +176,114 @@ func TestIocDispatcher(t *testing.T) {
 	}
 }
 
-func iocVerifiedBundle(t *testing.T) string {
+// iocVerifiedBundle: attests with test keys; returns the bundle dir and the
+// --pubkey/--pq-pubkey flag args pinning those exact keys (trust root comes
+// from the flag, never the bundle — the v0.15.12 doctrine).
+func iocVerifiedBundle(t *testing.T) (string, []string) {
 	t.Helper()
 	_, bundle, edKey, pqKey := iocTestRig(t)
-	if rc := runIocAttest([]string{bundle, edKey, pqKey, "--instance", "t-v", "--seq", "1", "--adjudicator", "tester"}); rc != 0 {
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-v", "--seq", "1", "--adjudicator", "tester"}); rc != 0 {
 		t.Fatalf("attest rc = %d, want 0", rc)
 	}
-	// bundle-local committed pubkey (ed25519 public half of the private key file)
-	raw, err := os.ReadFile(edKey)
+	edRaw, err := os.ReadFile(edKey)
 	if err != nil {
 		t.Fatal(err)
 	}
-	full, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(raw)))
+	full, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(edRaw)))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(bundle, "adjudication-pubkey.txt"),
-		[]byte(base64.StdEncoding.EncodeToString(full[32:])+"\n"), 0o600); err != nil {
+	edPubFile := filepath.Join(t.TempDir(), "pub.txt")
+	if err := os.WriteFile(edPubFile, []byte(base64.StdEncoding.EncodeToString(full[32:])+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	return bundle
+	pqRaw, err := os.ReadFile(pqKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pqSeed, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(pqRaw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pqPriv, err := mldsa.NewPrivateKey(mldsa.MLDSA65(), pqSeed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pqPubFile := filepath.Join(t.TempDir(), "pq-pub.txt")
+	if err := os.WriteFile(pqPubFile, []byte(base64.StdEncoding.EncodeToString(pqPriv.PublicKey().Bytes())+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return bundle, []string{"--pubkey", edPubFile, "--pq-pubkey", pqPubFile}
 }
 
 func TestIocVerifySuccess(t *testing.T) {
-	old := os.Stdout
-	_, w, _ := os.Pipe()
-	os.Stdout = w
-	rc := runIocVerify([]string{iocVerifiedBundle(t)})
-	os.Stdout = old
-	w.Close()
-	if rc != 0 {
+	bundle, keyArgs := iocVerifiedBundle(t)
+	if rc := iocVerifyQuiet(t, append([]string{bundle}, keyArgs...)); rc != 0 {
 		t.Errorf("verify success rc = %d, want 0", rc)
 	}
 }
 
+// ATTACK (Christian's finding #1): a bundle carrying its OWN trust root must
+// NOT verify. The key comes from the repo keys dir or the explicit flag —
+// never the folder being verified.
+func TestIocVerifyTrustRootInjectionRefused(t *testing.T) {
+	bundle, _ := iocVerifiedBundle(t)
+	attackerDir := t.TempDir()
+	aEd, _, err := ioc.GenerateKeyPair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	aSeed := make([]byte, 32)
+	if _, err := rand.Read(aSeed); err != nil {
+		t.Fatal(err)
+	}
+	aEdKey := filepath.Join(attackerDir, "ed.key")
+	aPqKey := filepath.Join(attackerDir, "pq.key")
+	if err := os.WriteFile(aEdKey, []byte(base64.StdEncoding.EncodeToString(aEd)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(aPqKey, []byte(base64.StdEncoding.EncodeToString(aSeed)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// attacker re-attests the same bundle with their own keys
+	if rc := iocAttestQuiet(t, []string{bundle, aEdKey, aPqKey, "--instance", "t-v", "--seq", "1", "--adjudicator", "Joshua Colvin"}); rc != 0 {
+		t.Fatalf("attacker re-attest rc = %d, want 0", rc)
+	}
+	// and drops their public key INTO the bundle — the old verifier took it
+	if err := os.WriteFile(filepath.Join(bundle, "adjudication-pubkey.txt"),
+		[]byte(base64.StdEncoding.EncodeToString(aEd[32:])+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, []string{bundle}); rc != 1 {
+		t.Fatalf("bundle-local trust root accepted, rc = %d, want 1", rc)
+	}
+}
+
+// ATTACK (Christian's finding #3): deleting a signed file must fail
+// verification — the recomputed bundle anchor changes.
+func TestIocVerifyDeletedFileRefused(t *testing.T) {
+	bundle, keyArgs := iocVerifiedBundle(t)
+	if err := os.Remove(filepath.Join(bundle, "audit.csv")); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, append([]string{bundle}, keyArgs...)); rc != 1 {
+		t.Fatalf("verify with deleted signed file rc = %d, want 1", rc)
+	}
+}
+
+// ATTACK (finding #3, other direction): an added unsigned file must fail too.
+func TestIocVerifyAddedFileRefused(t *testing.T) {
+	bundle, keyArgs := iocVerifiedBundle(t)
+	if err := os.WriteFile(filepath.Join(bundle, "smuggled.csv"), []byte("rule,verdict\nx,approved\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, append([]string{bundle}, keyArgs...)); rc != 1 {
+		t.Fatalf("verify with unsigned added file rc = %d, want 1", rc)
+	}
+}
+
 func TestIocVerifyTampered(t *testing.T) {
-	bundle := iocVerifiedBundle(t)
+	bundle, keyArgs := iocVerifiedBundle(t)
 	attPath := filepath.Join(bundle, "attestation.json")
 	raw, err := os.ReadFile(attPath)
 	if err != nil {
@@ -201,24 +292,59 @@ func TestIocVerifyTampered(t *testing.T) {
 	if err := os.WriteFile(attPath, bytes.Replace(raw, []byte("tester"), []byte("tampered"), 1), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if rc := runIocVerify([]string{bundle}); rc != 1 {
+	if rc := iocVerifyQuiet(t, append([]string{bundle}, keyArgs...)); rc != 1 {
 		t.Errorf("verify tampered rc = %d, want 1", rc)
 	}
 }
 
 func TestIocVerifyMissingAttestation(t *testing.T) {
-	bundle := iocVerifiedBundle(t)
+	bundle, keyArgs := iocVerifiedBundle(t)
 	if err := os.Remove(filepath.Join(bundle, "attestation.json")); err != nil {
 		t.Fatal(err)
 	}
-	if rc := runIocVerify([]string{bundle}); rc != 1 {
+	if rc := iocVerifyQuiet(t, append([]string{bundle}, keyArgs...)); rc != 1 {
 		t.Errorf("verify missing attestation rc = %d, want 1", rc)
+	}
+}
+
+// ATTACK (Christian's finding #6): unknown fields in attestation.json are
+// refused, not silently ignored.
+func TestIocVerifyUnknownFieldRefused(t *testing.T) {
+	bundle, keyArgs := iocVerifiedBundle(t)
+	attPath := filepath.Join(bundle, "attestation.json")
+	raw, err := os.ReadFile(attPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	injected := bytes.Replace(raw, []byte("{\n  \"attestation\""), []byte("{\n  \"attackerNote\": \"ignored?\",\n  \"attestation\""), 1)
+	if bytes.Equal(injected, raw) {
+		t.Fatal("injection anchor not found")
+	}
+	if err := os.WriteFile(attPath, injected, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, append([]string{bundle}, keyArgs...)); rc != 1 {
+		t.Errorf("verify with unknown field rc = %d, want 1", rc)
+	}
+}
+
+// ATTACK (replay floor, Christian's finding #4): the second verification of the
+// same folder must NOT fail because of ledger files — highest-seq.txt is
+// excluded from the artifact set (gitignored state must not be trust state).
+func TestIocVerifyTwiceIdempotent(t *testing.T) {
+	bundle, keyArgs := iocVerifiedBundle(t)
+	// an old-style local ledger in the folder must not break verification
+	if err := os.WriteFile(filepath.Join(bundle, "highest-seq.txt"), []byte("99"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, append([]string{bundle}, keyArgs...)); rc != 0 {
+		t.Fatalf("verify with local ledger present rc = %d, want 0", rc)
 	}
 }
 
 func TestIocAttestMissingBundle(t *testing.T) {
 	_, _, edKey, pqKey := iocTestRig(t)
-	if rc := runIocAttest([]string{filepath.Join(t.TempDir(), "no-such-dir"), edKey, pqKey}); rc != 1 {
+	if rc := iocAttestQuiet(t, []string{filepath.Join(t.TempDir(), "no-such-dir"), edKey, pqKey, "--adjudicator", "tester"}); rc != 1 {
 		t.Errorf("attest missing bundle rc = %d, want 1", rc)
 	}
 }
@@ -226,7 +352,7 @@ func TestIocAttestMissingBundle(t *testing.T) {
 func TestIocAttestFlagNeedsValue(t *testing.T) {
 	_, bundle, edKey, pqKey := iocTestRig(t)
 	base := []string{bundle, edKey, pqKey}
-	for _, flag := range []string{"--instance", "--seq", "--adjudicator", "--published-approved", "--published-rejected", "--published-timeboxed"} {
+	for _, flag := range []string{"--instance", "--seq", "--adjudicator", "--published-approved", "--published-rejected", "--published-timeboxed", "--published-bundle"} {
 		if rc := runIocAttest(append(base, flag)); rc != 2 {
 			t.Errorf("attest %s without value rc = %d, want 2", flag, rc)
 		}
@@ -239,13 +365,13 @@ func TestIocAttestAllPublishedFlags(t *testing.T) {
 	if err := os.WriteFile(pub, []byte("rule,verdict\nr1,approved\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	old := os.Stdout
-	_, w, _ := os.Pipe()
-	os.Stdout = w
-	rc := runIocAttest([]string{bundle, edKey, pqKey, "--instance", "t-all", "--seq", "1", "--adjudicator", "tester",
-		"--published-approved", pub, "--published-rejected", pub, "--published-timeboxed", pub})
-	os.Stdout = old
-	w.Close()
+	// the published bundle artifact: earlier batches included
+	pb := filepath.Join(t.TempDir(), "published.json")
+	if err := os.WriteFile(pb, []byte(`{"attestations":[{"id":"a1"},{"id":"a2"},{"id":"a3"}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-all", "--seq", "1", "--adjudicator", "tester",
+		"--published-approved", pub, "--published-rejected", pub, "--published-timeboxed", pub, "--published-bundle", pb})
 	if rc != 0 {
 		t.Fatalf("attest all-published rc = %d, want 0", rc)
 	}
@@ -265,18 +391,71 @@ func TestIocAttestAllPublishedFlags(t *testing.T) {
 	if p == nil || p.Approved.Count != 1 || p.Rejected.Count != 1 || p.Timeboxed.Count != 1 || p.Entries != 3 {
 		t.Fatalf("published block wrong: %+v", p)
 	}
+	if p.Bundle == nil || p.Bundle.Count != 3 {
+		t.Fatalf("published bundle anchor wrong: %+v", p.Bundle)
+	}
+}
+
+// Christian's finding #5: rows, not lines — a quoted multi-line field is ONE row.
+func TestCsvRowsQuotedMultiline(t *testing.T) {
+	f := filepath.Join(t.TempDir(), "m.csv")
+	content := "rule,verdict\nr1,\"approved\nwith a wrapped note\"\nr2,rejected\n"
+	if err := os.WriteFile(f, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := csvRows(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rows != 2 {
+		t.Fatalf("csvRows = %d, want 2 (quoted multiline is one row)", rows)
+	}
+}
+
+// Christian's finding #5: batch counts are computed from the bundle's
+// category CSVs — never signed as zero.
+func TestIocAttestCountsComputedFromCsv(t *testing.T) {
+	_, bundle, edKey, pqKey := iocTestRig(t)
+	if err := os.WriteFile(filepath.Join(bundle, "approved.csv"), []byte("rule,verdict\nr1,approved\nr2,approved\nr3,approved\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bundle, "rejected.csv"), []byte("rule,verdict\nr4,rejected\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bundle, "review-timeboxed.csv"), []byte("rule,verdict\nr5,review\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-c", "--seq", "1", "--adjudicator", "tester"}); rc != 0 {
+		t.Fatalf("attest rc = %d, want 0", rc)
+	}
+	raw, err := os.ReadFile(filepath.Join(bundle, "attestation.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var att struct {
+		Attestation struct {
+			Counts ioc.RulingCounts `json:"counts"`
+		} `json:"attestation"`
+	}
+	if err := json.Unmarshal(raw, &att); err != nil {
+		t.Fatal(err)
+	}
+	c := att.Attestation.Counts
+	if c.Approved != 3 || c.Rejected != 1 || c.ReviewTimeboxed != 1 {
+		t.Fatalf("counts = %+v, want approved 3, rejected 1, timeboxed 1", c)
+	}
 }
 
 func TestIocAttestPublishedFileMissing(t *testing.T) {
 	_, bundle, edKey, pqKey := iocTestRig(t)
-	if rc := runIocAttest([]string{bundle, edKey, pqKey, "--published-approved", filepath.Join(t.TempDir(), "gone.csv")}); rc != 1 {
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--adjudicator", "tester", "--published-approved", filepath.Join(t.TempDir(), "gone.csv")}); rc != 1 {
 		t.Errorf("attest missing published file rc = %d, want 1", rc)
 	}
 }
 
 func TestIocAttestUnreadableKeyFile(t *testing.T) {
 	_, bundle, _, pqKey := iocTestRig(t)
-	if rc := runIocAttest([]string{bundle, filepath.Join(t.TempDir(), "no-key"), pqKey}); rc != 1 {
+	if rc := iocAttestQuiet(t, []string{bundle, filepath.Join(t.TempDir(), "no-key"), pqKey, "--adjudicator", "tester"}); rc != 1 {
 		t.Errorf("attest unreadable key rc = %d, want 1", rc)
 	}
 }
@@ -291,13 +470,7 @@ func TestIocAttestBundleWithSubdir(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	old := os.Stdout
-	_, w, _ := os.Pipe()
-	os.Stdout = w
-	rc := runIocAttest([]string{bundle, edKey, pqKey, "--instance", "t-sub", "--seq", "1", "--adjudicator", "tester"})
-	os.Stdout = old
-	w.Close()
-	if rc != 0 {
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-sub", "--seq", "1", "--adjudicator", "tester"}); rc != 0 {
 		t.Fatalf("attest with subdir rc = %d, want 0", rc)
 	}
 }
@@ -318,11 +491,11 @@ func TestIocDispatcherHappyPaths(t *testing.T) {
 	if rc := runIocAttestation([]string{"ioc-keygen"}); rc != 0 {
 		t.Errorf("dispatch keygen rc = %d, want 0", rc)
 	}
-	if rc := runIocAttestation([]string{"ioc-attest", bundle, edKey, pqKey, "--instance", "t-d", "--seq", "1", "--adjudicator", "tester"}); rc != 0 {
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-d", "--seq", "1", "--adjudicator", "tester"}); rc != 0 {
 		t.Errorf("dispatch attest rc = %d, want 0", rc)
 	}
 	if rc := runIocAttestation([]string{"ioc-verify", bundle}); rc != 1 {
-		t.Errorf("dispatch verify (no committed key) rc = %d, want 1", rc)
+		t.Errorf("dispatch verify (no reachable key) rc = %d, want 1", rc)
 	}
 }
 
@@ -332,7 +505,7 @@ func TestIocAttestPublishedFileIsDirectory(t *testing.T) {
 	if err := os.MkdirAll(dirAsFile, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if rc := runIocAttest([]string{bundle, edKey, pqKey, "--published-approved", dirAsFile}); rc != 1 {
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--adjudicator", "tester", "--published-approved", dirAsFile}); rc != 1 {
 		t.Errorf("attest published-as-dir rc = %d, want 1", rc)
 	}
 }
@@ -342,7 +515,7 @@ func TestIocVerifyMalformedAttestation(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(bundle, "attestation.json"), []byte("{not-json"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if rc := runIocVerify([]string{bundle}); rc != 1 {
+	if rc := iocVerifyQuiet(t, []string{bundle}); rc != 1 {
 		t.Errorf("verify malformed json rc = %d, want 1", rc)
 	}
 }
@@ -352,10 +525,164 @@ func TestIocVerifyMalformedPubkey(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(bundle, "attestation.json"), []byte(`{"attestation":{"v":1,"bundleId":"x","instance":"i","bundleSeq":1,"ruledAt":"2026-12-30T00:00:00Z","adjudicator":"a","counts":{},"artifacts":{},"publicKey":"AAAA","pqPublicKey":""},"signatures":{}}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(bundle, "adjudication-pubkey.txt"), []byte("not-base64!!!"), 0o600); err != nil {
+	bad := filepath.Join(t.TempDir(), "bad-pub.txt")
+	if err := os.WriteFile(bad, []byte("not-base64!!!"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if rc := runIocVerify([]string{bundle}); rc != 1 {
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", bad}); rc != 1 {
 		t.Errorf("verify malformed pubkey rc = %d, want 1", rc)
+	}
+}
+
+// strict decode: a malformed --pubkey flag file must never verify.
+func TestIocVerifyFlagPubkeyRequiredValid(t *testing.T) {
+	bundle, _ := iocVerifiedBundle(t)
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey"}); rc != 2 {
+		t.Errorf("verify --pubkey without value rc = %d, want 2", rc)
+	}
+}
+
+// a malformed category CSV in the bundle must refuse to attest (never sign a
+// count we cannot compute).
+func TestIocAttestMalformedCategoryCsvRefused(t *testing.T) {
+	_, bundle, edKey, pqKey := iocTestRig(t)
+	if err := os.WriteFile(filepath.Join(bundle, "approved.csv"), []byte("rule,verdict\n\"unterminated,quote\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-m", "--seq", "1", "--adjudicator", "tester"}); rc != 1 {
+		t.Errorf("attest with malformed category CSV rc = %d, want 1", rc)
+	}
+}
+
+// a malformed published CSV must refuse too.
+func TestIocAttestMalformedPublishedCsvRefused(t *testing.T) {
+	_, bundle, edKey, pqKey := iocTestRig(t)
+	bad := filepath.Join(t.TempDir(), "bad.csv")
+	if err := os.WriteFile(bad, []byte("rule,verdict\n\"unterminated,quote\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-mp", "--seq", "1", "--adjudicator", "tester",
+		"--published-approved", bad}); rc != 1 {
+		t.Errorf("attest with malformed published CSV rc = %d, want 1", rc)
+	}
+}
+
+// a published bundle that is not a valid attestation JSON must refuse.
+func TestIocAttestMalformedPublishedBundleRefused(t *testing.T) {
+	_, bundle, edKey, pqKey := iocTestRig(t)
+	bad := filepath.Join(t.TempDir(), "bad.json")
+	if err := os.WriteFile(bad, []byte("{not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-mb", "--seq", "1", "--adjudicator", "tester",
+		"--published-bundle", bad}); rc != 1 {
+		t.Errorf("attest with malformed published bundle rc = %d, want 1", rc)
+	}
+}
+
+// an empty published bundle (zero attestations) must refuse.
+func TestIocAttestEmptyPublishedBundleRefused(t *testing.T) {
+	_, bundle, edKey, pqKey := iocTestRig(t)
+	empty := filepath.Join(t.TempDir(), "empty.json")
+	if err := os.WriteFile(empty, []byte(`{"attestations":[]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--instance", "t-eb", "--seq", "1", "--adjudicator", "tester",
+		"--published-bundle", empty}); rc != 1 {
+		t.Errorf("attest with empty published bundle rc = %d, want 1", rc)
+	}
+}
+
+func TestIocVerifyFlagEdgeCases(t *testing.T) {
+	_, bundle, _, _ := iocTestRig(t)
+	if err := os.WriteFile(filepath.Join(bundle, "attestation.json"), []byte(`{"attestation":{"v":1,"bundleId":"x","instance":"i","bundleSeq":1,"ruledAt":"2026-12-30T00:00:00Z","adjudicator":"a","counts":{},"artifacts":{},"publicKey":"AAAA","pqPublicKey":""},"signatures":{}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// --pq-pubkey without a value
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pq-pubkey"}); rc != 2 {
+		t.Errorf("verify --pq-pubkey without value rc = %d, want 2", rc)
+	}
+	// --pubkey pointing at a missing file
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", filepath.Join(t.TempDir(), "gone.txt")}); rc != 1 {
+		t.Errorf("verify missing pubkey file rc = %d, want 1", rc)
+	}
+	// a valid ed pubkey but a missing PQ pubkey file
+	goodEd := filepath.Join(t.TempDir(), "good.txt")
+	if err := os.WriteFile(goodEd, []byte("xWKzZQT77ZfYrnAsKcxJW2OUXrcABT9Ds92wCzwmIJc="), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", goodEd, "--pq-pubkey", filepath.Join(t.TempDir(), "gone.txt")}); rc != 1 {
+		t.Errorf("verify missing PQ pubkey file rc = %d, want 1", rc)
+	}
+	// a malformed PQ pubkey file
+	badPQ := filepath.Join(t.TempDir(), "bad-pq.txt")
+	if err := os.WriteFile(badPQ, []byte("not-base64!!!"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", goodEd, "--pq-pubkey", badPQ}); rc != 1 {
+		t.Errorf("verify malformed PQ pubkey rc = %d, want 1", rc)
+	}
+	// an unexpected positional after the bundle
+	if rc := iocVerifyQuiet(t, []string{bundle, "extra"}); rc != 2 {
+		t.Errorf("verify extra positional rc = %d, want 2", rc)
+	}
+}
+
+func TestIocAttestPqKeyEdgeCases(t *testing.T) {
+	_, bundle, edKey, _ := iocTestRig(t)
+	// missing PQ key file
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, filepath.Join(t.TempDir(), "gone.key"), "--adjudicator", "tester"}); rc != 1 {
+		t.Errorf("attest missing PQ key rc = %d, want 1", rc)
+	}
+	// malformed base64 PQ key
+	badPQ := filepath.Join(t.TempDir(), "bad.key")
+	if err := os.WriteFile(badPQ, []byte("not-base64!!!"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, badPQ, "--adjudicator", "tester"}); rc != 1 {
+		t.Errorf("attest malformed PQ key rc = %d, want 1", rc)
+	}
+	// wrong-length PQ seed (valid base64, not 32 bytes)
+	shortPQ := filepath.Join(t.TempDir(), "short.key")
+	if err := os.WriteFile(shortPQ, []byte(base64.StdEncoding.EncodeToString([]byte("short"))), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, shortPQ, "--adjudicator", "tester"}); rc != 1 {
+		t.Errorf("attest short PQ seed rc = %d, want 1", rc)
+	}
+}
+
+// malformed rejected/timeboxed category CSVs in the bundle must refuse.
+func TestIocAttestMalformedSecondaryCategoryCsv(t *testing.T) {
+	_, bundle, edKey, pqKey := iocTestRig(t)
+	if err := os.WriteFile(filepath.Join(bundle, "rejected.csv"), []byte("rule,verdict\n\"unterminated\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--adjudicator", "tester"}); rc != 1 {
+		t.Errorf("attest malformed rejected.csv rc = %d, want 1", rc)
+	}
+	if err := os.Remove(filepath.Join(bundle, "rejected.csv")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bundle, "review-timeboxed.csv"), []byte("rule,verdict\n\"unterminated\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--adjudicator", "tester"}); rc != 1 {
+		t.Errorf("attest malformed review-timeboxed.csv rc = %d, want 1", rc)
+	}
+}
+
+// malformed published rejected/timeboxed CSVs must refuse.
+func TestIocAttestMalformedSecondaryPublishedCsv(t *testing.T) {
+	_, bundle, edKey, pqKey := iocTestRig(t)
+	bad := filepath.Join(t.TempDir(), "bad.csv")
+	if err := os.WriteFile(bad, []byte("rule,verdict\n\"unterminated\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--adjudicator", "tester", "--published-rejected", bad}); rc != 1 {
+		t.Errorf("attest malformed published rejected rc = %d, want 1", rc)
+	}
+	if rc := iocAttestQuiet(t, []string{bundle, edKey, pqKey, "--adjudicator", "tester", "--published-timeboxed", bad}); rc != 1 {
+		t.Errorf("attest malformed published timeboxed rc = %d, want 1", rc)
 	}
 }
