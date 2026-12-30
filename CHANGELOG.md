@@ -1,3 +1,8 @@
+## [0.15.11] — 2026-12-30
+
+### Added
+- **IOC adjudication attestation chain** (spec-ioc-attestation, founder GO 2026-12-30): dual-signature attestations for adjudicated IOC bundles — ed25519 plus ML-DSA-65 (FIPS 204, Go stdlib) over the same canonical bytes, per the platform 6.2.0 dual-signature doctrine. The committed record carries the adjudicator-bound public keys (GPG-cross-signed owner statement), per-category published-file hashes and row counts alongside the batch counts (both denominators), and a monotonic bundle sequence refusing stale replays. Strict verification requires both signature arms and fails closed on tamper, key swap, bundle swap, non-canonical bytes, and replay. CLI: `ioc-keygen`, `ioc-attest`, `ioc-verify`. The December 11 adjudication batch (391 approved / 11 rejected / 2 time-boxed) ships as the first proof attestation. CI now gates every build on offline attestation verification — an unattested adjudication fails the build.
+
 ## [0.15.10] — 2026-12-30
 
 ### Added

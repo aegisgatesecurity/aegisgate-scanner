@@ -56,7 +56,7 @@ import (
 // The Makefile passes -ldflags="-X main.Version=$(VERSION)" using the
 // VERSION file. When running via `go run` without ldflags, this default
 // is used. Keep it in sync with the VERSION file.
-var Version = "0.15.10"
+var Version = "0.15.11"
 
 // Exit codes.
 const (
@@ -113,6 +113,8 @@ func run(argv []string) int {
 		return runUpdate(args)
 	case "doctor":
 		return runDoctor(args)
+	case "ioc-keygen", "ioc-attest", "ioc-verify":
+		return runIocAttestation(append([]string{command}, args...))
 	case "help", "--help", "-h":
 		printUsage()
 		return exitOK
