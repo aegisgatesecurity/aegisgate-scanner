@@ -76,6 +76,12 @@ var (
 	// medical-code families (spec [RULING]: ATLAS T-codes are technique IDs,
 	// never billing codes; suppressed regardless of context).
 	atlasTechniqueID = regexp.MustCompile(`^T\d{4}$`)
+	// cli_argument_injection guard shapes (tuning-ledger #10): a same-line
+	// validation guard on the injected variable means the wrapper IS the fix —
+	// allowlist membership checks, dash-prefix rejection, regex validation.
+	// process.env.X reads are config-by-reference (credential-by-reference
+	// class, house-ruled positive hygiene) — not caller-controlled content.
+	cliArgValidationGuard = regexp.MustCompile(`(?i)(?:ALLOWED|ALLOW_LIST|ALLOWLIST|ALLOWED_MODELS|VALID_MODELS|WHITELIST|valid|allowed)[A-Za-z_]*\.(?:includes|contains|has)\(|\.startsWith\(\s*["']-|\.startswith\(\s*['"]-|re\.(?:full)?match\s*\(|process\.env\.`)
 	// corroboratorWindowBytes: context searched around a prose match.
 	corroboratorWindowBytes = 240
 )
@@ -123,6 +129,13 @@ func ApplyPostFilters(matches []Match, text string) []Match {
 			// prose-overmatch gate (Batch B): "and false" in English prose stays
 			// quiet; a SQL shape nearby (code context or quoted query) keeps it.
 			if !hasCorroborator(text, m.Index, len(m.Value), sqlCorroborator) {
+				continue
+			}
+		case m.Category == "cli_argument_injection":
+			// tuning-ledger #10: a same-line validation guard (allowlist
+			// includes / dash-prefix rejection / re.match) means the wrapper
+			// validates before the sink — suppressed.
+			if hasCorroborator(text, m.Index, len(m.Value), cliArgValidationGuard) {
 				continue
 			}
 		case m.Category == "pii_hcpcs_level2" || m.Category == "pii_cpt_code":

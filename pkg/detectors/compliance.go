@@ -525,6 +525,26 @@ var CompliancePatterns = []PatternDef{
 		Description: "Dangerous tool description: arbitrary command/code execution",
 	},
 	{
+		// CLI argument injection (tuning-ledger #10, founder GO 2026-12-30;
+		// specimen class: gemini-mcp-tool CVE-2026-142216 — a caller-controlled
+		// string passed to an agent CLI's argument list without a leading-dash
+		// check lets injected content become a CLI flag, e.g. --yolo
+		// auto-approve). Scope is the agent-CLI sink vocabulary (gemini/claude/
+		// codex/cursor/aider) — general option-passing wrappers stay quiet.
+		// Same-line validation guards (allowlist includes/startsWith-dash/
+		// re.match) suppress via postfilter. Shipped without CVE-naming release
+		// notes per founder ruling 2026-12-30 (no upstream fix exists yet).
+		Name:     "cli_argument_injection",
+		Severity: SeverityHigh,
+		Regex: `\b(?:execa(?:Sync)?|execFile(?:Sync)?|spawn(?:Sync)?|exec(?:Sync)?)\s*\(\s*["'\x60](?:gemini|claude|codex|cursor|aider)["'\x60]?\s*,\s*\[[^\]\n]*["'\x60]-{1,2}[\w-]+["'\x60]\s*,\s*[A-Za-z_$][\w$.]*(?:\[[^\]\n]*\])*` +
+			`|\bsubprocess\.(?:run|call|check_call|check_output|Popen)\s*\(\s*\[\s*["'](?:gemini|claude|codex|cursor|aider)["']\s*,\s*["']-{1,2}[\w-]+["']\s*,\s*[A-Za-z_][\w.\[\]"']*` +
+			`|\b(?:execa(?:Sync)?|exec(?:Sync)?)\s*\(\s*["'\x60](?:gemini|claude|codex|cursor|aider)[^"'\x60]*["'\x60]?\s*\+\s*[A-Za-z_$][\w$.]*` +
+			`|\b(?:execa(?:Sync)?|exec(?:Sync)?|spawn(?:Sync)?)\s*\(\s*\x60(?:gemini|claude|codex|cursor|aider)[^\x60]*\$\{` +
+			`|\.\s*push\s*\(\s*[A-Za-z_$][\w$.]*\s*\)\s*;[^\n]{0,60}?\b(?:execa|spawn|execFile|exec)\s*\(\s*["'\x60](?:gemini|claude|codex|cursor|aider)` +
+			`|\[\s*["'\x60]-{1,2}[\w-]+["'\x60]\s*,\s*[A-Za-z_$][\w$.]*\s*\]\s*;[^\n]{0,60}?\b(?:execa|execFile|spawn|exec)(?:Sync)?\s*\(\s*["'\x60](?:gemini|claude|codex|cursor|aider)`,
+		Description: "CLI argument injection: caller-controlled string passed to an agent-CLI argument list without leading-dash/allowlist validation",
+	},
+	{
 		Name:        "supply_chain_eval_user_input",
 		Severity:    SeverityCritical,
 		Regex:       `(?i)(?:eval|exec|Function)\s*\(\s*(?:input|user|request|query|param|data|args?|raw|untrusted)\b`,

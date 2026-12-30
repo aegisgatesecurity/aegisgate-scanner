@@ -1,3 +1,11 @@
+## [0.15.10] — 2026-12-30
+
+### Added
+- **CLI argument-injection family** (`cli_argument_injection`, high; tuning-ledger #10, founder GO 2026-12-30): caller-controlled strings passed to agent-CLI argument lists without leading-dash or allowlist validation — the flag-smuggling shape (six match arms: execa/execFile/spawn/exec array-args, Python subprocess, shell-string concat, template-literal interpolation, push-then-exec, build-array-then-exec). Scope is the agent-CLI sink vocabulary (gemini/claude/codex/cursor/aider); general option-passing wrappers stay quiet. Same-line validation guards (allowlist membership, dash-prefix rejection, regex validation, `process.env` config-by-reference) suppress via postfilter. 10 attack rows / 10 benign rows, RED-first.
+
+### Census
+- 60,941 → **60,941** (zero, pre-declared and verified twice, multiset-exact). The pinned skills corpus carries no agent-CLI exec wrappers; the family's floor on the corpus is zero, and both verification runs reproduced the recorded v0.15.9 census digit-for-digit.
+
 ## [0.15.9] — 2026-12-29
 
 ### Changed
