@@ -299,7 +299,7 @@ func runIocAttest(args []string) int {
 	}
 	out, _ := json.MarshalIndent(file, "", "  ")
 	outPath := filepath.Join(bundleDir, "attestation.json")
-	if err := os.WriteFile(outPath, out, 0o644); err != nil {
+	if err := os.WriteFile(outPath, out, 0o600); err != nil {
 		fmt.Fprintln(os.Stderr, "cannot write attestation:", err)
 		return 1
 	}
@@ -369,7 +369,7 @@ func runIocVerify(args []string) int {
 	}
 	// persist the new highest seq (replay ledger, local)
 	if file.Attestation.BundleSeq > highest {
-		_ = os.WriteFile(filepath.Join(bundleDir, "highest-seq.txt"), []byte(fmt.Sprintf("%d", file.Attestation.BundleSeq)), 0o644)
+		_ = os.WriteFile(filepath.Join(bundleDir, "highest-seq.txt"), []byte(fmt.Sprintf("%d", file.Attestation.BundleSeq)), 0o600)
 	}
 	fmt.Println("ATTESTATION VERIFIED — bundle:", file.Attestation.BundleID)
 	fmt.Println("instance:", file.Attestation.Instance, "| seq:", file.Attestation.BundleSeq, "| adjudicator:", file.Attestation.Adjudicator)
