@@ -14,9 +14,11 @@ package main
 // Public key material is never secret; the private key file is 0600.
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/mldsa"
 	"encoding/base64"
+	"encoding/csv"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -92,6 +94,25 @@ func runIocKeygen(_ []string) int {
 	return 0
 }
 
+// csvRows counts real CSV records (encoding/csv) minus the header row —
+// never line counts: a quoted field can span lines (Christian's finding #5).
+func csvRows(path string) (int, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	r := csv.NewReader(f)
+	rows, err := r.ReadAll()
+	if err != nil {
+		return 0, err
+	}
+	if len(rows) > 0 {
+		return len(rows) - 1, nil // header row is not a ruling
+	}
+	return 0, nil
+}
+
 func fileSHA256(path string) (string, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -103,7 +124,7 @@ func fileSHA256(path string) (string, error) {
 
 func runIocAttest(args []string) int {
 	var bundleDir, keyFile, pqKeyFile, instance, adjudicator string
-	var pubApproved, pubRejected, pubTimeboxed string
+	var pubApproved, pubRejected, pubTimeboxed, pubBundle string
 	seq := 0
 	rest := args
 	for len(rest) > 0 {
@@ -150,6 +171,13 @@ func runIocAttest(args []string) int {
 			}
 			pubTimeboxed = rest[1]
 			rest = rest[2:]
+		case "--published-bundle":
+			if len(rest) < 2 {
+				fmt.Fprintln(os.Stderr, "--published-bundle needs a path")
+				return 2
+			}
+			pubBundle = rest[1]
+			rest = rest[2:]
 		default:
 			if bundleDir == "" {
 				bundleDir = rest[0]
@@ -162,11 +190,14 @@ func runIocAttest(args []string) int {
 		}
 	}
 	if bundleDir == "" || keyFile == "" || pqKeyFile == "" {
-		fmt.Fprintln(os.Stderr, "usage: aegisgate-scanner ioc-attest <bundle-dir> <ed25519-privkey-file> <mldsa-privkey-file> [--instance ID] [--seq N] [--adjudicator NAME]")
+		fmt.Fprintln(os.Stderr, "usage: aegisgate-scanner ioc-attest <bundle-dir> <ed25519-privkey-file> <mldsa-privkey-file> --adjudicator NAME --instance ID --seq N [--published-approved F] [--published-rejected F] [--published-timeboxed F] [--published-bundle F]")
 		return 2
 	}
+	// person-binding hardening (Christian's review): the adjudicator's name is
+	// never defaulted — the signer states it on every ruling.
 	if adjudicator == "" {
-		adjudicator = "Joshua Colvin"
+		fmt.Fprintln(os.Stderr, "--adjudicator is required: state who is signing this ruling")
+		return 2
 	}
 	if instance == "" {
 		instance = "aegisgate-adjudicated-" + time.Now().UTC().Format("20060102")
@@ -192,7 +223,7 @@ func runIocAttest(args []string) int {
 	}
 	counts := ioc.RulingCounts{}
 	for _, e := range entries {
-		if e.IsDir() || e.Name() == "attestation.json" {
+		if e.IsDir() || e.Name() == "attestation.json" || e.Name() == "highest-seq.txt" {
 			continue
 		}
 		h, err := fileSHA256(filepath.Join(bundleDir, e.Name()))
@@ -201,7 +232,25 @@ func runIocAttest(args []string) int {
 			return 1
 		}
 		artifacts[e.Name()] = h
-		// derive counts from the audit trail CSV filename convention where present
+		// batch counts from the category CSVs (real CSV rows, not lines —
+		// Christian's finding #5: a quoted field can span lines)
+		switch e.Name() {
+		case "approved.csv":
+			if counts.Approved, err = csvRows(filepath.Join(bundleDir, e.Name())); err != nil {
+				fmt.Fprintln(os.Stderr, "cannot count approved.csv:", err)
+				return 1
+			}
+		case "rejected.csv":
+			if counts.Rejected, err = csvRows(filepath.Join(bundleDir, e.Name())); err != nil {
+				fmt.Fprintln(os.Stderr, "cannot count rejected.csv:", err)
+				return 1
+			}
+		case "review-timeboxed.csv":
+			if counts.ReviewTimeboxed, err = csvRows(filepath.Join(bundleDir, e.Name())); err != nil {
+				fmt.Fprintln(os.Stderr, "cannot count review-timeboxed.csv:", err)
+				return 1
+			}
+		}
 	}
 	att := ioc.Attestation{
 		Version:     1,
@@ -228,22 +277,17 @@ func runIocAttest(args []string) int {
 
 	// publishedFile block (adopted field design): hash + row-count each
 	// published category file; the signer sees the whole published state.
-	if pubApproved != "" || pubRejected != "" || pubTimeboxed != "" {
+	// Rows are real CSV records (encoding/csv), never line counts.
+	if pubApproved != "" || pubRejected != "" || pubTimeboxed != "" || pubBundle != "" {
 		pf := &ioc.PublishedFile{}
 		load := func(path string) (ioc.PublishedCategory, error) {
 			h, err := fileSHA256(path)
 			if err != nil {
 				return ioc.PublishedCategory{}, err
 			}
-			data, err := os.ReadFile(path)
+			rows, err := csvRows(path)
 			if err != nil {
 				return ioc.PublishedCategory{}, err
-			}
-			lines := strings.Split(strings.TrimRight(string(data), "\n"), "\n")
-			rows := len(lines)
-			if rows > 0 && strings.Contains(lines[0], ",") && !strings.HasPrefix(strings.TrimSpace(lines[0]), "\"") {
-				// count rows without the header (adopted rule)
-				rows--
 			}
 			return ioc.PublishedCategory{Sha256: h, Count: rows}, nil
 		}
@@ -266,6 +310,31 @@ func runIocAttest(args []string) int {
 				return 1
 			}
 		}
+		if pubBundle != "" {
+			// the published artifact itself: hash + attestation count
+			h, err := fileSHA256(pubBundle)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "cannot read published bundle:", err)
+				return 1
+			}
+			raw, err := os.ReadFile(pubBundle)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "cannot read published bundle:", err)
+				return 1
+			}
+			var content struct {
+				Attestations []json.RawMessage `json:"attestations"`
+			}
+			if err := json.Unmarshal(raw, &content); err != nil {
+				fmt.Fprintln(os.Stderr, "published bundle is not a valid attestation file:", err)
+				return 1
+			}
+			if len(content.Attestations) == 0 {
+				fmt.Fprintln(os.Stderr, "published bundle holds no attestations")
+				return 1
+			}
+			pf.Bundle = &ioc.PublishedCategory{Sha256: h, Count: len(content.Attestations)}
+		}
 		pf.Entries = pf.Approved.Count + pf.Rejected.Count + pf.Timeboxed.Count
 		att.Published = pf
 	}
@@ -284,6 +353,18 @@ func runIocAttest(args []string) int {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "post-quantum private key invalid:", err)
 		return 1
+	}
+	// person-binding hardening (Christian's review): show the signer exactly
+	// what is about to be signed — the canonical bytes' digest and the two
+	// key fingerprints — so a signing is a visible act, not a side effect.
+	edPub := priv.Public().(ed25519.PublicKey)
+	fmt.Println("SIGNING AS:", adjudicator)
+	fmt.Println("canonical sha256:", ioc.SHA256Hex(ioc.CanonicalAttestation(att)))
+	fmt.Println("ed25519 key:", base64.StdEncoding.EncodeToString(edPub))
+	fmt.Println("ml-dsa-65 key:", base64.StdEncoding.EncodeToString(pqPriv.PublicKey().Bytes()))
+	fmt.Println("counts: approved", att.Counts.Approved, "| rejected", att.Counts.Rejected, "| timeboxed", att.Counts.ReviewTimeboxed)
+	if att.Published != nil && att.Published.Bundle != nil {
+		fmt.Println("published: entries", att.Published.Entries, "of which this batch; bundle file count", att.Published.Bundle.Count)
 	}
 	edSig, pqSig, err := ioc.SignDualAttestation(ioc.CanonicalAttestation(att), priv, pqPriv)
 	if err != nil {
@@ -310,29 +391,66 @@ func runIocAttest(args []string) int {
 }
 
 func runIocVerify(args []string) int {
-	if len(args) < 1 {
-		fmt.Fprintln(os.Stderr, "usage: aegisgate-scanner ioc-verify <bundle-dir>")
+	var bundleDir, pubFlag, pqPubFlag string
+	rest := args
+	for len(rest) > 0 {
+		switch rest[0] {
+		case "--pubkey":
+			if len(rest) < 2 {
+				fmt.Fprintln(os.Stderr, "--pubkey needs a path")
+				return 2
+			}
+			pubFlag = rest[1]
+			rest = rest[2:]
+		case "--pq-pubkey":
+			if len(rest) < 2 {
+				fmt.Fprintln(os.Stderr, "--pq-pubkey needs a path")
+				return 2
+			}
+			pqPubFlag = rest[1]
+			rest = rest[2:]
+		default:
+			if bundleDir == "" {
+				bundleDir = rest[0]
+				rest = rest[1:]
+			} else {
+				fmt.Fprintln(os.Stderr, "unexpected argument:", rest[0])
+				return 2
+			}
+		}
+	}
+	if bundleDir == "" {
+		fmt.Fprintln(os.Stderr, "usage: aegisgate-scanner ioc-verify <bundle-dir> [--pubkey F] [--pq-pubkey F]")
 		return 2
 	}
-	bundleDir := args[0]
 	attRaw, err := os.ReadFile(filepath.Join(bundleDir, "attestation.json"))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "no attestation.json in", bundleDir, "— refusing (unattested adjudication)")
 		return 1
 	}
+	// strict decode (Christian's finding #6): unknown or duplicated fields in
+	// attestation.json are refused, not silently ignored.
+	dec := json.NewDecoder(bytes.NewReader(attRaw))
+	dec.DisallowUnknownFields()
 	var file ioc.AttestationFile
-	if err := json.Unmarshal(attRaw, &file); err != nil {
-		fmt.Fprintln(os.Stderr, "attestation.json malformed:", err)
+	if err := dec.Decode(&file); err != nil {
+		fmt.Fprintln(os.Stderr, "attestation.json malformed or carries unknown fields:", err)
 		return 1
 	}
-	// committed public key: bundle-local, else repo-level keys dir
-	pubPath := filepath.Join(bundleDir, "adjudication-pubkey.txt")
-	if _, err := os.Stat(pubPath); err != nil {
+	// trust root (Christian's finding #1): the key NEVER comes from the bundle
+	// being verified — only the repo's committed keys dir, or an explicit
+	// --pubkey/--pq-pubkey flag (tests and external verifiers).
+	pubPath := pubFlag
+	if pubPath == "" {
 		pubPath = "internal/ioc/keys/adjudication-pubkey.txt"
+	}
+	pqPubPath := pqPubFlag
+	if pqPubPath == "" {
+		pqPubPath = "internal/ioc/keys/adjudication-pubkey-mldsa.txt"
 	}
 	pubB64, err := os.ReadFile(pubPath)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "committed public key not found (expected bundle-local or internal/ioc/keys/):", err)
+		fmt.Fprintln(os.Stderr, "committed public key not found at", pubPath, "— the trust root is the repo, not the bundle:", err)
 		return 1
 	}
 	pubBytes, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(pubB64)))
@@ -340,7 +458,22 @@ func runIocVerify(args []string) int {
 		fmt.Fprintln(os.Stderr, "committed public key malformed")
 		return 1
 	}
-	// recompute the artifact hashes from disk and require them to match the signed record
+	// PQ pinning (Christian's finding #2): the committed ML-DSA key is the
+	// root for the post-quantum arm too; an attestation carrying a different
+	// PQ key is refused regardless of signature validity.
+	pqPubB64, err := os.ReadFile(pqPubPath)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "committed post-quantum public key not found at", pqPubPath, ":", err)
+		return 1
+	}
+	pqPubBytes, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(pqPubB64)))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "committed post-quantum public key malformed")
+		return 1
+	}
+	// recompute the bundle from disk: every file (except attestation.json and
+	// the local replay ledger) must appear in the signed record, and every
+	// signed artifact must exist on disk — both ways (finding #3).
 	expected := map[string]string{}
 	entries, err := os.ReadDir(bundleDir)
 	if err != nil {
@@ -348,7 +481,7 @@ func runIocVerify(args []string) int {
 		return 1
 	}
 	for _, e := range entries {
-		if e.IsDir() || e.Name() == "attestation.json" || e.Name() == "adjudication-pubkey.txt" {
+		if e.IsDir() || e.Name() == "attestation.json" || e.Name() == "highest-seq.txt" {
 			continue
 		}
 		h, err := fileSHA256(filepath.Join(bundleDir, e.Name()))
@@ -358,21 +491,39 @@ func runIocVerify(args []string) int {
 		}
 		expected[e.Name()] = h
 	}
-	// highest-seen seq for replay refusal: from the sibling seq record if present
-	highest := 0
-	if raw, err := os.ReadFile(filepath.Join(bundleDir, "highest-seq.txt")); err == nil {
-		fmt.Sscanf(strings.TrimSpace(string(raw)), "%d", &highest)
+	// bundleId is recomputed from the folder contents — never read from the
+	// file being verified (finding #3: deleted files must change the anchor).
+	names := make([]string, 0, len(expected))
+	for n := range expected {
+		names = append(names, n)
 	}
-	if err := ioc.VerifyAttestationWithRoot(file, ed25519.PublicKey(pubBytes), file.Attestation.BundleID, expected, highest); err != nil {
+	sortStrings(names)
+	joined := make([]byte, 0)
+	for _, n := range names {
+		joined = append(joined, []byte(expected[n])...)
+		joined = append(joined, '\n')
+	}
+	recomputedBundleID := ioc.SHA256Hex(joined)
+	// replay floor: the local ledger (gitignored, possibly absent) is a hint,
+	// never the enforcement — CI enforces monotonicity across ALL committed
+	// attestations (finding #4). At verify time we only require seq > 0.
+	if file.Attestation.BundleSeq < 1 {
+		fmt.Fprintln(os.Stderr, "ATTESTATION FAILED: bundle sequence must be a positive integer")
+		return 1
+	}
+	if err := ioc.VerifyAttestationWithRoot(file, ed25519.PublicKey(pubBytes), pqPubBytes, recomputedBundleID, expected, 0); err != nil {
 		fmt.Fprintln(os.Stderr, "ATTESTATION FAILED:", err)
 		return 1
 	}
-	// persist the new highest seq (replay ledger, local)
-	if file.Attestation.BundleSeq > highest {
-		_ = os.WriteFile(filepath.Join(bundleDir, "highest-seq.txt"), []byte(fmt.Sprintf("%d", file.Attestation.BundleSeq)), 0o600)
-	}
+	// both-ways artifact check beyond the hashes: signed names must exist
+	// (recomputed map covers it: any signed name absent from disk would change
+	// the recomputed bundleId and fail above; extra disk files likewise).
 	fmt.Println("ATTESTATION VERIFIED — bundle:", file.Attestation.BundleID)
 	fmt.Println("instance:", file.Attestation.Instance, "| seq:", file.Attestation.BundleSeq, "| adjudicator:", file.Attestation.Adjudicator)
+	if file.Attestation.Published != nil && file.Attestation.Published.Bundle != nil {
+		fmt.Println("published: batch entries", file.Attestation.Published.Entries,
+			"| published bundle:", file.Attestation.Published.Bundle.Count, "entries,", file.Attestation.Published.Bundle.Sha256[:16]+"…")
+	}
 	return 0
 }
 

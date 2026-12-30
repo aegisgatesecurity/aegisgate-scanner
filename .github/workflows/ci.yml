@@ -150,7 +150,19 @@ jobs:
       - name: IOC adjudication attestation gate (dual-signature verify, offline)
         run: |
           go build -o /tmp/ags-ci ./cmd/aegisgate-scanner
-          /tmp/ags-ci ioc-verify internal/ioc/testdata/adjudicated-2026-12-11
+          # verify EVERY committed attestation — a new unattested bundle fails
+          # the build (Christian's review: one hard-coded folder is not a gate)
+          found=0
+          for att in internal/ioc/testdata/*/attestation.json; do
+            [ -e "$att" ] || continue
+            found=1
+            /tmp/ags-ci ioc-verify "$(dirname "$att")"
+          done
+          [ "$found" -eq 1 ] || { echo "no attestations found under testdata"; exit 1; }
+          # per-instance monotonic replay enforcement across ALL committed
+          # attestations — the git history is the ledger (finding #4: a
+          # gitignored local file is not trust state)
+          python3 scripts/check-attestations.py
       - name: Upload coverage
         uses: actions/upload-artifact@v7
         with:

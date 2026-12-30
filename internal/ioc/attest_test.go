@@ -1,6 +1,8 @@
 package ioc
 
 import (
+	"crypto/ed25519"
+	"crypto/mldsa"
 	"encoding/base64"
 	"encoding/json"
 	"os"
@@ -84,7 +86,7 @@ func TestAttestationSwappedKey(t *testing.T) {
 	sig := SignAttestation(CanonicalAttestation(att), attackerPriv)
 	// attacker presents THEIR pubkey; verification must use the committed root
 	file := AttestationFile{Attestation: att, PublicKey: base64.StdEncoding.EncodeToString(attackerPub), Signature: base64.StdEncoding.EncodeToString(sig)}
-	if err := VerifyAttestationWithRoot(file, committedPub, att.BundleID, att.Artifacts, 2); err == nil {
+	if err := VerifyAttestationWithRoot(file, committedPub, nil, att.BundleID, att.Artifacts, 2); err == nil {
 		t.Fatal("attestation signed by impostor key passed against committed trust root")
 	}
 }
@@ -153,7 +155,7 @@ func TestAttestationDualSignVerifiesStrict(t *testing.T) {
 		PqPublicKey: base64.StdEncoding.EncodeToString(pqPub.Bytes()),
 		PqSignature: base64.StdEncoding.EncodeToString(pqSig),
 	}
-	if err := VerifyAttestationWithRoot(file, edPub, att.BundleID, att.Artifacts, 2); err != nil {
+	if err := VerifyAttestationWithRoot(file, edPub, pqPub.Bytes(), att.BundleID, att.Artifacts, 2); err != nil {
 		t.Fatalf("dual-signed attestation failed strict verification: %v", err)
 	}
 	// a present-but-corrupted PQ arm must fail even on the lenient path
@@ -168,7 +170,60 @@ func TestAttestationDualSignVerifiesStrict(t *testing.T) {
 	missing := file
 	missing.PqPublicKey = ""
 	missing.PqSignature = ""
-	if err := VerifyAttestationWithRoot(missing, edPub, att.BundleID, att.Artifacts, 2); err == nil {
+	if err := VerifyAttestationWithRoot(missing, edPub, pqPub.Bytes(), att.BundleID, att.Artifacts, 2); err == nil {
 		t.Fatal("classical-only attestation passed strict verification (PQ required)")
+	}
+}
+
+// ATTACK (Christian's review #2): PQ key swap — the strict path pins the
+// committed ML-DSA key; an attestation carrying a stranger's PQ key (with a
+// VALID signature over that stranger's key) must be refused.
+func TestAttestationPqKeySwapRefused(t *testing.T) {
+	att, priv, edPub := testAttestationFixture(t)
+	pqSeed := make([]byte, 32)
+	for i := range pqSeed {
+		pqSeed[i] = byte(i)
+	}
+	pqPriv, err := mldsa.NewPrivateKey(mldsa.MLDSA65(), pqSeed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	canonical := CanonicalAttestation(att)
+	edSig := SignAttestation(canonical, priv)
+	_, pqSig, err := SignDualAttestation(canonical, priv, pqPriv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// stranger's PQ keypair, validly signed by itself
+	strangerSeed := make([]byte, 32)
+	for i := range strangerSeed {
+		strangerSeed[i] = byte(255 - i)
+	}
+	strangerPriv, err := mldsa.NewPrivateKey(mldsa.MLDSA65(), strangerSeed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, strangerSig, err := SignDualAttestation(canonical, priv, strangerPriv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := AttestationFile{
+		Attestation: att,
+		PublicKey:   base64.StdEncoding.EncodeToString(edPub),
+		Signature:   base64.StdEncoding.EncodeToString(edSig),
+		// the PQ arm is VALID against the embedded (stranger) key — the whole
+		// attack is that the old verifier trusted the embedded key
+		PqPublicKey: base64.StdEncoding.EncodeToString(strangerPriv.PublicKey().Bytes()),
+		PqSignature: base64.StdEncoding.EncodeToString(strangerSig),
+	}
+	if err := VerifyAttestationWithRoot(file, ed25519.PublicKey(edPub), pqPriv.PublicKey().Bytes(), att.BundleID, att.Artifacts, 0); err == nil {
+		t.Fatal("attestation with swapped (unpinned) PQ key passed strict verification")
+	}
+	// and the genuine PQ key must still pass
+	good := file
+	good.PqPublicKey = base64.StdEncoding.EncodeToString(pqPriv.PublicKey().Bytes())
+	good.PqSignature = base64.StdEncoding.EncodeToString(pqSig)
+	if err := VerifyAttestationWithRoot(good, ed25519.PublicKey(edPub), pqPriv.PublicKey().Bytes(), att.BundleID, att.Artifacts, 0); err != nil {
+		t.Fatalf("genuine dual-signed attestation failed pinned strict verification: %v", err)
 	}
 }
