@@ -17,16 +17,57 @@ import subprocess
 import sys
 from collections import defaultdict
 
-def prev_commit_blob(path):
-    """Return the same file's content at HEAD~1, or None if absent there."""
+def repo_history_ok():
+    """Refuse to run blind in a shallow clone (Christian round 3, finding 1):
+    actions/checkout defaults to fetch-depth 1 — HEAD~1 does not exist and the
+    history check would silently pass on nothing. Fail the build instead."""
+    out = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"],
+        capture_output=True, text=True, timeout=30,
+    )
+    if out.returncode != 0 or out.stdout.strip() != "false":
+        print("HISTORY MISSING: repository is a shallow clone (fetch-depth). "
+              "The replay check refuses to run without full history — set "
+              "fetch-depth: 0 on every checkout that runs this script.")
+        return False
+    return True
+
+
+def instance_max_seq_ever(instance):
+    """Highest bundleSeq EVER COMMITTED for this instance, across ALL paths
+    and ALL of history (Christian round 3, finding 1): the HEAD~1 same-path
+    comparison passed renamed folders, PR merge-commit sequencing, and
+    direct multi-commit pushes. Instance-keyed max over the full DAG is
+    rename-proof and ordering-proof."""
+    best = 0
     try:
-        out = subprocess.run(
-            ["git", "show", "HEAD~1:" + path],
-            capture_output=True, text=True, timeout=30, check=True,
+        paths_out = subprocess.run(
+            ["git", "log", "--all", "--pretty=format:", "--name-only"],
+            capture_output=True, text=True, timeout=60,
         )
-        return out.stdout
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        return None
+        paths = {ln for ln in paths_out.stdout.splitlines()
+                 if ln.endswith("attestation.json")}
+        for p in sorted(paths):
+            hashes_out = subprocess.run(
+                ["git", "log", "--all", "--format=%H", "--", p],
+                capture_output=True, text=True, timeout=60,
+            )
+            for h in hashes_out.stdout.split():
+                blob = subprocess.run(
+                    ["git", "show", h + ":" + p],
+                    capture_output=True, text=True, timeout=30,
+                )
+                if blob.returncode != 0:
+                    continue
+                try:
+                    a = json.loads(blob.stdout)["attestation"]
+                    if a.get("instance") == instance:
+                        best = max(best, int(a["bundleSeq"]))
+                except (json.JSONDecodeError, KeyError, ValueError, TypeError):
+                    continue
+    except (subprocess.TimeoutExpired, OSError):
+        pass
+    return best
 
 def load_attestation(path):
     try:
@@ -48,11 +89,14 @@ def is_bundle_dir(d):
     return False
 
 def main():
+    if not repo_history_ok():
+        return 2
     dirs = sorted(glob.glob("internal/ioc/testdata/*/"))
     if not dirs:
         print("no bundle dirs under internal/ioc/testdata/")
         return 1
     seen = defaultdict(list)
+    hist_max = {}
     bad = 0
     for d in dirs:
         if not is_bundle_dir(d):
@@ -69,17 +113,15 @@ def main():
             bad += 1
             continue
         inst, seq = a["instance"], a["bundleSeq"]
-        # git-history check: the same record in the previous commit must
-        # not carry a HIGHER seq (an old record swapped back in)
-        prev_text = prev_commit_blob(p)
-        if prev_text is not None:
-            try:
-                pa = json.loads(prev_text)["attestation"]
-                if seq < pa["bundleSeq"]:
-                    print(f"SEQ REGRESSION: {p} seq {seq} < previous commit's {pa['bundleSeq']} (instance {inst}) — replay refused")
-                    bad += 1
-            except (json.JSONDecodeError, KeyError):
-                pass  # previous copy unreadable is not a current failure
+        # git-history check (Christian round 3, finding 1): the record must
+        # not be LOWER than the highest seq EVER COMMITTED for its instance,
+        # across any path and the full DAG — an old record swapped back in
+        # under a renamed folder, through a merge commit, or via direct
+        # multi-commit pushes is still a replay.
+        ever = hist_max.setdefault(inst, instance_max_seq_ever(inst))
+        if seq < ever:
+            print(f"SEQ REGRESSION: {p} seq {seq} < instance {inst}'s historical max {ever} — replay refused")
+            bad += 1
         seen[inst].append((seq, p))
     for inst, seqs in sorted(seen.items()):
         values = [s for s, _ in seqs]

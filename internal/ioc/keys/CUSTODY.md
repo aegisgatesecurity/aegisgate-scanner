@@ -57,9 +57,20 @@ Anyone, offline:
 
     aegisgate-scanner ioc-verify <bundle-dir>
 
-The trust root is this directory — never a key found inside the bundle being
-verified. External verifiers may pass `--pubkey`/`--pq-pubkey` explicitly;
-doing so replaces the trust root by the caller's choice.
+The trust root is COMPILED INTO THE BINARY (both adjudication public keys are
+embedded at build time via `internal/ioc/embed.go` and printed as
+fingerprints at every verify) — never a key found inside the bundle being
+verified, and never the working directory. External verifiers may pass
+`--pubkey`/`--pq-pubkey` explicitly, TOGETHER (both or neither: a half
+override leaves one trust root unpinned and is refused); doing so replaces
+the trust root by the caller's choice.
+
+Rotation consequence (Christian, round 3): because the trust root lives in
+the binary, a key rotation does not untrust binaries already downloaded —
+every copy built before the rotation still verifies against the OLD key.
+Rotation is therefore cheap and re-minting is the remedy on any doubt about
+machine integrity, but verifiers should check the printed fingerprints
+against the published ones for the release they are running.
 
 ## Post-quantum horizon (USG joint statement, 2026-12-30)
 

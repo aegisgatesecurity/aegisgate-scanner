@@ -529,8 +529,9 @@ func TestIocVerifyMalformedPubkey(t *testing.T) {
 	if err := os.WriteFile(bad, []byte("not-base64!!!"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", bad}); rc != 1 {
-		t.Errorf("verify malformed pubkey rc = %d, want 1", rc)
+	// single-flag (even malformed) is a usage refusal under both-or-neither
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", bad}); rc != 2 {
+		t.Errorf("verify malformed pubkey rc = %d, want 2", rc)
 	}
 }
 
@@ -603,8 +604,9 @@ func TestIocVerifyFlagEdgeCases(t *testing.T) {
 		t.Errorf("verify --pq-pubkey without value rc = %d, want 2", rc)
 	}
 	// --pubkey pointing at a missing file
-	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", filepath.Join(t.TempDir(), "gone.txt")}); rc != 1 {
-		t.Errorf("verify missing pubkey file rc = %d, want 1", rc)
+	// --pubkey alone is a usage refusal under both-or-neither
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", filepath.Join(t.TempDir(), "gone.txt")}); rc != 2 {
+		t.Errorf("verify missing pubkey file rc = %d, want 2", rc)
 	}
 	// a valid ed pubkey but a missing PQ pubkey file
 	goodEd := filepath.Join(t.TempDir(), "good.txt")
@@ -825,16 +827,17 @@ func TestIocVerifyPubkeyFlagMalformedInputs(t *testing.T) {
 		t.Fatal(err)
 	}
 	// --pubkey file missing
-	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", filepath.Join(t.TempDir(), "gone.txt")}); rc != 1 {
-		t.Errorf("missing --pubkey rc = %d, want 1", rc)
+	// --pubkey alone: usage refusal (both-or-neither), even when malformed
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", filepath.Join(t.TempDir(), "gone.txt")}); rc != 2 {
+		t.Errorf("missing --pubkey rc = %d, want 2", rc)
 	}
 	// --pubkey malformed base64
 	bad := filepath.Join(t.TempDir(), "bad.txt")
 	if err := os.WriteFile(bad, []byte("not-base64!!!"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", bad}); rc != 1 {
-		t.Errorf("malformed --pubkey rc = %d, want 1", rc)
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", bad}); rc != 2 {
+		t.Errorf("malformed --pubkey rc = %d, want 2", rc)
 	}
 	// --pq-pubkey file missing (ed key provided and valid)
 	good := filepath.Join(t.TempDir(), "good.txt")
@@ -943,6 +946,12 @@ func TestIocVerifyNestedDuplicateFieldRefused(t *testing.T) {
 // Coverage: the unhashable-artifact branch — a subdirectory name that
 // collides with the category CSV path makes fileSHA256 fail.
 func TestIocAttestUnhashableArtifact(t *testing.T) {
+	// Christian, round 3: root reads through 0o000 — this test cannot fail
+	// when run as root, so it skips rather than pass vacuously there.
+	if os.Geteuid() == 0 {
+		t.Skip("running as root: the 0o000 refusal cannot fail here")
+	}
+
 	_, bundle, edKey, pqKey := iocTestRig(t)
 	// a subdirectory inside the bundle whose hash read fails (dirs fail ReadFile)
 	if err := os.MkdirAll(filepath.Join(bundle, "adir"), 0o700); err != nil {
@@ -958,4 +967,83 @@ func TestIocAttestUnhashableArtifact(t *testing.T) {
 		t.Errorf("attest with unreadable artifact rc = %d, want 1", rc)
 	}
 	_ = os.Chmod(locked, 0o600) // cleanup so TempDir removal works
+}
+
+// ATTACK (Christian round 3, finding 2): --pubkey WITHOUT --pq-pubkey must
+// refuse (both flags or neither) — the half-override left the ML-DSA arm
+// unpinned in v0.15.13.
+func TestIocVerifyHalfFlagsRefused(t *testing.T) {
+	_, bundle, _, _ := iocTestRig(t)
+	if err := os.WriteFile(filepath.Join(bundle, "attestation.json"), []byte(`{"attestation":{"v":1,"bundleId":"x","instance":"i","bundleSeq":1,"ruledAt":"2026-12-31T00:00:00Z","adjudicator":"a","counts":{},"artifacts":{},"publicKey":"AAAA","pqPublicKey":""}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	good := filepath.Join(t.TempDir(), "pub.txt")
+	if err := os.WriteFile(good, []byte("xWKzZQT77ZfYrnAsKcxJW2OUXrcABT9Ds92wCzwmIJc="), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// ed only: must be a usage error, never an unpinned verify
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pubkey", good}); rc != 2 {
+		t.Fatalf("--pubkey without --pq-pubkey rc = %d, want 2 (usage refusal — both or neither)", rc)
+	}
+	// pq only: same
+	if rc := iocVerifyQuiet(t, []string{bundle, "--pq-pubkey", good}); rc != 2 {
+		t.Fatalf("--pq-pubkey without --pubkey rc = %d, want 2", rc)
+	}
+}
+
+// ATTACK (Christian round 3, finding 3): a fake lowercase "attestation" plus
+// the real "Attestation" — one file, two truths (Go reads the real one,
+// Python reads the fake one). Must be refused by the canonical re-encode
+// check.
+func TestIocVerifyCaseCollisionRefused(t *testing.T) {
+	bundle, keyArgs := iocVerifiedBundle(t)
+	attPath := filepath.Join(bundle, "attestation.json")
+	raw, err := os.ReadFile(attPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// prepend a fake lowercase key and rename the real one to "Attestation"
+	// (Go case-insensitively takes the LAST match = the real record; Python
+	// reads the fake one — one file, two truths).
+	collided := bytes.Replace(raw, []byte("{\n  \"attestation\": {"), []byte("{\n  \"attestation\": {\"v\": 1, \"instance\": \"fake\", \"bundleSeq\": 99},\n  \"Attestation\": {"), 1)
+	if bytes.Equal(collided, raw) {
+		t.Skip("anchor not present")
+	}
+	if err := os.WriteFile(attPath, collided, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, append([]string{bundle}, keyArgs...)); rc != 1 {
+		t.Fatalf("verify with case-collision attestation rc = %d, want 1 (one file must not hold two truths)", rc)
+	}
+}
+
+// ATTACK (round 3, finding 4): trailing text starting with } or ] — the
+// More() gap. The canonical check must refuse it.
+func TestIocVerifyTrailingDelimRefused(t *testing.T) {
+	bundle, keyArgs := iocVerifiedBundle(t)
+	attPath := filepath.Join(bundle, "attestation.json")
+	raw, err := os.ReadFile(attPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tail := range []string{"\n}", "\n]"} {
+		if err := os.WriteFile(attPath, append(raw, []byte(tail)...), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if rc := iocVerifyQuiet(t, append([]string{bundle}, keyArgs...)); rc != 1 {
+			t.Fatalf("verify with trailing %q rc = %d, want 1", tail, rc)
+		}
+	}
+}
+
+// strictJSONCheck: a non-object top level (array) is refused by the
+// canonical rule — and the strict decode refuses it first with a clean error.
+func TestIocVerifyNonObjectAttestation(t *testing.T) {
+	_, bundle, _, _ := iocTestRig(t)
+	if err := os.WriteFile(filepath.Join(bundle, "attestation.json"), []byte(`[{"attestation": {}}]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, []string{bundle}); rc != 1 {
+		t.Fatalf("array attestation rc = %d, want 1", rc)
+	}
 }
