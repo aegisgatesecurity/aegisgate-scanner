@@ -1,3 +1,12 @@
+## [0.15.13] — 2026-12-31
+
+### Fixed — second adversarial-review round (Christian, six findings, all closed)
+- **Trust root compiled into the binary (finding 6):** the adjudication public keys are `go:embed`-ed — `ioc-verify` never depends on the working directory for its root. A downloaded archive carrying a forged `internal/ioc/keys` cannot influence verification run inside it (the attack is a red test). The verifier prints the trust-root fingerprints at every run. `--pubkey`/`--pq-pubkey` remain deliberate overrides.
+- **Replay enforcement reads git history:** `check-attestations.py` compares each attestation's seq against the previous commit's copy of the same record — restoring an old lower-seq attestation is a build failure, not a silent pass.
+- **Unattested bundles are visible:** the ledger loop visits every bundle FOLDER; a new dir without an attestation.json fails the build instead of being never seen.
+- **True-strict JSON:** duplicate fields at any nesting level and content after the JSON object are refused (token-level walk; `DisallowUnknownFields` alone catches neither).
+- **CUSTODY.md:** the sharpest limit written down as requested — the agent runs on the same machine as the working key copies; anything that can read those files can sign as the adjudicator.
+
 ## [0.15.12] — 2026-12-30
 
 ### Fixed — adversarial review hardening (five findings, all verified and closed)
