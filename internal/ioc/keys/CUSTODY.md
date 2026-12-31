@@ -61,3 +61,16 @@ classical arm remains for near-term compatibility; the PQ arm is not an
 upgrade-in-waiting but a load-bearing signature on every ruling today.
 When Ed25519 ages out of policy, the attestations do not need re-signing to
 remain post-quantum-bound — the ML-DSA-65 signature is already there.
+
+Concrete timeline (NIST cryptographic algorithm transition schedule,
+published 2026-12-30, superseding SP 800-131A / NIST IR 8547): Ed25519 and
+curves below 384 bits are DEPRECATED NOW, with NIST recommending migration
+off them immediately; DISALLOWED after 2027-12-31 — with the stated
+exception for "verifying signatures and recomputing keys for information
+that is already protected," under which every attestation signed before
+that date remains verifiable indefinitely. New attestations continue to
+dual-sign (compatibility + PQ in one record); the strict verifier's
+requirement of BOTH arms already exceeds the exception's floor.
+Machine-readable transition status: NIST publishes per-algorithm status
+as JSON/CSV (csrc.nist.gov crypto-transitions timelines) — the reference
+source for the platform-wide crypto posture audit.
