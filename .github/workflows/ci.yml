@@ -90,6 +90,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Checkout Platform (for go.mod replace)
         uses: actions/checkout@v6
         with:
@@ -128,6 +130,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Checkout Platform (for go.mod replace)
         uses: actions/checkout@v6
         with:
@@ -179,6 +183,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Checkout Platform (for go.mod replace)
         uses: actions/checkout@v6
         with:
@@ -219,6 +225,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Checkout Platform (for go.mod replace)
         uses: actions/checkout@v6
         with:
@@ -266,6 +274,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Checkout Platform (for go.mod replace)
         uses: actions/checkout@v6
         with:
@@ -314,6 +324,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Checkout Platform (for go.mod replace)
         uses: actions/checkout@v6
         with:

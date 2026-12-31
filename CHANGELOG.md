@@ -1,3 +1,32 @@
+## v0.15.14 — 2026-12-31
+
+Third adversarial-review round (Christian), four findings closed:
+
+- **CI history check fixed** — the replay check silently skipped in shallow
+  clones (actions/checkout defaults to fetch-depth 1; HEAD~1 never existed).
+  Every scanner checkout now uses fetch-depth: 0, and the script REFUSES TO
+  RUN BLIND: a shallow clone is a build failure (exit 2), not a silent pass.
+- **Replay comparison rewritten, instance-keyed** — the old same-path HEAD~1
+  comparison passed renamed folders and merge-commit sequencing. The check now
+  refuses any record lower than the highest bundleSeq EVER COMMITTED for its
+  instance across all paths and the full DAG (proven: planted seq-9 history +
+  restored seq-4 file refused in a scratch clone).
+- **Both-flags-or-neither (v0.15.13 regression, ours)** — `--pubkey` without
+  `--pq-pubkey` left the ML-DSA trust root unpinned (the fingerprint printed
+  the hash of nothing). A half override is now a usage error before any file
+  work.
+- **Canonical-bytes rule** — attestation.json must be byte-identical to the
+  re-encoding of its own decoded value. One rule refuses duplicate keys,
+  case-colliding field names ("attestation" vs "Attestation": Go reads one,
+  Python reads the other — one file must not hold two truths), key-order
+  games, and trailing content including the `}`/`]` forms that dec.More()
+  lets through. Replaces three bespoke checks. Genuine files pass by
+  construction (proven: the committed Dec-11 attestation verifies unchanged).
+- CUSTODY.md: trust root described as the binary (stale directory wording
+  replaced); rotation consequence documented — every binary downloaded before
+  a rotation still trusts the old key, so verify fingerprints per release.
+- The 0o000-unreadable refusal test now skips as root (it cannot fail there).
+
 ## [0.15.13] — 2026-12-31
 
 ### Fixed — second adversarial-review round (Christian, six findings, all closed)

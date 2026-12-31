@@ -21,6 +21,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -423,22 +424,32 @@ func runIocVerify(args []string) int {
 		fmt.Fprintln(os.Stderr, "usage: aegisgate-scanner ioc-verify <bundle-dir> [--pubkey F] [--pq-pubkey F]")
 		return 2
 	}
+	// both-flags-or-neither (Christian round 3, finding 2): checked BEFORE any
+	// file work — a half override leaves one trust root unpinned (v0.15.13
+	// let --pubkey alone disable the ML-DSA pinning entirely; the fingerprint
+	// printed the hash of nothing).
+	if (pubFlag == "") != (pqPubFlag == "") {
+		fmt.Fprintln(os.Stderr, "--pubkey and --pq-pubkey must be given together (both or neither): overriding one trust root without the other leaves the other unpinned")
+		return 2
+	}
 	attRaw, err := os.ReadFile(filepath.Join(bundleDir, "attestation.json"))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "no attestation.json in", bundleDir, "— refusing (unattested adjudication)")
 		return 1
 	}
-	// strict decode (Christian's finding #6): unknown or duplicated fields in
-	// attestation.json are refused, not silently ignored.
-	if err := strictJSONCheck(attRaw); err != nil {
-		fmt.Fprintln(os.Stderr, "attestation.json strict check failed:", err)
-		return 1
-	}
+	// strict decode + canonical-bytes rule (Christian's findings, rounds 2-3):
+	// the file must decode cleanly AND be byte-identical to its own canonical
+	// re-encoding — duplicates, case-colliding keys, and trailing content
+	// (including `}`/`]` forms) are all refused by one rule.
+	var file ioc.AttestationFile
 	dec := json.NewDecoder(bytes.NewReader(attRaw))
 	dec.DisallowUnknownFields()
-	var file ioc.AttestationFile
 	if err := dec.Decode(&file); err != nil {
 		fmt.Fprintln(os.Stderr, "attestation.json malformed or carries unknown fields:", err)
+		return 1
+	}
+	if err := strictJSONCheck(attRaw, &file); err != nil {
+		fmt.Fprintln(os.Stderr, "attestation.json strict check failed:", err)
 		return 1
 	}
 	// Trust root (Christian review round 2, finding 6): the DEFAULT keys are
@@ -546,101 +557,50 @@ func sortStrings(s []string) {
 // strictJSONCheck refuses what DisallowUnknownFields cannot: DUPLICATE keys
 // at any object level (Go's json silently keeps the last) and any non-space
 // content after the JSON value (Christian review round 2).
-func strictJSONCheck(data []byte) error {
+// strictJSONCheck enforces the canonical-bytes rule (Christian review round
+// 3): the file must be byte-identical to the canonical re-encoding of its own
+// decoded value. One rule refuses duplicates, case-colliding field names
+// ("attestation" vs "Attestation" — Go matches case-insensitively, Python
+// doesn't; one file must not hold two truths), and any trailing content —
+// including the `}`/`]` forms that dec.More() alone lets through. Genuine
+// files pass by construction: they are produced by json.MarshalIndent with
+// the same struct and indentation.
+func strictJSONCheck(data []byte, v any) error {
+	// v is the caller's already-strict-decoded struct; a fresh decoder only
+	// consumes the top-level value here so the trailing check can see every
+	// byte after it (dec.More() alone passes a leading `}` or `]`).
 	dec := json.NewDecoder(bytes.NewReader(data))
-	// trailing check: after the top-level value, only whitespace may remain
-	tok, err := dec.Token()
-	if err != nil {
+	var consumed json.RawMessage
+	if err := dec.Decode(&consumed); err != nil {
 		return err
 	}
-	if d, ok := tok.(json.Delim); !ok || d != '{' {
+	if len(consumed) == 0 || consumed[0] != '{' {
 		return fmt.Errorf("attestation.json must be a JSON object")
 	}
-	if err := walkNoDuplicates(dec); err != nil {
+	// anything but whitespace after the object is refuse — checked by bytes,
+	// not by dec.More(), which returns false on a leading `}` or `]`
+	if err := ensureTrailingWhitespace(dec); err != nil {
 		return err
 	}
-	if dec.More() {
-		return fmt.Errorf("attestation.json carries content after the JSON object")
-	}
-	return nil
-}
-
-func walkNoDuplicates(dec *json.Decoder) error {
-	seen := map[string]bool{}
-	for dec.More() {
-		tok, err := dec.Token()
-		if err != nil {
-			return err
-		}
-		key, ok := tok.(string)
-		if !ok {
-			return fmt.Errorf("unexpected token where a key was expected: %v", tok)
-		}
-		if seen[key] {
-			return fmt.Errorf("duplicate JSON field %q refused", key)
-		}
-		seen[key] = true
-		val, err := dec.Token()
-		if err != nil {
-			return err
-		}
-		if d, ok := val.(json.Delim); ok && (d == '{' || d == '[') {
-			if err := walkContainer(dec, d); err != nil {
-				return err
-			}
-		}
-	}
-	tok, err := dec.Token()
+	canon, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
 		return err
 	}
-	if d, ok := tok.(json.Delim); !ok || d != '}' {
-		return fmt.Errorf("expected end of object, got %v", tok)
+	if !bytes.Equal(bytes.TrimSpace(data), bytes.TrimSpace(canon)) {
+		return fmt.Errorf("attestation.json is not in canonical form (duplicates, case-colliding keys, key order, or trailing content)")
 	}
 	return nil
 }
 
-func walkContainer(dec *json.Decoder, open json.Delim) error {
-	closer := json.Delim('}')
-	if open == '[' {
-		closer = json.Delim(']')
-	}
-	seen := map[string]bool{}
+// ensureTrailingWhitespace reads every remaining token and refuses any
+// non-whitespace byte after the top-level object.
+func ensureTrailingWhitespace(dec *json.Decoder) error {
 	for {
-		tok, err := dec.Token()
-		if err != nil {
-			return err
-		}
-		if d, ok := tok.(json.Delim); ok {
-			if d == closer {
+		if _, err := dec.Token(); err != nil {
+			if err == io.EOF {
 				return nil
 			}
-			if d == '{' || d == '[' {
-				if err := walkContainer(dec, d); err != nil {
-					return err
-				}
-				continue
-			}
-		}
-		if open == '{' {
-			// tok is an object key: duplicate keys at ANY nesting level refused
-			key, ok := tok.(string)
-			if !ok {
-				return fmt.Errorf("unexpected token where a key was expected: %v", tok)
-			}
-			if seen[key] {
-				return fmt.Errorf("duplicate JSON field %q refused", key)
-			}
-			seen[key] = true
-			val, err := dec.Token()
-			if err != nil {
-				return err
-			}
-			if d2, ok := val.(json.Delim); ok && (d2 == '{' || d2 == '[') {
-				if err := walkContainer(dec, d2); err != nil {
-					return err
-				}
-			}
+			return nil // malformed tail: the canonical-bytes comparison below refuses it
 		}
 	}
 }
