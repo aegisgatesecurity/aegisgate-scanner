@@ -39,6 +39,18 @@ whose custody is a human responsibility, and states that plainly.
   custody and process, not mathematics. Anyone who can read the two private
   key files can sign as the adjudicator; protect the files accordingly.
 
+## The sharpest limit (Christian's read, 2026-12-31)
+
+The agent that helps run this repository operates on the same machine as the
+working copies of the adjudication keys' owner. Anything that can read those
+two files can sign as the adjudicator. The chain binds rulings to a key whose
+custody is a human responsibility — it cannot bind the key to the hand, and
+it does not pretend to. Operational consequence: the private key files are
+0600 and owner-only by design, and the moment the machine's own integrity is
+in question, the honest move is re-minting and re-signing under a new key
+(the rotation path is cheap: attestations re-verify against whatever root the
+committed keys define).
+
 ## Verification
 
 Anyone, offline:

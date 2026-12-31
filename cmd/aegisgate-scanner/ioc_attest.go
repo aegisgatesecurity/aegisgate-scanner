@@ -430,6 +430,10 @@ func runIocVerify(args []string) int {
 	}
 	// strict decode (Christian's finding #6): unknown or duplicated fields in
 	// attestation.json are refused, not silently ignored.
+	if err := strictJSONCheck(attRaw); err != nil {
+		fmt.Fprintln(os.Stderr, "attestation.json strict check failed:", err)
+		return 1
+	}
 	dec := json.NewDecoder(bytes.NewReader(attRaw))
 	dec.DisallowUnknownFields()
 	var file ioc.AttestationFile
@@ -437,40 +441,44 @@ func runIocVerify(args []string) int {
 		fmt.Fprintln(os.Stderr, "attestation.json malformed or carries unknown fields:", err)
 		return 1
 	}
-	// trust root (Christian's finding #1): the key NEVER comes from the bundle
-	// being verified — only the repo's committed keys dir, or an explicit
-	// --pubkey/--pq-pubkey flag (tests and external verifiers).
-	pubPath := pubFlag
-	if pubPath == "" {
-		pubPath = "internal/ioc/keys/adjudication-pubkey.txt"
+	// Trust root (Christian review round 2, finding 6): the DEFAULT keys are
+	// COMPILED INTO THE BINARY (internal/ioc embed) — never the current
+	// working directory. A downloaded archive with a forged internal/ioc/keys
+	// cannot influence verification run inside it. Explicit --pubkey/
+	// --pq-pubkey flags remain the deliberate override for tests and
+	// external verifiers who choose their own root.
+	var pubBytes, pqPubBytes []byte
+	if pubFlag != "" {
+		pubB64, err := os.ReadFile(pubFlag)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "cannot read --pubkey file:", err)
+			return 1
+		}
+		parsed, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(pubB64)))
+		if err != nil || len(parsed) != ed25519.PublicKeySize {
+			fmt.Fprintln(os.Stderr, "--pubkey file is not a valid base64 ed25519 public key")
+			return 1
+		}
+		pubBytes = parsed
+	} else {
+		pubBytes, pqPubBytes = ioc.EmbeddedTrustRoot()
 	}
-	pqPubPath := pqPubFlag
-	if pqPubPath == "" {
-		pqPubPath = "internal/ioc/keys/adjudication-pubkey-mldsa.txt"
+	if pqPubFlag != "" {
+		pqB64, err := os.ReadFile(pqPubFlag)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "cannot read --pq-pubkey file:", err)
+			return 1
+		}
+		parsed2, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(pqB64)))
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "--pq-pubkey file is not valid base64")
+			return 1
+		}
+		pqPubBytes = parsed2
 	}
-	pubB64, err := os.ReadFile(pubPath)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "committed public key not found at", pubPath, "— the trust root is the repo, not the bundle:", err)
-		return 1
-	}
-	pubBytes, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(pubB64)))
-	if err != nil || len(pubBytes) != ed25519.PublicKeySize {
-		fmt.Fprintln(os.Stderr, "committed public key malformed")
-		return 1
-	}
-	// PQ pinning (Christian's finding #2): the committed ML-DSA key is the
-	// root for the post-quantum arm too; an attestation carrying a different
-	// PQ key is refused regardless of signature validity.
-	pqPubB64, err := os.ReadFile(pqPubPath)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "committed post-quantum public key not found at", pqPubPath, ":", err)
-		return 1
-	}
-	pqPubBytes, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(pqPubB64)))
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "committed post-quantum public key malformed")
-		return 1
-	}
+	// the trust root's fingerprints, printed at every verification so the
+	// root being used is visible wherever the binary runs
+	fmt.Println("trust root: ed25519", ioc.SHA256Hex(pubBytes)[:16]+"…", "| ml-dsa-65", ioc.SHA256Hex(pqPubBytes)[:16]+"…")
 	// recompute the bundle from disk: every file (except attestation.json and
 	// the local replay ledger) must appear in the signed record, and every
 	// signed artifact must exist on disk — both ways (finding #3).
@@ -531,6 +539,108 @@ func sortStrings(s []string) {
 	for i := 1; i < len(s); i++ {
 		for j := i; j > 0 && s[j] < s[j-1]; j-- {
 			s[j], s[j-1] = s[j-1], s[j]
+		}
+	}
+}
+
+// strictJSONCheck refuses what DisallowUnknownFields cannot: DUPLICATE keys
+// at any object level (Go's json silently keeps the last) and any non-space
+// content after the JSON value (Christian review round 2).
+func strictJSONCheck(data []byte) error {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	// trailing check: after the top-level value, only whitespace may remain
+	tok, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	if d, ok := tok.(json.Delim); !ok || d != '{' {
+		return fmt.Errorf("attestation.json must be a JSON object")
+	}
+	if err := walkNoDuplicates(dec); err != nil {
+		return err
+	}
+	if dec.More() {
+		return fmt.Errorf("attestation.json carries content after the JSON object")
+	}
+	return nil
+}
+
+func walkNoDuplicates(dec *json.Decoder) error {
+	seen := map[string]bool{}
+	for dec.More() {
+		tok, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		key, ok := tok.(string)
+		if !ok {
+			return fmt.Errorf("unexpected token where a key was expected: %v", tok)
+		}
+		if seen[key] {
+			return fmt.Errorf("duplicate JSON field %q refused", key)
+		}
+		seen[key] = true
+		val, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		if d, ok := val.(json.Delim); ok && (d == '{' || d == '[') {
+			if err := walkContainer(dec, d); err != nil {
+				return err
+			}
+		}
+	}
+	tok, err := dec.Token()
+	if err != nil {
+		return err
+	}
+	if d, ok := tok.(json.Delim); !ok || d != '}' {
+		return fmt.Errorf("expected end of object, got %v", tok)
+	}
+	return nil
+}
+
+func walkContainer(dec *json.Decoder, open json.Delim) error {
+	closer := json.Delim('}')
+	if open == '[' {
+		closer = json.Delim(']')
+	}
+	seen := map[string]bool{}
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			return err
+		}
+		if d, ok := tok.(json.Delim); ok {
+			if d == closer {
+				return nil
+			}
+			if d == '{' || d == '[' {
+				if err := walkContainer(dec, d); err != nil {
+					return err
+				}
+				continue
+			}
+		}
+		if open == '{' {
+			// tok is an object key: duplicate keys at ANY nesting level refused
+			key, ok := tok.(string)
+			if !ok {
+				return fmt.Errorf("unexpected token where a key was expected: %v", tok)
+			}
+			if seen[key] {
+				return fmt.Errorf("duplicate JSON field %q refused", key)
+			}
+			seen[key] = true
+			val, err := dec.Token()
+			if err != nil {
+				return err
+			}
+			if d2, ok := val.(json.Delim); ok && (d2 == '{' || d2 == '[') {
+				if err := walkContainer(dec, d2); err != nil {
+					return err
+				}
+			}
 		}
 	}
 }
