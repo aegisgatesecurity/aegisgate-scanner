@@ -48,3 +48,16 @@ Anyone, offline:
 The trust root is this directory — never a key found inside the bundle being
 verified. External verifiers may pass `--pubkey`/`--pq-pubkey` explicitly;
 doing so replaces the trust root by the caller's choice.
+
+## Post-quantum horizon (USG joint statement, 2026-12-30)
+
+The USG's follow-up PQC statement places Ed25519 on the accelerated-migration
+list (prime-field EC other than P-384/P-521), directing migration toward
+NIST's PQC standards. This chain's day-one dual-signature design is the
+migration path already walked: every attestation carries an ML-DSA-65
+(FIPS 204) signature over the same canonical bytes, and strict verification
+REQUIRES the PQ arm (pinned to the committed key since v0.15.12). The
+classical arm remains for near-term compatibility; the PQ arm is not an
+upgrade-in-waiting but a load-bearing signature on every ruling today.
+When Ed25519 ages out of policy, the attestations do not need re-signing to
+remain post-quantum-bound — the ML-DSA-65 signature is already there.
