@@ -2,7 +2,7 @@
 // =========================================================================
 // IOC Adjudication Attestation — ed25519 person-attribution chain
 // =========================================================================
-// Spec: .workingdirectory/spec-ioc-attestation.md (founder GO 2026-12-30).
+// Spec: ioc-attestation-ceremony.md (founder GO 2026-12-30).
 // Closes the authorship gap: the bundle's BundleID is a content hash
 // (integrity, not authorship); the platform's ECDSA keyring signature shows
 // which KEY, never which PERSON. This chain adds a dedicated adjudication
@@ -73,6 +73,19 @@ type Attestation struct {
 	Counts      RulingCounts      `json:"counts"`
 	Artifacts   map[string]string `json:"artifacts"`
 	Published   *PublishedFile    `json:"publishedFile,omitempty"`
+	// Withdrawal (round 5, Christian finding 1): non-nil marks this record
+	// as a SIGNED withdrawal of the named instance, minted by ioc-attest
+	// through the same dual-key path as a bundle — the adjudicator's act,
+	// never a text edit. A withdrawal carries no artifacts: the canonical
+	// bytes cover the marker, the instance, and the withdrawal's own
+	// (strictly increasing) sequence.
+	Withdrawal *WithdrawalRecord `json:"withdrawal,omitempty"`
+}
+
+// WithdrawalRecord carries the withdrawal semantics inside the signed
+// attestation: why the instance's bundle is being withdrawn.
+type WithdrawalRecord struct {
+	Reason string `json:"reason"`
 }
 
 // AttestationFile is the committed artifact: the attestation, the signer's
@@ -176,6 +189,27 @@ func VerifyAttestationWithRoot(file AttestationFile, root ed25519.PublicKey, roo
 		}
 	}
 	return verifyAttestationCommon(file, pub, expectedBundleID, expectedArtifacts, highestSeenSeq, true)
+}
+
+// VerifyWithdrawalWithRoot (round 5, Christian finding 1): verifies a
+// SIGNED withdrawal record against the committed trust root — the same
+// dual-signature path as a bundle (root-pinned ed25519 + ML-DSA-65 over the
+// canonical bytes), plus the withdrawal semantics: the marker must be
+// present, the instance named, and the record's own sequence positive.
+// Sequence-vs-history monotonicity stays with the CI ledger (the script
+// holds the git history); this verifies the CRYPTOGRAPHIC half that the
+// structural script check cannot.
+func VerifyWithdrawalWithRoot(file AttestationFile, root ed25519.PublicKey, rootPQ []byte) error {
+	if file.Attestation.Withdrawal == nil {
+		return fmt.Errorf("not a withdrawal record (withdrawal marker missing)")
+	}
+	if file.Attestation.Instance == "" {
+		return fmt.Errorf("withdrawal record names no instance")
+	}
+	// A withdrawal carries no bundle artifacts: expected empty in both
+	// directions, and the sequence floor is > 0 (the caller enforces
+	// strictly-greater-than-history separately).
+	return VerifyAttestationWithRoot(file, root, rootPQ, "", map[string]string{}, 0)
 }
 
 // VerifyAttestation verifies the signature chain using the public key carried

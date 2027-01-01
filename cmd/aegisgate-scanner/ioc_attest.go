@@ -127,6 +127,8 @@ func fileSHA256(path string) (string, error) {
 func runIocAttest(args []string) int {
 	var bundleDir, keyFile, pqKeyFile, instance, adjudicator string
 	var pubApproved, pubRejected, pubTimeboxed, pubBundle string
+	withdrawal := false
+	withdrawalReason := ""
 	seq := 0
 	rest := args
 	for len(rest) > 0 {
@@ -144,6 +146,18 @@ func runIocAttest(args []string) int {
 				return 2
 			}
 			fmt.Sscanf(rest[1], "%d", &seq)
+			rest = rest[2:]
+		case "--withdrawal":
+			// Round 5, Christian finding 1: mint a SIGNED withdrawal — the
+			// same dual-key adjudicator act as a bundle, never a text edit.
+			withdrawal = true
+			rest = rest[1:]
+		case "--reason":
+			if len(rest) < 2 {
+				fmt.Fprintln(os.Stderr, "--reason needs a value")
+				return 2
+			}
+			withdrawalReason = rest[1]
 			rest = rest[2:]
 		case "--adjudicator":
 			if len(rest) < 2 {
@@ -200,6 +214,14 @@ func runIocAttest(args []string) int {
 	if adjudicator == "" {
 		fmt.Fprintln(os.Stderr, "--adjudicator is required: state who is signing this ruling")
 		return 2
+	}
+	if withdrawal {
+		// A withdrawal names its target explicitly and states why — the
+		// record that replaces a ruling cannot itself be vague.
+		if instance == "" || withdrawalReason == "" || seq < 1 {
+			fmt.Fprintln(os.Stderr, "a withdrawal requires --instance, --seq (> 0), and --reason: state what is withdrawn and why")
+			return 2
+		}
 	}
 	if instance == "" {
 		instance = "aegisgate-adjudicated-" + time.Now().UTC().Format("20060102")
@@ -356,6 +378,49 @@ func runIocAttest(args []string) int {
 		fmt.Fprintln(os.Stderr, "post-quantum private key invalid:", err)
 		return 1
 	}
+	// WITHDRAWAL MODE (round 5, Christian finding 1): mint a SIGNED
+	// withdrawal record — same dual-key adjudicator act as a bundle, never
+	// a text edit. A withdrawal anchors no bundle content: BundleID empty,
+	// no artifacts, the marker + reason inside the signed canonical bytes.
+	if withdrawal {
+		att := ioc.Attestation{
+			Version:     1,
+			Instance:    instance,
+			BundleID:    "",
+			BundleSeq:   seq,
+			RuledAt:     time.Now().UTC().Format(time.RFC3339),
+			Adjudicator: adjudicator,
+			Withdrawal:  &ioc.WithdrawalRecord{Reason: withdrawalReason},
+		}
+		edPub := priv.Public().(ed25519.PublicKey)
+		fmt.Println("SIGNING AS:", adjudicator)
+		fmt.Println("WITHDRAWAL OF INSTANCE:", instance)
+		fmt.Println("reason:", withdrawalReason)
+		fmt.Println("canonical sha256:", ioc.SHA256Hex(ioc.CanonicalAttestation(att)))
+		fmt.Println("ed25519 key:", base64.StdEncoding.EncodeToString(edPub))
+		edSig, pqSig, err := ioc.SignDualAttestation(ioc.CanonicalAttestation(att), priv, pqPriv)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "dual signing failed:", err)
+			return 1
+		}
+		wfile := ioc.AttestationFile{
+			Attestation: att,
+			PublicKey:   base64.StdEncoding.EncodeToString(edPub),
+			Signature:   base64.StdEncoding.EncodeToString(edSig),
+			PqPublicKey: base64.StdEncoding.EncodeToString(pqPriv.PublicKey().Bytes()),
+			PqSignature: base64.StdEncoding.EncodeToString(pqSig),
+		}
+		wout, _ := json.MarshalIndent(wfile, "", "  ")
+		wPath := filepath.Join(bundleDir, instance+".json")
+		if err := os.WriteFile(wPath, wout, 0o600); err != nil {
+			fmt.Fprintln(os.Stderr, "cannot write withdrawal record:", err)
+			return 1
+		}
+		fmt.Println("withdrawal record written:", wPath)
+		fmt.Println("instance:", att.Instance, "| seq:", att.BundleSeq, "| adjudicator:", att.Adjudicator)
+		return 0
+	}
+
 	// person-binding hardening (Christian's review): show the signer exactly
 	// what is about to be signed — the canonical bytes' digest and the two
 	// key fingerprints — so a signing is a visible act, not a side effect.
@@ -449,6 +514,51 @@ func runIocVerify(args []string) int {
 		fmt.Fprintln(os.Stderr, "--pubkey and --pq-pubkey must be given together (both or neither): overriding one trust root without the other leaves the other unpinned")
 		return 2
 	}
+	// WITHDRAWAL MODE (round 5, Christian finding 1): ioc-verify accepts a
+	// withdrawal record FILE — the cryptographic half the structural script
+	// check cannot do. A bundle dir goes the existing path; a file whose
+	// record carries the withdrawal marker verifies as a withdrawal.
+	if st, err := os.Stat(bundleDir); err == nil && !st.IsDir() {
+		wRaw, err := os.ReadFile(bundleDir)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "cannot read withdrawal record:", err)
+			return 1
+		}
+		var wfile ioc.AttestationFile
+		decW := json.NewDecoder(bytes.NewReader(wRaw))
+		decW.DisallowUnknownFields()
+		if err := decW.Decode(&wfile); err != nil {
+			fmt.Fprintln(os.Stderr, "withdrawal record malformed or carries unknown fields:", err)
+			return 1
+		}
+		if err := strictJSONCheck(wRaw, &wfile); err != nil {
+			fmt.Fprintln(os.Stderr, "withdrawal record strict check failed:", err)
+			return 1
+		}
+		wPub, wPqPub := ioc.EmbeddedTrustRoot()
+		if pubFlag != "" {
+			pb, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(mustReadFile(pubFlag))))
+			if err != nil || len(pb) != ed25519.PublicKeySize {
+				fmt.Fprintln(os.Stderr, "--pubkey file is not a valid base64 ed25519 public key")
+				return 1
+			}
+			pqb, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(mustReadFile(pqPubFlag))))
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "--pq-pubkey file is not valid base64")
+				return 1
+			}
+			wPub, wPqPub = pb, pqb
+		}
+		fmt.Println("trust root: ed25519", ioc.SHA256Hex(wPub)[:16]+"…", "| ml-dsa-65", ioc.SHA256Hex(wPqPub)[:16]+"…")
+		if err := ioc.VerifyWithdrawalWithRoot(wfile, ed25519.PublicKey(wPub), wPqPub); err != nil {
+			fmt.Fprintln(os.Stderr, "WITHDRAWAL FAILED:", err)
+			return 1
+		}
+		fmt.Println("WITHDRAWAL VERIFIED — instance:", wfile.Attestation.Instance,
+			"| seq:", wfile.Attestation.BundleSeq, "| adjudicator:", wfile.Attestation.Adjudicator)
+		fmt.Println("reason:", wfile.Attestation.Withdrawal.Reason)
+		return 0
+	}
 	attRaw, err := os.ReadFile(filepath.Join(bundleDir, "attestation.json"))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "no attestation.json in", bundleDir, "— refusing (unattested adjudication)")
@@ -467,6 +577,13 @@ func runIocVerify(args []string) int {
 	}
 	if err := strictJSONCheck(attRaw, &file); err != nil {
 		fmt.Fprintln(os.Stderr, "attestation.json strict check failed:", err)
+		return 1
+	}
+	// A bundle attestation carrying the withdrawal marker is a class
+	// confusion (round 5, finding 1): a withdrawal is verified through the
+	// withdrawal path, never smuggled in as a bundle.
+	if file.Attestation.Withdrawal != nil {
+		fmt.Fprintln(os.Stderr, "ATTESTATION FAILED: bundle attestation carries a withdrawal marker — verify it as a withdrawal record (ioc-verify <withdrawal-file>)")
 		return 1
 	}
 	// Trust root (Christian review round 2, finding 6): the DEFAULT keys are
@@ -631,4 +748,14 @@ func ensureTrailingWhitespace(dec *json.Decoder) error {
 			return nil // malformed tail: the canonical-bytes comparison below refuses it
 		}
 	}
+}
+
+// mustReadFile reads a key file for the withdrawal verify path (its error
+// handling is local to the caller's message).
+func mustReadFile(p string) []byte {
+	b, err := os.ReadFile(p)
+	if err != nil {
+		return nil
+	}
+	return b
 }

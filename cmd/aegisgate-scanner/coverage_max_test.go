@@ -490,6 +490,12 @@ func TestRunScan_DefaultPath(t *testing.T) {
 // =====================================================================
 
 func TestRunInit_MkdirFailure(t *testing.T) {
+	// Christian round 5 (the two he named): root writes through 0o444 — the
+	// mkdir refusal cannot fail when run as root, so the test skips there
+	// rather than pass vacuously (same guard as TestIocAttestUnhashableArtifact).
+	if os.Geteuid() == 0 {
+		t.Skip("running as root: the read-only-parent refusal cannot fail here")
+	}
 	// Try to create a directory inside a read-only parent
 	parent := t.TempDir()
 	// Make parent read-only
@@ -513,6 +519,11 @@ func TestRunInit_MkdirFailure(t *testing.T) {
 }
 
 func TestRunInit_WriteFileFailure(t *testing.T) {
+	// Christian round 5 (the two he named): same root guard — the write
+	// refusal cannot fail when run as root.
+	if os.Geteuid() == 0 {
+		t.Skip("running as root: the read-only-dir write refusal cannot fail here")
+	}
 	dir := t.TempDir()
 	// Create the directory but make it read-only
 	// First create a subdir, make it read-only, then try to write config in it

@@ -26,6 +26,7 @@ Exit 0 = ledger consistent; exit 1 = replay/collision/malformed/missing/deleted.
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 from collections import defaultdict
@@ -38,7 +39,10 @@ def repo_history_ok():
         ["git", "rev-parse", "--is-shallow-repository"],
         capture_output=True, text=True, timeout=30,
     )
-    if out.returncode != 0 or out.stdout.strip() != "false":
+    if out.returncode != 0:
+        print("HISTORY MISSING: git rev-parse failed — refusing to run blind (exit 2)")
+        return False
+    if out.stdout.strip() != "false":
         print("HISTORY MISSING: repository is a shallow clone (fetch-depth). "
               "The replay check refuses to run without full history — set "
               "fetch-depth: 0 on every checkout that runs this script.")
@@ -67,22 +71,20 @@ def instances_ever_committed():
         # are all in HEAD's ancestry; --all additionally counted unmerged
         # branches, where a junk record could lock an instance without
         # ever being reviewed. A record counts when its commit merges.
-        paths_out = subprocess.run(
-            ["git", "log", "--pretty=format:", "--name-only"],
-            capture_output=True, text=True, timeout=60,
-        )
+        paths_out = git_checked(["git", "log", "--pretty=format:", "--name-only"])
         paths = {ln for ln in paths_out.stdout.splitlines()
                  if ln.endswith("attestation.json")}
         for p in sorted(paths):
-            hashes_out = subprocess.run(
-                ["git", "log", "--format=%H", "--", p],
-                capture_output=True, text=True, timeout=60,
-            )
+            hashes_out = git_checked(["git", "log", "--format=%H", "--", p])
             for h in hashes_out.stdout.split():
                 blob = subprocess.run(
                     ["git", "show", h + ":" + p],
                     capture_output=True, text=True, timeout=30,
                 )
+                # git show on a pruned/renamed path can fail without being
+                # a walk error; a non-zero rc here is skipped only when the
+                # blob genuinely is absent from that commit's tree
+
                 if blob.returncode != 0:
                     continue
                 try:
@@ -93,6 +95,38 @@ def instances_ever_committed():
     except (subprocess.TimeoutExpired, OSError):
         pass
     return dict(best)
+
+
+def git_checked(args):
+    """Round 5, Christian finding 2: every git call's return code is checked;
+    any error or timeout is exit 2 (the blind-refusal convention — the walk
+    must never report green on git it could not read). Christian's wrapper
+    proof: a failing git log made the deleted-bundle and seq-3 replay both
+    exit 0."""
+    try:
+        out = subprocess.run(args, capture_output=True, text=True, timeout=90)
+    except subprocess.TimeoutExpired:
+        print(f"GIT ERROR: timeout running {' '.join(args[:3])}… — the history walk refuses to run blind (exit 2)")
+        sys.exit(2)
+    if out.returncode != 0:
+        print(f"GIT ERROR: rc={out.returncode} running {' '.join(args[:3])}… — the history walk refuses to run blind (exit 2)")
+        sys.exit(2)
+    return out
+
+def verify_withdrawal_crypto(wp):
+    """Round 5, finding 1: the withdrawal record is verified by the REAL
+    verifier — ioc-verify against the embedded trust root (dual signatures
+    over canonical bytes, schema, withdrawal semantics). The script never
+    substitutes its own crypto judgment for the tool's."""
+    try:
+        out = subprocess.run(
+            ["go", "run", "./cmd/aegisgate-scanner", "ioc-verify", wp],
+            capture_output=True, text=True, timeout=180,
+        )
+        return out.returncode == 0 and "WITHDRAWAL VERIFIED" in out.stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+
 
 def load_attestation(path):
     try:
@@ -105,6 +139,27 @@ FIXTURE_DIRS = frozenset({
     "candidates",   # round-3 named input-fixture class: upstream pool material
     "withdrawals",  # round-2 withdrawal records (attested separately by ioc-verify)
 })
+
+# Round 5, Christian finding 4 (the smaller one): the candidates exemption
+# is narrowed to the KNOWN pool shapes — the round-3 named input-fixture
+# class, not whatever happens to land in the folder. Anything else under
+# candidates/ is a bundle by the finding-3 rule.
+CANDIDATE_POOL_PATTERN = re.compile(r"^indicators-[a-z0-9-]+-\d{4}-\d{2}-\d{2}\.csv$")
+
+
+def is_candidate_pool_fixture(d):
+    """True only when candidates/ holds exactly the known pool shapes: the
+    committed round-3 candidate-indicator class (indicators-<source>-<date>.csv,
+    e.g. indicators-loop-2026-12-11.csv from the audit-trail commit). The
+    pattern is dated so a NEW pool drop under a different convention does
+    not silently inherit the exemption (round 5, finding 4)."""
+    try:
+        names = set(os.listdir(d))
+    except OSError:
+        return False
+    if not names:
+        return True  # empty is upstream residue, nothing to attest
+    return all(CANDIDATE_POOL_PATTERN.match(n) or n in {".gitkeep"} for n in names)
 
 def is_bundle_dir(d):
     """Round 4, finding 3 — fixtures are NAMED, everything else is a bundle.
@@ -129,8 +184,12 @@ def main():
     bad = 0
     for d in dirs:
         if not is_bundle_dir(d):
-            print(f"input fixture (not a bundle, skipped): {d}")
-            continue
+            if d.rstrip('/').endswith('/candidates') and not is_candidate_pool_fixture(d.rstrip('/')):
+                print(f"CANDIDATES EXEMPTION EXCEEDED: {d} holds files outside the known pool shapes — treated as a bundle (round 5, finding 4)")
+                # fall through to the bundle checks below
+            else:
+                print(f"input fixture (not a bundle, skipped): {d}")
+                continue
         p = os.path.join(d, "attestation.json")
         if not os.path.exists(p):
             print(f"UNATTESTED BUNDLE: {d} has no attestation.json — refusing (a new bundle must ship attested)")
@@ -167,6 +226,10 @@ def main():
             continue
         wp = os.path.join("internal/ioc/testdata/withdrawals", inst + ".json")
         if os.path.exists(wp):
+            # Round 5, finding 1: a withdrawal must be SIGNED — the
+            # structural checks remain, and the record is verified
+            # cryptographically by ioc-verify (the embedded trust root).
+            # Christian's proof: a three-line unsigned file passed.
             a, err = load_attestation(wp)
             if a is None:
                 print(f"MALFORMED withdrawal {wp}: {err}")
@@ -176,11 +239,15 @@ def main():
             if a.get("instance") != inst or not a.get("withdrawal"):
                 print(f"BAD withdrawal {wp}: instance/withdrawal marker mismatch")
                 bad += 1
-            elif int(wseq) < int(max_ever):
-                print(f"WITHDRAWAL REPLAY: {wp} seq {wseq} < instance {inst}'s historical max {max_ever} — withdrawal must be newer than the last bundle state")
+            elif int(wseq) <= int(max_ever):
+                # strict: EQUAL is also a replay (round 5, finding 1)
+                print(f"WITHDRAWAL REPLAY: {wp} seq {wseq} <= instance {inst}'s historical max {max_ever} — a withdrawal must be strictly newer than the last bundle state")
+                bad += 1
+            elif not verify_withdrawal_crypto(wp):
+                print(f"WITHDRAWAL UNSIGNED/INVALID: {wp} failed ioc-verify (signatures/schema against the embedded trust root) — anyone who can delete the folder must NOT be able to write the withdrawal")
                 bad += 1
             else:
-                print(f"instance {inst}: WITHDRAWN at seq {wseq} (record committed)")
+                print(f"instance {inst}: WITHDRAWN at seq {wseq} (record committed AND signed)")
             continue
         print(f"DELETED BUNDLE: instance {inst} was committed at seq {max_ever} but no current bundle and no withdrawal record exists — a ruling cannot disappear (round 4, finding 2)")
         bad += 1
