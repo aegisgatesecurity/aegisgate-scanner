@@ -15,7 +15,12 @@ carry a committed withdrawal record (internal/ioc/testdata/withdrawals/
 bundle folder no longer hides the ruling. The script enforces presence
 and monotonicity; the withdrawal record's SIGNATURE is verified by
 ioc-verify against the embedded trust root when minted (the same signing
-path as bundles).
+path as bundles). Round 4, finding 4: the history walk counts MERGED
+(reachable-from-HEAD) history only — a junk attestation parked on an
+UNMERGED branch no longer locks an instance (his repro: seq 999 on a
+branch refused the real seq 4 on main, fails closed but nuisance). A
+record enters the ledger when its commit MERGES, which is the review
+moment; malformed records still never count.
 Exit 0 = ledger consistent; exit 1 = replay/collision/malformed/missing/deleted.
 """
 import glob
@@ -57,15 +62,20 @@ def instances_ever_committed():
     an instance that ever existed must still exist (or be withdrawn)."""
     best = defaultdict(int)
     try:
+        # Round 4, finding 4: HEAD-reachable history ONLY (drop --all).
+        # Round-3's protections (renames, merge commits, direct multi-push)
+        # are all in HEAD's ancestry; --all additionally counted unmerged
+        # branches, where a junk record could lock an instance without
+        # ever being reviewed. A record counts when its commit merges.
         paths_out = subprocess.run(
-            ["git", "log", "--all", "--pretty=format:", "--name-only"],
+            ["git", "log", "--pretty=format:", "--name-only"],
             capture_output=True, text=True, timeout=60,
         )
         paths = {ln for ln in paths_out.stdout.splitlines()
                  if ln.endswith("attestation.json")}
         for p in sorted(paths):
             hashes_out = subprocess.run(
-                ["git", "log", "--all", "--format=%H", "--", p],
+                ["git", "log", "--format=%H", "--", p],
                 capture_output=True, text=True, timeout=60,
             )
             for h in hashes_out.stdout.split():
