@@ -91,17 +91,21 @@ def load_attestation(path):
     except (json.JSONDecodeError, KeyError, OSError) as e:
         return None, e
 
+FIXTURE_DIRS = frozenset({
+    "candidates",   # round-3 named input-fixture class: upstream pool material
+    "withdrawals",  # round-2 withdrawal records (attested separately by ioc-verify)
+})
+
 def is_bundle_dir(d):
-    """An adjudication BUNDLE is a dir matching adjudicated-* or carrying
-    category CSVs (approved/rejected/review-timeboxed). Candidate-pool and
-    other input fixtures (e.g. candidates/) are upstream material by
-    design — unattested input, not invisible bundles."""
-    if os.path.basename(d.rstrip('/')).startswith('adjudicated-'):
-        return True
-    for cat in ('approved.csv', 'rejected.csv', 'review-timeboxed.csv'):
-        if os.path.exists(os.path.join(d, cat)):
-            return True
-    return False
+    """Round 4, finding 3 — fixtures are NAMED, everything else is a bundle.
+    The old shape (adjudicated-* prefix or known category CSVs) let a new
+    bundle in an unnamed folder — e.g. one carrying approved-hexcsp.csv —
+    pass as an 'input fixture' with no attestation. The class boundary is
+    now an allowlist: a dir under testdata/ is an input fixture ONLY if its
+    name is in FIXTURE_DIRS; every other dir is a bundle and must carry an
+    attestation.json."""
+    name = os.path.basename(d.rstrip('/'))
+    return name not in FIXTURE_DIRS
 
 def main():
     if not repo_history_ok():
