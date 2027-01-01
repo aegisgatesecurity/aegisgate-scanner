@@ -120,3 +120,48 @@ func runCaptureStdout(t *testing.T, fn func() int) string {
 	n, _ := r.Read(buf)
 	return string(buf[:n])
 }
+
+// The withdrawal verify path's error branches (the coverage floor on the
+// touched package — the v0.15.13 lesson: check EVERY touched package).
+func TestWithdrawalVerifyErrorBranches(t *testing.T) {
+	_, edKey, pqKey, edPub, pqPub := withdrawalRig(t)
+	outDir := t.TempDir()
+	if rc := iocAttestQuiet(t, []string{outDir, edKey, pqKey, "--withdrawal", "--instance", "t-w", "--seq", "7", "--adjudicator", "tester", "--reason", "x"}); rc != 0 {
+		t.Fatalf("mint rc = %d", rc)
+	}
+	rec := filepath.Join(outDir, "t-w.json")
+
+	// malformed JSON record
+	bad := filepath.Join(outDir, "bad.json")
+	if err := os.WriteFile(bad, []byte("{not json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, []string{bad, "--pubkey", edPub, "--pq-pubkey", pqPub}); rc != 1 {
+		t.Errorf("malformed record rc = %d, want 1", rc)
+	}
+	// trailing content after the object (strict check)
+	trailing := filepath.Join(outDir, "trailing.json")
+	base := string(mustRead(t, rec))
+	if err := os.WriteFile(trailing, []byte(base+"}"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, []string{trailing, "--pubkey", edPub, "--pq-pubkey", pqPub}); rc != 1 {
+		t.Errorf("trailing content rc = %d, want 1", rc)
+	}
+	// a NON-withdrawal record handed to the file path (marker missing)
+	if rc := iocVerifyQuiet(t, []string{edKey, "--pubkey", edPub, "--pq-pubkey", pqPub}); rc != 1 {
+		t.Errorf("non-withdrawal file rc = %d, want 1 (marker missing)", rc)
+	}
+	// bad --pubkey contents (not base64 ed25519)
+	badPub := filepath.Join(outDir, "bad.pub")
+	if err := os.WriteFile(badPub, []byte("!!!not-base64"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if rc := iocVerifyQuiet(t, []string{rec, "--pubkey", badPub, "--pq-pubkey", pqPub}); rc != 1 {
+		t.Errorf("bad pubkey rc = %d, want 1", rc)
+	}
+	// unreadable record file
+	if rc := iocVerifyQuiet(t, []string{filepath.Join(outDir, "gone.json"), "--pubkey", edPub, "--pq-pubkey", pqPub}); rc != 1 {
+		t.Errorf("missing record rc = %d, want 1", rc)
+	}
+}
