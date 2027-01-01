@@ -8,7 +8,15 @@ attestation.json is a build failure, not an invisible folder;
 same file in the PREVIOUS COMMIT; restoring an old lower-seq record (which
 passes any current-files-only check) is a replay and fails here;
 (3) duplicate per-instance seq among current files still fails.
-Exit 0 = ledger consistent; exit 1 = replay/collision/malformed/missing.
+Round-4 hardening (2027-01-01, finding 2): a ruling cannot disappear.
+(4) every instance EVER COMMITTED must still be present as a bundle, or
+carry a committed withdrawal record (internal/ioc/testdata/withdrawals/
+<instance>.json) with seq >= the instance's historical max — deleting a
+bundle folder no longer hides the ruling. The script enforces presence
+and monotonicity; the withdrawal record's SIGNATURE is verified by
+ioc-verify against the embedded trust root when minted (the same signing
+path as bundles).
+Exit 0 = ledger consistent; exit 1 = replay/collision/malformed/missing/deleted.
 """
 import glob
 import json
@@ -34,12 +42,20 @@ def repo_history_ok():
 
 
 def instance_max_seq_ever(instance):
-    """Highest bundleSeq EVER COMMITTED for this instance, across ALL paths
-    and ALL of history (Christian round 3, finding 1): the HEAD~1 same-path
+    """Highest bundleSeq EVER COMMITTED for this instance (see
+    instances_ever_committed — the shared DAG walk)."""
+    return instances_ever_committed().get(instance, 0)
+
+
+def instances_ever_committed():
+    """Instance -> highest bundleSeq EVER COMMITTED, across ALL paths and
+    ALL of history (Christian round 3, finding 1): the HEAD~1 same-path
     comparison passed renamed folders, PR merge-commit sequencing, and
     direct multi-commit pushes. Instance-keyed max over the full DAG is
-    rename-proof and ordering-proof."""
-    best = 0
+    rename-proof and ordering-proof. Round 4, finding 2 reuses the walk:
+    the returned instance SET is the ledger's completeness denominator —
+    an instance that ever existed must still exist (or be withdrawn)."""
+    best = defaultdict(int)
     try:
         paths_out = subprocess.run(
             ["git", "log", "--all", "--pretty=format:", "--name-only"],
@@ -61,13 +77,12 @@ def instance_max_seq_ever(instance):
                     continue
                 try:
                     a = json.loads(blob.stdout)["attestation"]
-                    if a.get("instance") == instance:
-                        best = max(best, int(a["bundleSeq"]))
+                    best[a["instance"]] = max(best[a["instance"]], int(a["bundleSeq"]))
                 except (json.JSONDecodeError, KeyError, ValueError, TypeError):
                     continue
     except (subprocess.TimeoutExpired, OSError):
         pass
-    return best
+    return dict(best)
 
 def load_attestation(path):
     try:
@@ -118,7 +133,7 @@ def main():
         # across any path and the full DAG — an old record swapped back in
         # under a renamed folder, through a merge commit, or via direct
         # multi-commit pushes is still a replay.
-        ever = hist_max.setdefault(inst, instance_max_seq_ever(inst))
+        ever = hist_max.setdefault(inst, instances_ever_committed().get(inst, 0))
         if seq < ever:
             print(f"SEQ REGRESSION: {p} seq {seq} < instance {inst}'s historical max {ever} — replay refused")
             bad += 1
@@ -129,6 +144,32 @@ def main():
         if len(values) != len(set(values)):
             print(f"REPLAY COLLISION: instance {inst} carries duplicate seq {values}")
             bad += 1
+    # Round 4, finding 2 — a ruling cannot disappear: every instance ever
+    # committed must still be present, or carry a committed withdrawal
+    # record newer than its historical max.
+    ever = instances_ever_committed()
+    for inst, max_ever in sorted(ever.items()):
+        if inst in seen:
+            continue
+        wp = os.path.join("internal/ioc/testdata/withdrawals", inst + ".json")
+        if os.path.exists(wp):
+            a, err = load_attestation(wp)
+            if a is None:
+                print(f"MALFORMED withdrawal {wp}: {err}")
+                bad += 1
+                continue
+            wseq = a.get("bundleSeq", 0)
+            if a.get("instance") != inst or not a.get("withdrawal"):
+                print(f"BAD withdrawal {wp}: instance/withdrawal marker mismatch")
+                bad += 1
+            elif int(wseq) < int(max_ever):
+                print(f"WITHDRAWAL REPLAY: {wp} seq {wseq} < instance {inst}'s historical max {max_ever} — withdrawal must be newer than the last bundle state")
+                bad += 1
+            else:
+                print(f"instance {inst}: WITHDRAWN at seq {wseq} (record committed)")
+            continue
+        print(f"DELETED BUNDLE: instance {inst} was committed at seq {max_ever} but no current bundle and no withdrawal record exists — a ruling cannot disappear (round 4, finding 2)")
+        bad += 1
     return 1 if bad else 0
 
 if __name__ == "__main__":
