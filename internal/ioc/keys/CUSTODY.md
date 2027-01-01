@@ -72,6 +72,23 @@ Rotation is therefore cheap and re-minting is the remedy on any doubt about
 machine integrity, but verifiers should check the printed fingerprints
 against the published ones for the release they are running.
 
+### Published trust-root fingerprints (round 4, finding 5)
+
+The canonical fingerprints of the current adjudication trust root, published
+here so a download-only verifier with no git ledger can pin them by hand
+(compute: `sha256` of the base64-decoded public key bytes; the binary prints
+the first 16 hex chars of each on every verify):
+
+- **Ed25519:** `5af7b53f208dd4133db644d2f6da2a082dc899f2d7cfaf81fbc09a96994e5c93`
+- **ML-DSA-65:** `bb257812ab728c181d9658c0b1e83d7e642c34e1c33b97ff70dfc8018aec5e8a`
+
+Companions for download-only verifiers (round 4, finding 5): the expected
+bundle sequence number for each adjudication instance is carried in the
+release notes — `ioc-verify --min-seq N` pins it, refusing any older record
+without needing git history. Every skipped entry inside a bundle
+(subfolders, `highest-seq.txt`) is NAMED in the verify output — never a
+silent exclusion.
+
 ## Post-quantum horizon (USG joint statement, 2026-12-30)
 
 The USG's follow-up PQC statement places Ed25519 on the accelerated-migration

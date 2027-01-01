@@ -24,6 +24,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -393,6 +394,7 @@ func runIocAttest(args []string) int {
 
 func runIocVerify(args []string) int {
 	var bundleDir, pubFlag, pqPubFlag string
+	var minSeq int
 	rest := args
 	for len(rest) > 0 {
 		switch rest[0] {
@@ -410,6 +412,21 @@ func runIocVerify(args []string) int {
 			}
 			pqPubFlag = rest[1]
 			rest = rest[2:]
+		case "--min-seq":
+			// Christian round 4, finding 5: download-only verifiers have no git
+			// ledger — the release notes carry the expected sequence and this
+			// flag pins it. A restored older record is refused without history.
+			if len(rest) < 2 {
+				fmt.Fprintln(os.Stderr, "--min-seq needs a positive integer")
+				return 2
+			}
+			n, err := strconv.Atoi(rest[1])
+			if err != nil || n < 1 {
+				fmt.Fprintln(os.Stderr, "--min-seq needs a positive integer, got:", rest[1])
+				return 2
+			}
+			minSeq = n
+			rest = rest[2:]
 		default:
 			if bundleDir == "" {
 				bundleDir = rest[0]
@@ -421,7 +438,7 @@ func runIocVerify(args []string) int {
 		}
 	}
 	if bundleDir == "" {
-		fmt.Fprintln(os.Stderr, "usage: aegisgate-scanner ioc-verify <bundle-dir> [--pubkey F] [--pq-pubkey F]")
+		fmt.Fprintln(os.Stderr, "usage: aegisgate-scanner ioc-verify <bundle-dir> [--pubkey F] [--pq-pubkey F] [--min-seq N]")
 		return 2
 	}
 	// both-flags-or-neither (Christian round 3, finding 2): checked BEFORE any
@@ -501,6 +518,9 @@ func runIocVerify(args []string) int {
 	}
 	for _, e := range entries {
 		if e.IsDir() || e.Name() == "attestation.json" || e.Name() == "highest-seq.txt" {
+			// Christian round 4, finding 5: skips are NAMED, never silent —
+			// a reader sees exactly what was excluded and why.
+			fmt.Println("skipped (not part of the signed record):", e.Name())
 			continue
 		}
 		h, err := fileSHA256(filepath.Join(bundleDir, e.Name()))
@@ -528,6 +548,14 @@ func runIocVerify(args []string) int {
 	// attestations (finding #4). At verify time we only require seq > 0.
 	if file.Attestation.BundleSeq < 1 {
 		fmt.Fprintln(os.Stderr, "ATTESTATION FAILED: bundle sequence must be a positive integer")
+		return 1
+	}
+	// --min-seq floor (round 4, finding 5): the operator-pinned expected
+	// sequence from the release notes — refuses restored older records for
+	// verifiers with no git ledger.
+	if minSeq > 0 && file.Attestation.BundleSeq < minSeq {
+		fmt.Fprintf(os.Stderr, "ATTESTATION FAILED: bundle sequence %d is below the pinned --min-seq %d - this is an older record than the release you expected (replay or stale copy)\n",
+			file.Attestation.BundleSeq, minSeq)
 		return 1
 	}
 	if err := ioc.VerifyAttestationWithRoot(file, ed25519.PublicKey(pubBytes), pqPubBytes, recomputedBundleID, expected, 0); err != nil {
