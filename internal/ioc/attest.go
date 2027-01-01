@@ -2,7 +2,7 @@
 // =========================================================================
 // IOC Adjudication Attestation — ed25519 person-attribution chain
 // =========================================================================
-// Spec: .workingdirectory/spec-ioc-attestation.md (founder GO 2026-12-30).
+// Spec: ioc-attestation-ceremony.md (founder GO 2026-12-30).
 // Closes the authorship gap: the bundle's BundleID is a content hash
 // (integrity, not authorship); the platform's ECDSA keyring signature shows
 // which KEY, never which PERSON. This chain adds a dedicated adjudication
