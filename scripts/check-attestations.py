@@ -72,21 +72,32 @@ def instances_ever_committed():
         # branches, where a junk record could lock an instance without
         # ever being reviewed. A record counts when its commit merges.
         paths_out = git_checked(["git", "log", "--pretty=format:", "--name-only"])
+        # Round 6, finding 1: WITHDRAWAL RECORDS ARE LEDGERED TOO. The walk
+        # previously read only attestation.json paths, so a withdrawal's seq
+        # never entered an instance's historical max — Christian's proof:
+        # commit a withdrawal at seq 5, delete it, restore the seq-4 bundle,
+        # and the replay check passes. A withdrawal that ever existed must
+        # raise the instance's floor permanently.
         paths = {ln for ln in paths_out.stdout.splitlines()
-                 if ln.endswith("attestation.json")}
+                 if ln.endswith("attestation.json") or
+                 (ln.startswith("internal/ioc/testdata/withdrawals/") and ln.endswith(".json"))}
         for p in sorted(paths):
             hashes_out = git_checked(["git", "log", "--format=%H", "--", p])
             for h in hashes_out.stdout.split():
-                blob = subprocess.run(
-                    ["git", "show", h + ":" + p],
-                    capture_output=True, text=True, timeout=30,
+                # Round 6, finding 2: enumerate only commits where the file
+                # EXISTS, then treat any git show error as exit 2 — the walk
+                # never reports green on git it could not read (his wrapper
+                # proof: a failing git show made the seq-3 replay exit 0).
+                # cat-file -e is the existence probe; a deleted-at-commit
+                # path legitimately lists in git log and is skipped HERE,
+                # before the read, so a show failure cannot hide as one.
+                exists = subprocess.run(
+                    ["git", "cat-file", "-e", h + ":" + p],
+                    capture_output=True, timeout=30,
                 )
-                # git show on a pruned/renamed path can fail without being
-                # a walk error; a non-zero rc here is skipped only when the
-                # blob genuinely is absent from that commit's tree
-
-                if blob.returncode != 0:
-                    continue
+                if exists.returncode != 0:
+                    continue  # genuinely absent from this commit
+                blob = git_checked(["git", "show", h + ":" + p])
                 try:
                     a = json.loads(blob.stdout)["attestation"]
                     best[a["instance"]] = max(best[a["instance"]], int(a["bundleSeq"]))
@@ -154,12 +165,19 @@ def is_candidate_pool_fixture(d):
     pattern is dated so a NEW pool drop under a different convention does
     not silently inherit the exemption (round 5, finding 4)."""
     try:
-        names = set(os.listdir(d))
+        entries = os.listdir(d)
     except OSError:
         return False
-    if not names:
+    if not entries:
         return True  # empty is upstream residue, nothing to attest
-    return all(CANDIDATE_POOL_PATTERN.match(n) or n in {".gitkeep"} for n in names)
+    # Round 6, smaller: the exemption applies to FILES only — a DIRECTORY
+    # named like a pool file (his example: indicators-x-2027-01-05.csv/)
+    # is not pool material and the folder must be treated as a bundle.
+    for n in entries:
+        full = os.path.join(d, n)
+        if os.path.isdir(full) or not (CANDIDATE_POOL_PATTERN.match(n) or n in {".gitkeep"}):
+            return False
+    return True
 
 def is_bundle_dir(d):
     """Round 4, finding 3 — fixtures are NAMED, everything else is a bundle.
